@@ -4,8 +4,9 @@
 
 - [功能演示动图](screenshots/feature-tour.gif)
 - [自动备份与应用锁](auto-backup-and-app-lock.zh-CN.md)
+- [自定义备份与合并恢复](custom-backup-and-merge-restore.zh-CN.md)
 - [架构与维护者地图](../ARCHITECTURE.zh-CN.md)
-- [UX 交互规格 V1.3](ux-interaction-spec-v1.3.zh-CN.md) — 截至 V1.3 的完整交互规则；v1.4 新增见上面的说明
+- [UX 交互规格 V1.3](ux-interaction-spec-v1.3.zh-CN.md) — 截至 V1.3 的完整交互规则；v1.4 / v1.5 新增见上面的说明
 - [UX 交互规格 V1.2](ux-interaction-spec-v1.2.zh-CN.md) — 上一版，历史保留
 - [更新日志](../CHANGELOG.zh-CN.md)
 - [贡献指南](../CONTRIBUTING.zh-CN.md)

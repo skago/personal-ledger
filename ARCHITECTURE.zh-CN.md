@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.4.0 (Build 6)，数据库 schema v7，iOS 17+。
+> 适用于 V1.5.0 (Build 7)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂
@@ -37,13 +37,13 @@ SQLite (GRDB) + UserDefaults(只存首页时跨) + local files
 | 目录 | 行数量级（Swift） | 职责 |
 | --- | ---: | --- |
 | `PersonalLedger/App` | ~0.4k | `PersonalLedgerApp` 入口、`AppModel` 全局依赖/状态、`AppRouter` Tab 与路由、`RootView` Tab/NavigationStack 装配。 |
-| `PersonalLedger/Domain` | ~2.0k | 数据记录/草稿、`Money`、`DateOnly`/`DateDisplay`、时间范围、搜索过滤、货币换算、分析模型、`L10n`。 |
+| `PersonalLedger/Domain` | ~2.1k | 数据记录/草稿、`Money`、`DateOnly`/`DateDisplay`、时间范围、搜索过滤、`BackupExportScope`、货币换算、分析模型、`L10n`。 |
 | `PersonalLedger/Data` | ~2.1k | `DatabaseManager`、`Migrations`、`SeedData`、按领域拆的 Repository。 |
-| `PersonalLedger/Services` | ~2.8k | `BackupService`/`BackupFileCodec`、`AutoBackupController`、`AppLockController`、旧 CSV/XLSX/Import 流程、`CategoryIconStore`、`TippingStore`。 |
-| `PersonalLedger/Features` | ~8.4k | 页面；顶层目录 = 功能边界：Home、Entry、Search、Analytics、Manage、Data、Settings。 |
+| `PersonalLedger/Services` | ~3.2k | `BackupService`/`BackupFileCodec`/`BackupScopeService`/`BackupMergeService`、`AutoBackupController`、`AppLockController`、旧 CSV/XLSX/Import 流程、`CategoryIconStore`、`TippingStore`。 |
+| `PersonalLedger/Features` | ~9.2k | 页面；顶层目录 = 功能边界：Home、Entry、Search、Analytics、Manage、Data、Settings。 |
 | `PersonalLedger/Components` | ~0.9k | 可复用视图：`MoneyText`、时间范围控件、滚轮、主题、未换算区块、`AppLockScreen`/`PrivacyShieldView`。 |
-| `PersonalLedgerTests` | ~2.4k | 单元测试与性能基线；`Fixtures/` 是 CSV/XLSX 样例；`AutoBackupAndAppLockTests.swift` 覆盖 v1.4 功能。 |
-| `PersonalLedgerUITests` | ~1.2k | 36 条 XCUITest，集中在单一 `PersonalLedgerUITests.swift`。 |
+| `PersonalLedgerTests` | ~2.7k | 单元测试与性能基线；`Fixtures/` 是 CSV/XLSX 样例；`AutoBackupAndAppLockTests.swift` 覆盖 v1.4 功能；`BackupScopeV15Tests.swift` 覆盖范围导出/合并。 |
+| `PersonalLedgerUITests` | ~1.3k | 37 条 XCUITest，集中在单一 `PersonalLedgerUITests.swift`。 |
 
 当前 Swift 代码约 **1.9 万行（含测试）**，App 源码约 1.6 万行。没有 `.xcodeproj` 之外的手写工程状态：`project.yml` 是工程定义源，`PersonalLedger.xcodeproj` 由 XcodeGen 生成。**不要直接长期编辑 pbxproj；改 `project.yml` 后重新 `xcodegen generate`。**
 
@@ -152,6 +152,7 @@ PersonalLedgerApp
 | 我的/设置 | `Features/Manage/ManageHomeView.swift`、`Features/Settings/SettingsViews.swift`、`Features/Settings/CurrencySettingsViews.swift` |
 | 数据管理 | `Features/Data/DataManagementView.swift`、`Services/BackupService.swift`、`Features/Data/RestoreConfirmSheet.swift` |
 | 自动备份 | `Services/AutoBackupController.swift`、`Services/BackupFileCodec.swift`、`Features/Data/AutoBackupSettingsView.swift` |
+| 自定义导出 / 合并恢复 | `Domain/BackupScope.swift`、`Services/BackupScopeService.swift`、`Services/BackupMergeService.swift`、`Features/Data/CustomBackupExportView.swift`、`Features/Data/BackupFilterViews.swift` |
 | 应用锁 | `Services/AppLockController.swift`、`Components/AppLockScreen.swift`、`Features/Settings/AppLockSettingsView.swift` |
 | 旧导入/导出（无 UI 入口） | `Features/Data/ImportFlowView.swift`、`Services/ImportService.swift`、`XLSXReader.swift`、`CSVExportService.swift`，**保留兼容不要删测试** |
 | 币种/汇率 | `Domain/CurrencyModels.swift`、`Data/CurrencyRepository.swift`、`Features/Settings/CurrencySettingsViews.swift`、`TransactionRepository.save` |
@@ -176,14 +177,16 @@ PersonalLedgerApp
 - **自动备份文件**是 `PLB1` magic + zlib 压缩的 `BackupService.encode` JSON（`BackupFileCodec`，扩展名 `.plbackup`）。`decode` 同时识别压缩与旧 JSON，然后走同一个 `BackupService.validate(data:)`；`DataManagementView` 把原始 JSON 交给既有原子 `BackupService.restore` 路径。
 - `AutoBackupController.backupNow` 在 `Task.detached(priority: .utility)` 执行 `makeBackup + encodeCompressed`，用 `NSFileCoordinator` 原子写入，并只清理超出保留数的 `PersonalLedger-Auto-*` 文件。目的地 `.folder` 解析 security-scoped bookmark 并写到 `<所选文件夹>/PersonalLedger Backups/`；`.local` 写到 `Documents/AutoBackups/`。
 - 自动备份不改数据库 schema；设置、书签、状态全部设备本地。`DataManagementView` 的恢复选择器同时接受 `.json` 与 `.plbackup`。
+- **范围导出**使用 `format_version = 2` 与 `export_scope`（`date_from`、`date_to`、`type`、`category_ids`、`include_settings`）。`BackupScopeService.makeScopedBackup` 通过 `BackupScopeFilter` 过滤，并带上引用闭包（分类及祖先、标签、图标、导入批次、汇率历史），不含设置/未引用字典。v1 仍是完整备份格式；旧版 App 拒绝 v2，不会误拿子集覆盖整库。
+- **选择性合并恢复**（`BackupMergeService`）支持 v1 或 v2 输入，使用兼容 v2 的范围。`preview` 只读计算新增/跳过/覆盖数量与新增分类/标签/批次；`merge` 按 ID → 类型+路径 → 新建解析分类，按 ID → 不区分大小写名称 → 新建解析标签，不改设置/汇率预设/模板/常用分类，要求同基准货币和 schema v7，先写全量安全副本，再在单事务中提交。默认跳过同 ID，覆盖为显式开关。完整替换仍只允许 v1（`BackupService.restore` 会拒绝 v2）。
 
 ## 8. 测试与质量门
 
 | 命令 | 作用 |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 93 个单元测试（含 5 个 StoreKit Testing、性能基准、旧导入 fixture、迁移/备份、`AutoBackupV14Tests`、`AppLockV14Tests`）。模拟器全过。 |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 36 个 UI 流程（时跨/图表/记账/搜索/语言/货币/重置、自动备份设置、应用锁设置与后台锁定/解锁等）。模拟器全过。 |
-| `xcodebuild test ...` | 全量 129 项。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 100 个单元测试（含 5 个 StoreKit Testing、性能基准、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。模拟器全过。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 37 个 UI 流程（时跨/图表/记账/搜索/语言/货币/重置、自动备份设置、应用锁设置/后台锁定、自定义导出筛选/预览等）。模拟器全过。 |
+| `xcodebuild test ...` | 全量 137 项。 |
 | `xcodebuild build ... -configuration Release` | 模拟器 Release 体积检查。 |
 
 10k 行性能基线（Debug 模拟器，`PerformanceTests`）：搜索 P95 2.26ms/80 查询、统计 P95 58.95ms/40 查询、allDetails + 按日分组 P95 178.73ms/20 次。每次改查询都要重跑并记录。详见报告 16。
@@ -222,7 +225,7 @@ PersonalLedgerApp
 优先级按“收益/风险”排序：
 
 1. **Ultra-large views**：`EntryFlowView` 866 行、`EntryEditorView` 765、`AnalyticsView` 748、`LedgerHomeView` 497、`SearchView` 484、`SearchFilterSheet` 410、`CurrencySettingsViews` 400。只把**内聚且独立**的区块拆成 `private` 文件级子视图/纯 helper；不要引入第二套状态容器或ViewModel框架。
-2. **UI tests single file** ~1.2k 行、一个 class。把 `launch/scroll/openTab` helpers 移到 `UITestSupport.swift`，测试按 feature 拆类（保留共享 base/extension），避免改一个测试触碰全文件。
+2. **UI tests single file** ~1.3k 行、一个 class。把 `launch/scroll/openTab` helpers 移到 `UITestSupport.swift`，测试按 feature 拆类（保留共享 base/extension），避免改一个测试触碰全文件。
 3. **TransactionRepository** 460 行混合写/查/筛选/详情/标签。按 extension 分文件（Writes / SearchQuery / Details / FilterSQL），公开 API 不变；逐步加索引与查询计划测试。
 4. **Import / CSV / XLSX 旧流程**仍是用户不可达代码（约 1.5k 行 + 测试）。保留兼容是当前决定；如果未来移除，先确认旧备份/旧 UX 测试和 PRD 约束，再整体移至 `Legacy/` 或子包，而不是散删。
 5. **Strings**：812 条 catalog 中既有历史文案；新增/删除统一走工具，避免手改污染。当前没有提交自动同步脚本，后续可加一个 `scripts/update_localization_fallback.py`（只从 catalog 的 en 生成 fallback，生成前做 diff check）。

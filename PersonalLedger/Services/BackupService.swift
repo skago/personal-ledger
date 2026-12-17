@@ -47,6 +47,9 @@ struct LedgerBackup: Codable {
     /// snapshots replaced during base-currency migration/editing.
     var exchangeRates: [ExchangeRateRecord]? = nil
     var transactionRateHistory: [TransactionRateHistoryRecord]? = nil
+    /// Present only on scoped backups (format_version 2). A nil value on a
+    /// format_version 1 backup means the historical full-backup format.
+    var exportScope: BackupExportScope? = nil
 
     enum CodingKeys: String, CodingKey {
         case formatVersion = "format_version"
@@ -66,6 +69,7 @@ struct LedgerBackup: Codable {
         case favoriteCustomizedTypes = "favorite_customized_types"
         case exchangeRates = "exchange_rates"
         case transactionRateHistory = "transaction_rate_history"
+        case exportScope = "export_scope"
     }
 
     var summaryText: String {
@@ -92,6 +96,9 @@ struct RestoreResult: Equatable {
 
 enum BackupService {
     static let formatVersion = 1
+    /// Scoped (filtered) exports use format 2 so older app versions refuse
+    /// them instead of treating a subset as a complete replacement backup.
+    static let scopedFormatVersion = 2
 
     static var appVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
@@ -192,11 +199,33 @@ enum BackupService {
     /// Validates versions, counts, references and domain invariants without
     /// touching the live database.
     static func validate(_ backup: LedgerBackup) throws {
-        guard backup.formatVersion == formatVersion else {
-            if backup.formatVersion > formatVersion {
+        guard backup.formatVersion == formatVersion || backup.formatVersion == scopedFormatVersion else {
+            if backup.formatVersion > scopedFormatVersion {
                 throw LedgerError.file("这个备份来自更新版本（格式 \(backup.formatVersion)），当前版本不能强制恢复。请先升级 App。")
             }
             throw LedgerError.file("不支持的备份格式版本（\(backup.formatVersion)）。")
+        }
+        if backup.formatVersion == scopedFormatVersion {
+            guard let scope = backup.exportScope else {
+                throw LedgerError.file("范围备份缺少筛选范围信息，文件可能已损坏。")
+            }
+            if let problem = scope.validationProblem() {
+                throw LedgerError.file("范围备份的筛选范围无效：\(problem)")
+            }
+            if let ids = scope.categoryIds {
+                let known = Set(backup.categories.map(\.id))
+                guard ids.allSatisfy(known.contains) else {
+                    throw LedgerError.file("范围备份引用了不存在的分类筛选条件。")
+                }
+            }
+            guard backup.categories.contains(where: { $0.id == SeedData.systemExpenseCategoryId && $0.isSystem }),
+                  backup.categories.contains(where: { $0.id == SeedData.systemIncomeCategoryId && $0.isSystem }) else {
+                throw LedgerError.file("范围备份缺少必需的系统分类。")
+            }
+        } else {
+            guard backup.exportScope == nil else {
+                throw LedgerError.file("完整备份不应包含范围信息。")
+            }
         }
         guard backup.schemaVersion >= 1,
               backup.schemaVersion <= Migrations.currentSchemaVersion else {
@@ -403,6 +432,9 @@ enum BackupService {
     static func restore(data: Data, manager: DatabaseManager) throws -> RestoreResult {
         guard let databaseURL = manager.url else { throw DatabaseManagerError.fileDatabaseRequired }
         let backup = try validate(data: data)
+        guard backup.formatVersion == formatVersion else {
+            throw LedgerError.file("范围备份只能使用选择性合并恢复，不能完整替换当前账本。")
+        }
         let safetyURL = try writeSafetyBackup(manager: manager)
         let workDirectory = databaseURL.deletingLastPathComponent()
             .appendingPathComponent("RestoreWork", isDirectory: true)

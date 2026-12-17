@@ -8120,6 +8120,846 @@
           }
         }
       }
+    },
+    "%arg 个分类 · %arg 个标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg categories · %arg tags"
+          }
+        }
+      }
+    },
+    "0 笔（同 ID 已存在 %arg 笔，跳过）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0 overwritten (%arg existing same-ID transactions skipped)"
+          }
+        }
+      }
+    },
+    "不会删除所选范围之外的当前数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current data outside the selected range is never deleted"
+          }
+        }
+      }
+    },
+    "不会删除范围外数据；恢复前会自动保存当前全量安全副本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data outside the range is never deleted; a full safety copy is saved automatically before restoring."
+          }
+        }
+      }
+    },
+    "仅支出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses only"
+          }
+        }
+      }
+    },
+    "仅收入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income only"
+          }
+        }
+      }
+    },
+    "从 %arg 起": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From %arg"
+          }
+        }
+      }
+    },
+    "全部交易": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions"
+          }
+        }
+      }
+    },
+    "全部分类（不限）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All categories (no filter)"
+          }
+        }
+      }
+    },
+    "其中 %arg 笔未换算，不计入合计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg unconverted transactions are excluded from totals"
+          }
+        }
+      }
+    },
+    "其中 %arg 笔未换算，不计入收入/支出合计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg unconverted transactions are excluded from income/expense totals"
+          }
+        }
+      }
+    },
+    "分类「%arg」的父分类未能解析。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The parent of category “%arg” could not be resolved."
+          }
+        }
+      }
+    },
+    "包含分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "只列出可选择的具体分类；选择一级分类时，导出/恢复会自动包含其子分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only selectable leaf categories are listed; when you select a top-level category, its subcategories are included automatically for export and restore."
+          }
+        }
+      }
+    },
+    "合并后的数据引用校验失败，已回滚。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference validation failed after the merge; the transaction was rolled back."
+          }
+        }
+      }
+    },
+    "合并备份缺少交易引用的分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is missing a category referenced by a transaction."
+          }
+        }
+      }
+    },
+    "合并备份缺少交易引用的导入批次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is missing an import batch referenced by a transaction."
+          }
+        }
+      }
+    },
+    "合并备份缺少交易引用的标签。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is missing a tag referenced by a transaction."
+          }
+        }
+      }
+    },
+    "合并恢复失败，原数据未改变": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge restore failed; existing data is unchanged"
+          }
+        }
+      }
+    },
+    "合并恢复完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge restore complete"
+          }
+        }
+      }
+    },
+    "合并计划不一致，已取消。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The merge plan was inconsistent; the operation was canceled."
+          }
+        }
+      }
+    },
+    "同 ID 记录用备份覆盖": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overwrite same-ID records with the backup"
+          }
+        }
+      }
+    },
+    "备份金额合计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup totals"
+          }
+        }
+      }
+    },
+    "完整备份不应包含范围信息。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A full backup must not contain scope information."
+          }
+        }
+      }
+    },
+    "完整备份会先在临时数据库中构建并校验，失败不会改动当前数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The full backup is built and validated in a temporary database first; failure leaves current data untouched"
+          }
+        }
+      }
+    },
+    "完整备份可完整替换；也可以按日期、类型、分类选择性合并恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full backups can replace everything, or be selectively merged by date, type, and category"
+          }
+        }
+      }
+    },
+    "完整替换": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Replace"
+          }
+        }
+      }
+    },
+    "完整替换会清空当前账本后使用备份；选择性合并只对所选范围新增/覆盖交易，保留其余数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Replace discards the current ledger and uses the backup; Selective Merge only adds or overwrites transactions in the selected range and keeps everything else."
+          }
+        }
+      }
+    },
+    "完整替换会用备份内容取代当前账本的账单、分类、标签、常用配置、设置与导入批次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Replace replaces the current ledger’s transactions, categories, tags, saved choices, settings, and import batches with the backup’s contents."
+          }
+        }
+      }
+    },
+    "导出自定义备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Custom Backup"
+          }
+        }
+      }
+    },
+    "导出自定义备份…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Custom Backup…"
+          }
+        }
+      }
+    },
+    "将导出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To export"
+          }
+        }
+      }
+    },
+    "将新增": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will add"
+          }
+        }
+      }
+    },
+    "将覆盖": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will overwrite"
+          }
+        }
+      }
+    },
+    "已选 %arg 个分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg categories selected"
+          }
+        }
+      }
+    },
+    "应用设置、常用配置、模板与汇率预设不会被修改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App settings, saved choices, templates, and saved exchange rates are not changed"
+          }
+        }
+      }
+    },
+    "开始日期无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start date is invalid."
+          }
+        }
+      }
+    },
+    "当前基准货币（%arg）与备份（%arg）不一致。合并会混合不同基准的金额，已停止操作；请使用完整替换或换回同币种备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current base currency (%arg) differs from the backup’s (%arg). Merging would mix amounts in different base currencies, so the operation was stopped. Use Full Replace or restore a same-currency backup."
+          }
+        }
+      }
+    },
+    "恢复前会自动生成当前数据的全量安全副本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A full safety copy of the current data is saved automatically before restoring"
+          }
+        }
+      }
+    },
+    "恢复备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup"
+          }
+        }
+      }
+    },
+    "恢复方式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Method"
+          }
+        }
+      }
+    },
+    "恢复预览": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Preview"
+          }
+        }
+      }
+    },
+    "截至 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %arg"
+          }
+        }
+      }
+    },
+    "把所选范围合并进当前账本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merge the selected range into the current ledger"
+          }
+        }
+      }
+    },
+    "指定的分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected categories"
+          }
+        }
+      }
+    },
+    "按日期、收支类型和分类选择；自动带上必要的分类、标签、图标与导入批次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose by date, type, and category; required categories, tags, icons, and import batches are included automatically"
+          }
+        }
+      }
+    },
+    "支出合计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total expenses"
+          }
+        }
+      }
+    },
+    "收入合计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total income"
+          }
+        }
+      }
+    },
+    "新增 %arg 笔，覆盖 %arg 笔，跳过 %arg 笔；新增分类 %arg 个、标签 %arg 个。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %arg transactions, overwrote %arg, skipped %arg; added %arg categories and %arg tags."
+          }
+        }
+      }
+    },
+    "新增分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories added"
+          }
+        }
+      }
+    },
+    "新增导入批次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import batches added"
+          }
+        }
+      }
+    },
+    "新增标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags added"
+          }
+        }
+      }
+    },
+    "无": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "日期范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date range"
+          }
+        }
+      }
+    },
+    "未选择分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No categories selected"
+          }
+        }
+      }
+    },
+    "格式 / 数据库版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format / database version"
+          }
+        }
+      }
+    },
+    "正在生成…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing…"
+          }
+        }
+      }
+    },
+    "正在计算恢复预览…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computing restore preview…"
+          }
+        }
+      }
+    },
+    "正在计算范围…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Computing range…"
+          }
+        }
+      }
+    },
+    "没有符合当前范围的交易": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions match this range"
+          }
+        }
+      }
+    },
+    "没有选择任何分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No category is selected."
+          }
+        }
+      }
+    },
+    "涉及": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covers"
+          }
+        }
+      }
+    },
+    "源文件范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source range"
+          }
+        }
+      }
+    },
+    "用这个备份整体替换当前账本？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this backup to replace the entire current ledger?"
+          }
+        }
+      }
+    },
+    "确认合并恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm Merge Restore"
+          }
+        }
+      }
+    },
+    "结束日期无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The end date is invalid."
+          }
+        }
+      }
+    },
+    "缺失的分类按 ID 或类型+分类路径复用；缺失的标签按名称复用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing categories are reused by ID or type + category path; missing tags by name"
+          }
+        }
+      }
+    },
+    "自定义备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom Backup"
+          }
+        }
+      }
+    },
+    "自定义备份已导出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom backup exported"
+          }
+        }
+      }
+    },
+    "自定义备份是范围备份（format_version 2），只含所选交易与引用数据；不含应用设置。恢复时可选择合并范围。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A custom backup is a scoped backup (format_version 2) containing only the selected transactions and referenced data, with no app settings. You can choose a merge range when restoring."
+          }
+        }
+      }
+    },
+    "自定义备份（format_version 2）只包含所选交易及其引用的分类、标签、分类图标、导入批次和汇率历史；不包含应用设置，也不包含未引用的常用配置。恢复时只能通过选择性合并，不会覆盖范围外数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A custom backup (format_version 2) contains only the selected transactions and their referenced categories, tags, category icons, import batches, and rate history. It does not contain app settings or unused saved choices. It can only be selectively merged, never used for Full Replace, and will not overwrite data outside the range."
+          }
+        }
+      }
+    },
+    "范围内账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions in range"
+          }
+        }
+      }
+    },
+    "范围备份只能使用选择性合并恢复，不能完整替换当前账本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A scoped backup can only be selectively merged; it cannot replace the entire ledger."
+          }
+        }
+      }
+    },
+    "范围备份引用了不存在的分类筛选条件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scoped backup references a category filter that does not exist."
+          }
+        }
+      }
+    },
+    "范围备份的筛选范围无效：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scoped backup’s filter range is invalid: %arg"
+          }
+        }
+      }
+    },
+    "范围备份缺少必需的系统分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scoped backup is missing required system categories."
+          }
+        }
+      }
+    },
+    "范围备份缺少筛选范围信息，文件可能已损坏。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scoped backup is missing its scope information; the file may be damaged."
+          }
+        }
+      }
+    },
+    "这是范围备份，只包含导出时选定的交易。它只能通过选择性合并恢复，不能完整替换。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a scoped backup containing only the transactions selected at export time. It can only be restored by Selective Merge, not Full Replace."
+          }
+        }
+      }
+    },
+    "选择性合并": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selective Merge"
+          }
+        }
+      }
+    },
+    "选择性合并只支持当前 schema v7 的备份；更旧的备份请使用完整替换升级数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selective Merge only supports current schema v7 backups; use Full Replace to upgrade an older backup."
+          }
+        }
+      }
+    },
+    "选择性合并只补入所选范围的账单；不会删除当前账本的其他数据，也不会修改应用设置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selective Merge only adds transactions in the selected range; it does not delete other data or change app settings."
+          }
+        }
+      }
+    },
+    "限定日期范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit date range"
+          }
+        }
+      }
+    },
+    "预览": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview"
+          }
+        }
+      }
+    },
+    "默认关闭：当前账本已有相同 ID 的账单会跳过并保留当前内容。开启后会用备份里的对应账单覆盖；备份中没有的账单仍不会删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off by default: transactions with an existing same ID are skipped and their current version is kept. When enabled, the backup version overwrites those same-ID transactions; transactions not in the backup are never deleted."
+          }
+        }
+      }
     }
   },
   "version": "1.3"

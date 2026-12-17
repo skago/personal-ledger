@@ -41,4 +41,11 @@ enum CSVExportService {
         formatter.dateFormat = "yyyyMMdd"
         return "PersonalLedger_Backup_\(formatter.string(from: date)).json"
     }
+
+    static func customBackupFileName(date: Date = Date()) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyyMMdd-HHmmss"
+        return "PersonalLedger_Custom_\(formatter.string(from: date)).json"
+    }
 }

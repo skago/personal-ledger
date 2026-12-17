@@ -19,6 +19,7 @@
 - **Multi-currency** — ISO 4217 transaction currencies, per-currency decimal places, manual exchange-rate snapshots, saved rates, explicit unconverted amounts and safe base-currency migration (schema v7).
 - **Your data** — JSON full backup/restore with validation and atomic replacement; custom category icons; favorites; merchant presets.
 - **Automatic backups** — optional compressed snapshots to this device, iCloud Drive or another folder exposed by the system Files picker, with 5/10/20-backup retention, coalesced saves and a manual “Back Up Now” action. Restore accepts both JSON and `.plbackup`.
+- **Custom export and selective restore** — export only a date range, one income/expense type or selected categories as a scoped backup (v2). With any backup, choose a range and either merge it into the current ledger (same-ID rows skipped by default, optional overwrite) or use the complete backup’s Full Replace path. Merge never deletes data outside the range or changes app settings.
 - **App Lock** — require Face ID, Touch ID or the iPhone passcode when opening the app; lock immediately or after 1 or 5 minutes in the background; hide ledger content from the App Switcher. This uses iOS device authentication, not a separate app PIN.
 - **In your language** — 简体中文 / English with immediate switching; dates and numbers follow the locale.
 - **Customizable** — choose the top metrics on Me (1–4), restore display defaults without deleting data.
@@ -27,7 +28,7 @@
 ## Requirements
 
 - iOS 17.0 or later; built for iPhone.
-- macOS with **Xcode 27.2** (the toolchain used for 1.4.0) and the iOS simulator runtime.
+- macOS with **Xcode 27.2** (the toolchain used for 1.5.0) and the iOS simulator runtime.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.49.1 to generate the Xcode project from `project.yml`.
 - Swift Package dependencies are resolved by Xcode: GRDB 7.12.1, ZIPFoundation (XLSX reader).
 
@@ -54,7 +55,7 @@ For a real iPhone, select your own Development Team in Xcode (or pass `DEVELOPME
 
 ## Tests
 
-As of 1.4.0, the iOS Simulator suite passes **93 unit tests + 36 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite.
+As of 1.5.0, the iOS Simulator suite passes **100 unit tests + 37 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite.
 
 ```bash
 # Unit tests (includes StoreKit Testing, performance baseline and migration/backup tests)
@@ -82,7 +83,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 Personal data lives in a local SQLite database (`ledger.sqlite`, schema v7) in the app sandbox; a backup contains all records, settings, icons and exchange-rate history. There is no server, CloudKit or analytics SDK, and the app makes no business network request. If Automatic Backup is enabled, files are written only to this device or to the folder chosen through the system Files picker (iCloud Drive or another provider); sync is handled by iOS and the provider. StoreKit is queried only when the user opens the tip page.
 
-See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The full interaction spec through v1.3 is in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md); the v1.4 additions are covered in [Automatic Backup and App Lock](docs/auto-backup-and-app-lock.md).
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The full interaction spec through v1.3 is in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md); the v1.4 additions are covered in [Automatic Backup and App Lock](docs/auto-backup-and-app-lock.md); selective backup/restore is described in [Custom Backup and Merge Restore](docs/custom-backup-and-merge-restore.md).
 
 ### Privacy and security
 
@@ -92,10 +93,11 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 
 ## Status and limitations
 
-- This repository corresponds to **1.4.0 (Build 6)**, database schema v7.
+- This repository corresponds to **1.5.0 (Build 7)**, database schema v7.
 - Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
 - Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
 - There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.
+- Selective Merge requires the backup and current ledger to use the same base currency, and only supports schema v7 backups. Older backups should be upgraded with Full Replace. Merge conflict detection is by transaction ID; it does not guess duplicates by amount/date.
 - There is no App Store/TestFlight listing yet. Real App Store/Sandbox purchases and physical-device UI automation have not been fully verified.
 
 ## Contributing and license

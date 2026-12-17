@@ -6,6 +6,14 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.5.0 — 2026-12-18
+
+- Scoped custom export (format_version 2): filter by date range, income/expense type and category. Only selected transactions and their referenced categories, tags, icons, import batches and rate history are included; app settings and unused dictionaries are omitted.
+- Selective merge restore: preview added/skipped/overwritten rows, missing categories/tags/batches, and selected totals before writing. Existing same-ID transactions are skipped by default, with an opt-in overwrite toggle. Data outside the selected range and all app settings are untouched.
+- Safety: v2 scoped backups cannot be used for Full Replace (older app versions reject them instead of replacing a ledger with a subset). Merge requires the same base currency, validates first, writes a full safety copy and commits atomically.
+- Full Replace remains available for format v1 complete backups. Merge supports only schema v7 backups; older backups should be upgraded with Full Replace.
+- 100 unit tests + 37 UI tests on iOS Simulator.
+
 ## 1.4.0 — 2026-12-17
 
 - Automatic backups: optional compressed full snapshots to this device, iCloud Drive or a folder chosen through the system Files picker. Device-local bookmarks, coalesced data-change triggers, foreground catch-up, BGAppRefresh, retention of 5/10/20 backups and a manual “Back Up Now” action.

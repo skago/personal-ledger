@@ -19,6 +19,7 @@
 - **多币种**：ISO 4217 交易货币、币种小数位、手动汇率快照、常用汇率预填、未换算单独展示、安全基准货币切换（schema v7）。
 - **数据**：JSON 完整备份/恢复，自定义分类图标，常用分类与商户，全部在本地完成。
 - **自动备份**：可选把压缩快照写入本机、iCloud Drive 或系统“文件”选择器中的其他云盘文件夹；保留最近 5/10/20 份，数据变更后合并触发，也可手动“立即备份”。恢复同时支持 JSON 与 `.plbackup`。
+- **自定义导出与选择性恢复**：按日期范围、收支类型或所选分类导出范围备份（v2）。任意备份都可以选择范围后**合并**进当前账本（默认跳过同 ID，可选覆盖同 ID），完整备份也仍可完整替换。合并不会删除范围外数据，也不会修改应用设置。
 - **应用锁**：打开 App 时使用面容 ID、触控 ID 或 iPhone 密码验证；离开后台后可选立即 / 1 分钟 / 5 分钟重新验证，并在 App 切换器中遮挡账本内容。这是 iOS 系统验证，不是 App 专用密码。
 - **语言**：简体中文 / English 即时切换，日期和数字跟随 locale。
 - **我的**：顶部指标可选 1–4 个，显示偏好恢复默认不会删除业务数据。
@@ -46,7 +47,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-1.4.0 在 iOS 模拟器的完整回归：**93 个单元测试 + 36 个 UI 测试**全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。
+1.5.0 在 iOS 模拟器的完整回归：**100 个单元测试 + 37 个 UI 测试**全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。
 
 ```bash
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
@@ -72,7 +73,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 核心数据保存在 App 沙盒内的本地 `ledger.sqlite`（schema v7）；备份包含账本、设置、图标与汇率历史。无账号、无服务器、无 CloudKit、无广告/分析 SDK，App 没有业务网络请求。启用自动备份后，文件只写入本机或通过系统“文件”选择器选择的文件夹（iCloud Drive 或第三方云盘），同步由 iOS 与云盘提供方处理。StoreKit 只在用户打开打赏页时查询。
 
-完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**；截至 V1.3 的完整交互规格见 [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)；v1.4 新增功能见 [自动备份与应用锁](docs/auto-backup-and-app-lock.zh-CN.md)。
+完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**；截至 V1.3 的完整交互规格见 [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)；v1.4 新增功能见 [自动备份与应用锁](docs/auto-backup-and-app-lock.zh-CN.md)；本轮的选择性备份/恢复见 [自定义备份与合并恢复](docs/custom-backup-and-merge-restore.zh-CN.md)。
 
 ## 隐私与安全
 
@@ -82,10 +83,11 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 ## 当前边界
 
-- 当前版本 **1.4.0 (Build 6)**，schema v7。
+- 当前版本 **1.5.0 (Build 7)**，schema v7。
 - 汇率为**手动维护**，不自动联网取汇率；`Domain/CurrencyModels.swift` 里只预留了未来 provider 接口。
 - 旧 CSV/XLSX 导入与 CSV 导出代码及测试为兼容保留，当前没有用户入口。
 - 没有云同步或账号系统；自动备份是快照，不是多设备合并。文件夹备份依赖系统“文件”选择器（iCloud Drive 或第三方云盘），各家 provider 的兼容性需要在真机确认。
+- 选择性合并要求备份与当前账本的基准货币一致，只支持 schema v7 备份；更旧的备份请用完整替换升级。合并冲突只按交易 ID 判断，不会按金额/日期猜重复。
 - 尚无 App Store/TestFlight 上架；真实 App Store/Sandbox 购买与真机 UI 自动化尚未完整验证。
 
 ## 贡献与许可证

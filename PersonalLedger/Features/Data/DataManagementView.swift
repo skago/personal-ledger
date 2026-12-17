@@ -59,6 +59,21 @@ struct DataManagementView: View {
             }
 
             Section {
+                NavigationLink {
+                    CustomBackupExportView()
+                } label: {
+                    dataActionRow(icon: "line.3.horizontal.decrease.circle", color: .purple,
+                                  title: "导出自定义备份…",
+                                  subtitle: "按日期、收支类型和分类选择；自动带上必要的分类、标签、图标与导入批次")
+                }
+                .accessibilityIdentifier("data.customBackup")
+            } header: {
+                Text("自定义备份")
+            } footer: {
+                Text("自定义备份是范围备份（format_version 2），只含所选交易与引用数据；不含应用设置。恢复时可选择合并范围。")
+            }
+
+            Section {
                 Button {
                     createBackup()
                 } label: {
@@ -72,7 +87,7 @@ struct DataManagementView: View {
                 } label: {
                     dataActionRow(icon: "arrow.counterclockwise", color: .orange,
                                   title: "从备份文件恢复…",
-                                  subtitle: "支持 JSON 与自动备份的压缩文件；先验证版本与完整性，再确认替换")
+                                  subtitle: "完整备份可完整替换；也可以按日期、类型、分类选择性合并恢复")
                 }
                 .accessibilityIdentifier("data.restoreJSON")
             } header: {

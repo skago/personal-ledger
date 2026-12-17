@@ -14,7 +14,7 @@ attach a real ledger, export, backup, Apple ID, device identifier or developer
 signing credentials. This is a spare-time project; there is no bug bounty or
 guaranteed response time.
 
-## Security model (v1.4.0)
+## Security model (v1.5.0)
 
 - Personal Ledger is a **local-first** app. It has no account, developer
   server, CloudKit container, sync engine, analytics SDK, advertising SDK or
@@ -35,6 +35,11 @@ guaranteed response time.
   JSON exports, safety copies and automatic backups are all plaintext data
   containing financial information; treat them as sensitive and store them
   accordingly.
+- **Scoped backups** (format_version 2) and selective merge restore are still
+  plaintext. Selective restore validates first, writes a full safety copy and
+  commits atomically; it never deletes data outside the selected scope and
+  refuses to merge backups with a different base currency. The same
+  ID/path/name resolution rules are described in the feature note.
 - **App Lock** uses `LocalAuthentication`'s `.deviceOwnerAuthentication`
   (Face ID / Touch ID with the device passcode fallback) as a UI gate. The
   app stores only the enabled flag and grace-period choice in UserDefaults;

@@ -115,8 +115,17 @@ final class PersonalLedgerUITests: XCTestCase {
     func testAllFourTabsOpenWithDemoData() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["收入 +¥9,700.00"].exists)
-        XCTAssertTrue(app.staticTexts["支出 -¥3,496.30"].exists)
+        // Demo data is relative to today, so the current-month headline
+        // changes at midnight. Check the live summary labels, not a past day's
+        // hard-coded amount.
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "收入 +¥")
+        ).firstMatch.waitForExistence(timeout: 10),
+        "income labels: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "支出 -¥")
+        ).firstMatch.waitForExistence(timeout: 10),
+        "expense labels: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
         XCTAssertTrue(app.staticTexts["净额"].exists)
         attach("02-home")
 
@@ -155,6 +164,14 @@ final class PersonalLedgerUITests: XCTestCase {
     func testCreateExpenseFromEntryTab() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        // Demo data is anchored to today's date, so the current-month total
+        // changes when the calendar day rolls over. Read it instead of
+        // hard-coding yesterday's count.
+        let monthTotalBefore = app.staticTexts.matching(
+            NSPredicate(format: "label MATCHES %@", "共 [0-9]+ 笔")
+        ).firstMatch
+        XCTAssertTrue(monthTotalBefore.waitForExistence(timeout: 10))
+        let countBefore = Int(monthTotalBefore.label.filter { $0.isNumber }) ?? 0
         openEntry(app)
         let lunch = app.buttons["quickEntry.favorite.cat-expense-lunch"]
         XCTAssertTrue(lunch.waitForExistence(timeout: 10))
@@ -170,7 +187,7 @@ final class PersonalLedgerUITests: XCTestCase {
         app.buttons["quickEntry.key.done"].tap()
 
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["共 17 笔"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["共 \(countBefore + 1) 笔"].waitForExistence(timeout: 10))
         let createdRow = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "午餐", "25.50")
         ).firstMatch
@@ -686,7 +703,11 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["analytics.trend.week"].isSelected)
         XCTAssertFalse(app.buttons["analytics.trend.day"].exists)
-        XCTAssertTrue(app.staticTexts["收入 +¥9,700.00"].exists)
+        let incomeTotal = app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "收入 +¥")
+        ).firstMatch
+        XCTAssertTrue(incomeTotal.waitForExistence(timeout: 10))
+        let originalIncomeLabel = incomeTotal.label
         let count = app.staticTexts["analytics.details.count"]
         XCTAssertTrue(count.waitForExistence(timeout: 10))
         let originalCount = count.label
@@ -697,9 +718,9 @@ final class PersonalLedgerUITests: XCTestCase {
         let selection = app.descendants(matching: .any)["analytics.trend.selection"]
         XCTAssertTrue(selection.waitForExistence(timeout: 10))
         waitForLabelChange(count, from: originalCount)
-        XCTAssertFalse(app.staticTexts["收入 +¥9,700.00"].exists)
+        XCTAssertFalse(app.staticTexts[originalIncomeLabel].exists)
         app.buttons["analytics.trend.clearSelection"].tap()
-        XCTAssertTrue(app.staticTexts["收入 +¥9,700.00"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts[originalIncomeLabel].waitForExistence(timeout: 10))
         waitForLabel(count, originalCount)
 
         app.buttons["analytics.trend.month"].tap()
@@ -1128,7 +1149,9 @@ final class PersonalLedgerUITests: XCTestCase {
     func testResetDefaultsAsksForConfirmationAndKeepsLedgerData() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["收入 +¥9,700.00"].exists)
+        XCTAssertTrue(app.staticTexts.matching(
+            NSPredicate(format: "label BEGINSWITH %@", "收入 +¥")
+        ).firstMatch.waitForExistence(timeout: 10))
         openTab("我的", app: app)
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
         let appearance = app.buttons["manage.appearance"]
@@ -1219,5 +1242,44 @@ extension PersonalLedgerUITests {
         XCTAssertTrue(app.staticTexts["Personal Ledger 已锁定"].waitForExistence(timeout: 5))
         attach("21-app-lock-screen")
         XCTAssertTrue(app.navigationBars["应用锁"].waitForExistence(timeout: 8))
+    }
+}
+
+extension PersonalLedgerUITests {
+    func testCustomBackupExportShowsFiltersAndPreview() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let dataLink = app.buttons["manage.data"]
+        scrollToHittable(dataLink, app: app)
+        dataLink.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
+
+        let custom = app.buttons["data.customBackup"]
+        scrollToHittable(custom, app: app)
+        custom.tap()
+        XCTAssertTrue(app.navigationBars["导出自定义备份"].waitForExistence(timeout: 10))
+
+        let count = app.descendants(matching: .any)["customBackup.preview.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10))
+        XCTAssertTrue(count.label.contains("28"), "all demo transactions should preview: \(count.label)")
+
+        let expense = app.segmentedControls["backupFilter.type"].buttons["支出"]
+        XCTAssertTrue(expense.waitForExistence(timeout: 5))
+        expense.tap()
+        let expenseCount = NSPredicate(format: "label CONTAINS %@", "23")
+        XCTAssertEqual(XCTWaiter().wait(
+            for: [XCTNSPredicateExpectation(predicate: expenseCount, object: count)], timeout: 10
+        ), .completed, "expense filter should leave 23 demo transactions; label=\(count.label)")
+
+        app.buttons["backupFilter.category"].tap()
+        XCTAssertTrue(app.navigationBars["选择分类"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["backupFilter.category.all"].exists)
+        XCTAssertTrue(app.buttons["backupFilter.category.cat-expense-breakfast"].exists)
+        attach("22-custom-export-filter")
+        app.buttons["backupFilter.category.done"].tap()
+        XCTAssertTrue(app.navigationBars["导出自定义备份"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["customBackup.export"].isEnabled)
     }
 }

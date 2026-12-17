@@ -1,0 +1,7426 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "#%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "#%arg"
+          }
+        }
+      }
+    },
+    "%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg"
+          }
+        }
+      }
+    },
+    "%arg %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg %arg"
+          }
+        }
+      }
+    },
+    "%arg %arg%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg %arg%arg"
+          }
+        }
+      }
+    },
+    "%arg · %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg · %arg"
+          }
+        }
+      }
+    },
+    "%arg · %arg · 跳过重复 %arg · 异常 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg · %arg · Skipped duplicates: %arg · Invalid: %arg"
+          }
+        }
+      }
+    },
+    "%arg · %arg 列 · %arg 条记录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg · %arg columns · %arg rows"
+          }
+        }
+      }
+    },
+    "%arg · 一级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg · Top-level categories"
+          }
+        }
+      }
+    },
+    "%arg – %arg · 汇总、明细与分类统计已联动": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg – %arg · Summary, details, and category stats stay in sync"
+          }
+        }
+      }
+    },
+    "%arg 个分类 · %arg 个标签 · %arg 个常用商户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg categories · %arg tags · %arg favorite merchants"
+          }
+        }
+      }
+    },
+    "%arg 个子分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg subcategories"
+          }
+        }
+      }
+    },
+    "%arg 条 · 当前结果：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg items · Current result: %arg"
+          }
+        }
+      }
+    },
+    "%arg 条异常记录未导入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg invalid records were not imported"
+          }
+        }
+      }
+    },
+    "%arg 笔": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg transactions"
+          }
+        }
+      }
+    },
+    "%arg 笔 · %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg transactions · %arg"
+          }
+        }
+      }
+    },
+    "%arg 笔账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg transactions"
+          }
+        }
+      }
+    },
+    "%arg 笔账单将改用下方所选分类；标签与备注保持不变。迁移和删除在同一事务中完成，失败不会改动任何数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg transactions will move to the category selected below. Tags and notes stay unchanged. Migration and deletion happen in a single transaction; if it fails, no data is changed."
+          }
+        }
+      }
+    },
+    "%arg%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg%arg"
+          }
+        }
+      }
+    },
+    "%arg上移": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %arg up"
+          }
+        }
+      }
+    },
+    "%arg下移": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move %arg down"
+          }
+        }
+      }
+    },
+    "%arg分类 %arg，%arg 笔，%arg，占比 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg category: %arg, %arg transactions, %arg, %arg of total"
+          }
+        }
+      }
+    },
+    "%arg常用 · 已选 %arg / 5": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg favorites · %arg of 5 selected"
+          }
+        }
+      }
+    },
+    "%arg日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %arg"
+          }
+        }
+      }
+    },
+    "%arg月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month %arg"
+          }
+        }
+      }
+    },
+    "%arg，%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg, %arg"
+          }
+        }
+      }
+    },
+    "%arg，%arg 个子分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg, %arg subcategories"
+          }
+        }
+      }
+    },
+    "%arg，%arg 笔，收入 %arg，支出 %arg，净额 %arg，%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg, %arg transactions, income %arg, expenses %arg, net %arg, %arg"
+          }
+        }
+      }
+    },
+    "%arg，%arg，查看": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg, %arg, View"
+          }
+        }
+      }
+    },
+    "*": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "*"
+          }
+        }
+      }
+    },
+    "0.00": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0.00"
+          }
+        }
+      }
+    },
+    "CSV 包含日期、类型、金额、一级/二级分类、标签、商户和备注；UTF-8 带 BOM，金额为两位小数，类型单独标明收支。CSV 不用于完整恢复。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV includes date, type, amount, top-level category, subcategory, tags, merchant, and notes. It is UTF-8 with BOM, amounts have two decimal places, and the type column states income or expense. CSV is not meant for a full restore."
+          }
+        }
+      }
+    },
+    "Personal Ledger": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal Ledger"
+          }
+        }
+      }
+    },
+    "Personal Ledger 不会因此删除或重建你的原始数据库文件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal Ledger won’t delete or rebuild your original database file because of this."
+          }
+        }
+      }
+    },
+    "¥": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¥"
+          }
+        }
+      }
+    },
+    "「%arg」不能直接删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%arg” can’t be deleted directly"
+          }
+        }
+      }
+    },
+    "「%arg」关联 %arg 笔账单。删除后不会删除这些账单，只会移除标签关联。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%arg” is linked to %arg transactions. Deleting it won’t delete those transactions; it only removes the tag links."
+          }
+        }
+      }
+    },
+    "「跟随系统」会随 iOS 的浅色 / 深色设置自动切换。选择只保存在本机。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Follow System” follows the iOS Light / Dark appearance automatically. This choice is saved only on this device."
+          }
+        }
+      }
+    },
+    "上一周期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous period"
+          }
+        }
+      }
+    },
+    "上一步": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "下一周期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next period"
+          }
+        }
+      }
+    },
+    "下一步：检查数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: Review data"
+          }
+        }
+      }
+    },
+    "下面这些数据仍在引用它。此操作不会修改或删除历史账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data below still references it. This action won’t modify or delete existing transactions."
+          }
+        }
+      }
+    },
+    "不同条件之间为 AND；多选分类或多选标签之间为 OR。一级分类会包含其全部二级分类。日期范围请在搜索页顶部的时间选择器调整。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conditions are combined with AND; multiple categories or tags are combined with OR. Choosing a top-level category includes all its subcategories. Adjust the date range with the time picker at the top of the Search page."
+          }
+        }
+      }
+    },
+    "仅预览前 5 条，共 %arg 条有效记录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing only the first 5 of %arg valid records."
+          }
+        }
+      }
+    },
+    "优先使用来源记录 ID；没有来源 ID 时，以日期、类型、金额、分类、商户、备注生成疑似指纹。任何重复都不会被静默丢弃。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source record IDs are used first. Without a source ID, a fingerprint is generated from date, type, amount, category, merchant, and notes to detect possible duplicates. No duplicate is ever discarded silently."
+          }
+        }
+      }
+    },
+    "你还可以在下一步": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also in the next step"
+          }
+        }
+      }
+    },
+    "使用上/下箭头调整展示顺序。点按首页的指标即可进入对应的账单列表或管理页面。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use the up/down arrows to change the display order. Tap a metric on Home to open the corresponding transaction list or management page."
+          }
+        }
+      }
+    },
+    "例如：家庭": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Family"
+          }
+        }
+      }
+    },
+    "例如：餐饮": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Dining"
+          }
+        }
+      }
+    },
+    "保存": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "保存失败": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save failed"
+          }
+        }
+      }
+    },
+    "保持最多两级：包含子分类的一级分类不能再移动到其他分类下。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep it to two levels: a top-level category with subcategories can’t be moved under another category."
+          }
+        }
+      }
+    },
+    "修改常用商户名称不会改动已记账单中的商户文字。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renaming a favorite merchant won’t change the merchant text on existing transactions."
+          }
+        }
+      }
+    },
+    "停用分类不会影响历史账单和统计。已被账单引用的分类不能直接删除，需先迁移或停用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabling a category won’t affect existing transactions or stats. Categories used by transactions can’t be deleted directly; migrate or disable them first."
+          }
+        }
+      }
+    },
+    "停用后不出现在新记账选择中，但历史账单、搜索与统计仍完整保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When disabled, it won’t appear when adding a transaction, but existing transactions, search, and stats remain intact."
+          }
+        }
+      }
+    },
+    "全部一级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All top-level categories"
+          }
+        }
+      }
+    },
+    "全部分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All categories"
+          }
+        }
+      }
+    },
+    "全部展开": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand all"
+          }
+        }
+      }
+    },
+    "全部收起": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse all"
+          }
+        }
+      }
+    },
+    "全部数据保存在这台设备的 App 沙盒中。删除 App 可能丢失本地数据，请定期主动备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All data is stored in this app’s sandbox on this device. Deleting the app may erase local data, so back up regularly."
+          }
+        }
+      }
+    },
+    "全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All stats and details are calculated in real time from local transactions. Net = income − expenses; it is not your account balance."
+          }
+        }
+      }
+    },
+    "共 %arg 笔": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg transactions"
+          }
+        }
+      }
+    },
+    "关于 Personal Ledger": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Personal Ledger"
+          }
+        }
+      }
+    },
+    "关闭后将把 %arg 条疑似重复也照常导入。疑似重复只作提示，不自动删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If turned off, %arg possible duplicates will also be imported as usual. Possible duplicates are only a hint and are never deleted automatically."
+          }
+        }
+      }
+    },
+    "其余异常未展开。请修正源文件后再次导入。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other invalid records aren’t shown. Fix the source file and import again."
+          }
+        }
+      }
+    },
+    "净额 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net %arg"
+          }
+        }
+      }
+    },
+    "分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "分类图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category icon"
+          }
+        }
+      }
+    },
+    "分类层级": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category level"
+          }
+        }
+      }
+    },
+    "分类映射": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category mapping"
+          }
+        }
+      }
+    },
+    "分类条形图，%arg 个分类，合计 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category bar chart, %arg categories, total %arg"
+          }
+        }
+      }
+    },
+    "分类管理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage categories"
+          }
+        }
+      }
+    },
+    "分类统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category stats"
+          }
+        }
+      }
+    },
+    "分类设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category settings"
+          }
+        }
+      }
+    },
+    "分类设置，管理新增编辑删除排序与图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category settings: add, edit, delete, reorder, and change icons"
+          }
+        }
+      }
+    },
+    "分类饼图，%arg 个分类，合计 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category pie chart, %arg categories, total %arg"
+          }
+        }
+      }
+    },
+    "删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "删除…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete…"
+          }
+        }
+      }
+    },
+    "删除「%arg」？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%arg”?"
+          }
+        }
+      }
+    },
+    "删除分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete category"
+          }
+        }
+      }
+    },
+    "删除后将从收支记录及相关统计中移除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting it removes it from transactions and related stats."
+          }
+        }
+      }
+    },
+    "删除常用商户「%arg」不会改动已记的账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting the favorite merchant “%arg” won’t change existing transactions."
+          }
+        }
+      }
+    },
+    "删除常用商户？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete favorite merchant?"
+          }
+        }
+      }
+    },
+    "删除标签？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete tag?"
+          }
+        }
+      }
+    },
+    "删除账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete transaction"
+          }
+        }
+      }
+    },
+    "删除这笔账单？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this transaction?"
+          }
+        }
+      }
+    },
+    "参考日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference date"
+          }
+        }
+      }
+    },
+    "取消": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "另有 %arg 条异常未在此展开；它们同样不会写入账本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are %arg more invalid records not shown here; they also won’t be written to the ledger."
+          }
+        }
+      }
+    },
+    "另有 %arg 条疑似重复未展开。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are %arg more possible duplicates not shown."
+          }
+        }
+      }
+    },
+    "可以直接输入任意内容；选择下方常用商户会立即填入并关闭。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can type anything; choosing a favorite merchant below fills it in and closes this screen."
+          }
+        }
+      }
+    },
+    "可添加的指标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available metrics"
+          }
+        }
+      }
+    },
+    "同一笔账单可以选择多个标签，标签不会改变收支类型或分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A transaction can have multiple tags; tags don’t change its type or category."
+          }
+        }
+      }
+    },
+    "名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "含全部子分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes all subcategories"
+          }
+        }
+      }
+    },
+    "启用分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable category"
+          }
+        }
+      }
+    },
+    "商户 / 对象": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merchant / Payee"
+          }
+        }
+      }
+    },
+    "商户 / 对象（可选）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merchant / Payee (optional)"
+          }
+        }
+      }
+    },
+    "图标 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon %arg"
+          }
+        }
+      }
+    },
+    "图表": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charts"
+          }
+        }
+      }
+    },
+    "备份会先在临时数据库中构建并校验，失败不会改动当前数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backups are built and validated in a temporary database first; if that fails, current data is untouched"
+          }
+        }
+      }
+    },
+    "备份摘要": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup summary"
+          }
+        }
+      }
+    },
+    "备注（可选）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes (optional)"
+          }
+        }
+      }
+    },
+    "外观": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance"
+          }
+        }
+      }
+    },
+    "外观与偏好": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance & preferences"
+          }
+        }
+      }
+    },
+    "如需移动「待分类」中的账单，请在账单列表或搜索中编辑它们，选择新的分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To move transactions out of “Uncategorized”, edit them in the transaction list or Search and choose a new category."
+          }
+        }
+      }
+    },
+    "字段映射": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field mapping"
+          }
+        }
+      }
+    },
+    "安全副本保存在本 App 的 Application Support / PersonalLedger / SafetyBackups 目录，不会自动上传。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety copies are stored in this app’s Application Support / PersonalLedger / SafetyBackups folder and are never uploaded automatically."
+          }
+        }
+      }
+    },
+    "完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "导入 %arg 笔": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported %arg"
+          }
+        }
+      }
+    },
+    "导入历史账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import transaction history"
+          }
+        }
+      }
+    },
+    "导入完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import complete"
+          }
+        }
+      }
+    },
+    "导入批次已记录，便于日后追溯来源。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import batches are recorded so you can trace their source later."
+          }
+        }
+      }
+    },
+    "导入设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import settings"
+          }
+        }
+      }
+    },
+    "导出 CSV": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV"
+          }
+        }
+      }
+    },
+    "导出、备份与恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export, backup & restore"
+          }
+        }
+      }
+    },
+    "导出当前结果": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export current results"
+          }
+        }
+      }
+    },
+    "导出的 CSV 与 JSON 可能包含敏感财务信息，请妥善保管。App 不会自动上传它们。JSON 是完整备份，CSV 用于分析和其他工具迁移。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exported CSV and JSON may contain sensitive financial information, so keep them safe. The app never uploads them automatically. JSON is a full backup; CSV is for analysis and moving data to other tools."
+          }
+        }
+      }
+    },
+    "导出范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export range"
+          }
+        }
+      }
+    },
+    "将新建 %arg 个分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg categories will be created."
+          }
+        }
+      }
+    },
+    "将新建 %arg 个标签：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg tags will be created: %arg"
+          }
+        }
+      }
+    },
+    "尚未选择统计指标。最多可以显示 4 项。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No metrics selected yet. You can show up to 4."
+          }
+        }
+      }
+    },
+    "已从「%arg」导入 %arg 笔账单。首页、搜索和统计已刷新。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported from “%arg”: %arg transactions. Home, Search, and stats are refreshed."
+          }
+        }
+      }
+    },
+    "已从备份恢复 %arg。首页、搜索、统计和管理页面已使用恢复后的数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored %arg from backup. Home, Search, stats, and management pages now use the restored data."
+          }
+        }
+      }
+    },
+    "已停用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabled"
+          }
+        }
+      }
+    },
+    "已停用（历史账单仍参与）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disabled (existing transactions still included)"
+          }
+        }
+      }
+    },
+    "已显示（%arg/%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown (%arg/%arg)"
+          }
+        }
+      }
+    },
+    "已有常用商户（%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing favorite merchants (%arg)"
+          }
+        }
+      }
+    },
+    "已根据表头自动识别 %arg 个字段。请检查每一列对应的账本字段；带 * 的是必填项。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-detected %arg fields from the headers. Check which ledger field each column maps to; * marks required fields."
+          }
+        }
+      }
+    },
+    "已筛选至 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filtered to %arg"
+          }
+        }
+      }
+    },
+    "已选满 5 个。先移除一个，再把新的分类加入常用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’ve reached 5. Remove one before adding another favorite category."
+          }
+        }
+      }
+    },
+    "常用分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite categories"
+          }
+        }
+      }
+    },
+    "常用分类 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite category %arg"
+          }
+        }
+      }
+    },
+    "常用商户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite merchants"
+          }
+        }
+      }
+    },
+    "年": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year"
+          }
+        }
+      }
+    },
+    "年、季度、月、周按参考日期所在周期计算；每周从周一开始。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year, quarter, month, and week are based on the period containing the reference date; weeks start on Monday."
+          }
+        }
+      }
+    },
+    "应用筛选条件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apply filters"
+          }
+        }
+      }
+    },
+    "应用设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App settings"
+          }
+        }
+      }
+    },
+    "应用语言": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Language"
+          }
+        }
+      }
+    },
+    "开始和结束日期当天都包含在范围内。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both the start and end dates are included."
+          }
+        }
+      }
+    },
+    "开始日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start date"
+          }
+        }
+      }
+    },
+    "开始日期不能晚于结束日期，请调整开始或结束日期。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The start date can’t be after the end date. Adjust the start or end date."
+          }
+        }
+      }
+    },
+    "异常记录不会写入账本；你也可以返回上一步修正字段映射，或修改源文件后重新选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid records won’t be written to the ledger. You can also go back to fix the field mapping, or edit the source file and choose it again."
+          }
+        }
+      }
+    },
+    "异常记录按原因统计：日期、金额、收支类型或暂不支持的业务类型。支持范围仅包括收入与支出。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid records are counted by reason: date, amount, transaction type, or an unsupported transaction type. Only income and expenses are supported."
+          }
+        }
+      }
+    },
+    "异常记录（%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid records (%arg)"
+          }
+        }
+      }
+    },
+    "当前 App Store 地区没有返回可用的打赏项目，不影响任何功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tip items are available in the current App Store region. This doesn’t affect any features."
+          }
+        }
+      }
+    },
+    "当前分类 %arg，点按更换分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current category: %arg. Tap to change category."
+          }
+        }
+      }
+    },
+    "当前时间范围没有可展示的趋势数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No trend data to display for the current time range."
+          }
+        }
+      }
+    },
+    "恢复为系统图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revert to system icon"
+          }
+        }
+      }
+    },
+    "恢复前会自动生成当前数据的安全副本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A safety copy of the current data is created automatically before restoring"
+          }
+        }
+      }
+    },
+    "恢复前的数据安全副本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety copy from before the restore"
+          }
+        }
+      }
+    },
+    "恢复完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore complete"
+          }
+        }
+      }
+    },
+    "恢复是完整替换，不是合并。当前账本里的账单、分类、标签、常用配置、设置与导入批次都会被备份中的内容取代。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore is a full replacement, not a merge. Transactions, categories, tags, favorites, settings, and import batches in the current ledger will be replaced by the contents of the backup."
+          }
+        }
+      }
+    },
+    "我的": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me"
+          }
+        }
+      }
+    },
+    "所属一级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-level category"
+          }
+        }
+      }
+    },
+    "所有账单与设置仅保存在这台设备，无云端同步；可通过本地导出和 JSON 备份保存副本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions and settings are stored only on this device, with no cloud sync. You can keep copies using local export and JSON backup."
+          }
+        }
+      }
+    },
+    "打开「记一笔」时默认选择的类型。若该类型有最近使用过的分类，会自动显示并选中它。你随时可以在表单中切换。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The default type when you open Add. If that type has recently used categories, the most recent is shown and selected automatically. You can switch at any time in the form."
+          }
+        }
+      }
+    },
+    "打赏完全自愿，不解锁任何功能。价格以 App Store 在你所在地区显示的本地化价格为准。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips are completely voluntary and unlock no features. Prices follow the localized price shown by the App Store in your region."
+          }
+        }
+      }
+    },
+    "拖动排序": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag to reorder"
+          }
+        }
+      }
+    },
+    "按%arg展示，每周从周一开始；左右滑动查看更早/更晚区间，点按数据点筛选下方明细。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grouped %arg; weeks start on Monday. Swipe left or right for earlier or later periods, and tap a data point to filter the details below."
+          }
+        }
+      }
+    },
+    "按住右侧拖动柄调整顺序。每个一级分类下的二级分类在各自分组内排序。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press and hold the drag handle on the right to reorder. Subcategories are ordered within the group of each top-level category."
+          }
+        }
+      }
+    },
+    "排序决定「商户 / 对象」快捷列表中的显示顺序。删除或改名均不影响历史账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This order controls how merchants appear in the “Merchant / Payee” shortcut list. Deleting or renaming doesn’t affect existing transactions."
+          }
+        }
+      }
+    },
+    "排序分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reorder categories"
+          }
+        }
+      }
+    },
+    "搜索一级或二级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search top-level or subcategories"
+          }
+        }
+      }
+    },
+    "搜索备注、商户、分类、标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search notes, merchants, categories, tags"
+          }
+        }
+      }
+    },
+    "搜索结果": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search results"
+          }
+        }
+      }
+    },
+    "搜索账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search transactions"
+          }
+        }
+      }
+    },
+    "操作未完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action not completed"
+          }
+        }
+      }
+    },
+    "支出与收入各维护一套常用分类，互不影响；切换类型会自动显示对应配置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses and income each keep their own favorite categories. Switching type shows the matching set."
+          }
+        }
+      }
+    },
+    "支持 + − 算式；点右下角「=」结算": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports + and − expressions; tap “=” at the bottom right to calculate"
+          }
+        }
+      }
+    },
+    "支持旁白（VoiceOver）与语义色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports VoiceOver and semantic colors"
+          }
+        }
+      }
+    },
+    "支持系统动态字体": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supports Dynamic Type"
+          }
+        }
+      }
+    },
+    "收支类型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type"
+          }
+        }
+      }
+    },
+    "收支类型与层级": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type and level"
+          }
+        }
+      }
+    },
+    "收支趋势": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income & expense trend"
+          }
+        }
+      }
+    },
+    "收支趋势折线图，%arg，共 %arg 个时间段。收入合计 %arg，支出合计 %arg。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income and expense trend line chart, %arg, %arg time periods. Income total %arg, expenses total %arg."
+          }
+        }
+      }
+    },
+    "改为停用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable instead"
+          }
+        }
+      }
+    },
+    "放弃": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "放弃未保存的内容？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard unsaved changes?"
+          }
+        }
+      }
+    },
+    "数据与隐私": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data & privacy"
+          }
+        }
+      }
+    },
+    "数据所有权": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data ownership"
+          }
+        }
+      }
+    },
+    "数据管理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data management"
+          }
+        }
+      }
+    },
+    "数据预览": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data preview"
+          }
+        }
+      }
+    },
+    "新建分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New category"
+          }
+        }
+      }
+    },
+    "新建标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New tag"
+          }
+        }
+      }
+    },
+    "无效分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid category"
+          }
+        }
+      }
+    },
+    "无法打开本地账本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t open local ledger"
+          }
+        }
+      }
+    },
+    "无（作为一级分类）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None (top-level category)"
+          }
+        }
+      }
+    },
+    "日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day"
+          }
+        }
+      }
+    },
+    "时间分组，当前%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time grouping, currently %arg"
+          }
+        }
+      }
+    },
+    "时间范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time range"
+          }
+        }
+      }
+    },
+    "时间跨度，当前%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time span, currently %arg"
+          }
+        }
+      }
+    },
+    "明细": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions"
+          }
+        }
+      }
+    },
+    "明细排序，当前 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detail sort, currently %arg"
+          }
+        }
+      }
+    },
+    "显示与可访问性": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display & accessibility"
+          }
+        }
+      }
+    },
+    "更多操作：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions: %arg"
+          }
+        }
+      }
+    },
+    "更改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change"
+          }
+        }
+      }
+    },
+    "最多两级。已有账单引用的一级分类在添加子分类前需要先迁移引用。包含子分类的一级分类不能直接用于记账。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to two levels. A top-level category that existing transactions reference must have those references migrated before subcategories can be added. A top-level category with subcategories can’t be used directly for new transactions."
+          }
+        }
+      }
+    },
+    "最多保留 5 个，也可以留空。记一笔时会在对应收支类型顶部显示。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep up to 5, or leave it empty. They appear at the top of Add for the matching transaction type."
+          }
+        }
+      }
+    },
+    "最多显示 4 项；先移除一项再添加其他指标。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show up to 4; remove one before adding another metric."
+          }
+        }
+      }
+    },
+    "最近导入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent imports"
+          }
+        }
+      }
+    },
+    "月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        }
+      }
+    },
+    "未发现疑似重复记录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No possible duplicates found"
+          }
+        }
+      }
+    },
+    "未映射": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unmapped"
+          }
+        }
+      }
+    },
+    "未添加": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not added"
+          }
+        }
+      }
+    },
+    "本地数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local data"
+          }
+        }
+      }
+    },
+    "本期没有分类数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No category data for this period"
+          }
+        }
+      }
+    },
+    "本页不会自动访问 App Store；点击下方按钮后查看当前地区可用的打赏档位。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This page doesn’t contact the App Store automatically. Tap the button below to see available tip options for your region."
+          }
+        }
+      }
+    },
+    "查看对应账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View matching transactions"
+          }
+        }
+      }
+    },
+    "查看打赏档位": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View tip options"
+          }
+        }
+      }
+    },
+    "标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags"
+          }
+        }
+      }
+    },
+    "标签 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags: %arg"
+          }
+        }
+      }
+    },
+    "标签与分类计划": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags & categories to create"
+          }
+        }
+      }
+    },
+    "标签可用于收入和支出，一笔账单可添加多个标签。删除标签只移除关联，不删除账单。拖动排序仅改变标签显示顺序。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags work for both income and expenses, and a transaction can have several. Deleting a tag only removes its links, not transactions. Dragging to reorder changes only the display order."
+          }
+        }
+      }
+    },
+    "标签管理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage tags"
+          }
+        }
+      }
+    },
+    "校验通过后原子替换数据库，并立即刷新账单、搜索和统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After validation, atomically replaces the database and immediately refreshes transactions, search, and stats"
+          }
+        }
+      }
+    },
+    "检查异常记录、疑似重复、分类映射、将新建的分类与标签以及数据预览。正式写入前不会改动账本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review invalid records, possible duplicates, category mapping, categories and tags to be created, and the data preview. Nothing changes in the ledger until you confirm."
+          }
+        }
+      }
+    },
+    "概览": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overview"
+          }
+        }
+      }
+    },
+    "正在读取 App Store 打赏项目…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading App Store tip items…"
+          }
+        }
+      }
+    },
+    "此操作不能撤销；恢复前的数据仅保存在本机安全副本中。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action can’t be undone; pre-restore data is saved only in a local safety copy."
+          }
+        }
+      }
+    },
+    "此预览不会改动账本。只有点击底部「确认并导入」后才会在单个事务中写入；失败会整体回滚。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This preview doesn’t change the ledger. Data is written only after you tap “Confirm & Import” at the bottom, in a single transaction; on failure, everything is rolled back."
+          }
+        }
+      }
+    },
+    "没有兼容的目标分类。请先创建一个同类型且可用于记账的一级或二级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No compatible destination category. First create a top-level category or subcategory of the same type that can be used for transactions."
+          }
+        }
+      }
+    },
+    "没有更多可添加的分类了。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no more categories to add."
+          }
+        }
+      }
+    },
+    "没有需要新建的标签。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No new tags need to be created."
+          }
+        }
+      }
+    },
+    "添加": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "添加 %arg 到常用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %arg to favorites"
+          }
+        }
+      }
+    },
+    "添加%arg常用分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add %arg favorites"
+          }
+        }
+      }
+    },
+    "添加商户 / 对象，例如：超市": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add merchant / payee, e.g. Supermarket"
+          }
+        }
+      }
+    },
+    "添加备注（可选）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add note (optional)"
+          }
+        }
+      }
+    },
+    "添加常用商户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add favorite merchant"
+          }
+        }
+      }
+    },
+    "清空": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "清除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear"
+          }
+        }
+      }
+    },
+    "点击左侧图标从相册选择；图片会自动居中裁剪为正方形，压缩为 256×256 JPEG 后保存在本机，不上传。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the icon on the left to choose from Photos. The image is cropped to a centered square, compressed to a 256×256 JPEG, and saved on this device—never uploaded."
+          }
+        }
+      }
+    },
+    "点击选择相册图片作为分类图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to choose a photo from your library as the category icon"
+          }
+        }
+      }
+    },
+    "点按%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to %arg"
+          }
+        }
+      }
+    },
+    "点按扇区或下方分类可查看相关账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a slice or a category below to view matching transactions"
+          }
+        }
+      }
+    },
+    "点按数据点筛选下方明细；图表可左右滑动。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a data point to filter the details below; swipe the chart left or right."
+          }
+        }
+      }
+    },
+    "点按更换分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to change category"
+          }
+        }
+      }
+    },
+    "点按条形图或下方分类可查看相关账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a bar or a category below to view matching transactions"
+          }
+        }
+      }
+    },
+    "点按查看相关账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to view matching transactions"
+          }
+        }
+      }
+    },
+    "用这个备份替换当前本地数据？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace the current local data with this backup?"
+          }
+        }
+      }
+    },
+    "界面语言与地区、基准货币和交易货币彼此独立。切换后整页与后续菜单会立即使用新语言，不会修改任何账单数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The interface language is independent of region, base currency, and transaction currency. Changing it immediately updates screens and menus without changing any ledger data."
+          }
+        }
+      }
+    },
+    "留空表示不限；上下限均包含边界。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leave blank for no limit; both bounds are inclusive."
+          }
+        }
+      }
+    },
+    "疑似重复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible duplicate"
+          }
+        }
+      }
+    },
+    "疑似重复记录（%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possible duplicate records (%arg)"
+          }
+        }
+      }
+    },
+    "知道了": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Got it"
+          }
+        }
+      }
+    },
+    "确认": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm"
+          }
+        }
+      }
+    },
+    "确认删除分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm category deletion"
+          }
+        }
+      }
+    },
+    "确认排除 %arg 条异常记录并继续": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm excluding %arg invalid records and continue"
+          }
+        }
+      }
+    },
+    "示例：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example: %arg"
+          }
+        }
+      }
+    },
+    "移除 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %arg"
+          }
+        }
+      }
+    },
+    "移除%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove %arg"
+          }
+        }
+      }
+    },
+    "第 %arg 条": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Row %arg"
+          }
+        }
+      }
+    },
+    "第 %arg 条 · %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Row %arg · %arg"
+          }
+        }
+      }
+    },
+    "第 %arg 条 · %arg · %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Row %arg · %arg · %arg"
+          }
+        }
+      }
+    },
+    "筛选条件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filters"
+          }
+        }
+      }
+    },
+    "管理分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage categories"
+          }
+        }
+      }
+    },
+    "管理常用商户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage favorite merchants"
+          }
+        }
+      }
+    },
+    "管理标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage tags"
+          }
+        }
+      }
+    },
+    "系统「待分类」不可改名、停用、删除或移动，只可以调整图标和颜色。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system “Uncategorized” category can’t be renamed, disabled, deleted, or moved; only its icon and color can be changed."
+          }
+        }
+      }
+    },
+    "系统分类 · 用于承接待分类账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System category · Used for uncategorized transactions"
+          }
+        }
+      }
+    },
+    "系统图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System icon"
+          }
+        }
+      }
+    },
+    "结束日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End date"
+          }
+        }
+      }
+    },
+    "统计分析": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analytics"
+          }
+        }
+      }
+    },
+    "继续编辑": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep editing"
+          }
+        }
+      }
+    },
+    "编辑": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit"
+          }
+        }
+      }
+    },
+    "编辑名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit name"
+          }
+        }
+      }
+    },
+    "编辑常用商户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit favorite merchant"
+          }
+        }
+      }
+    },
+    "编辑账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit transaction"
+          }
+        }
+      }
+    },
+    "自定义": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom"
+          }
+        }
+      }
+    },
+    "自定义图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom icon"
+          }
+        }
+      }
+    },
+    "自定义起止日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom date range"
+          }
+        }
+      }
+    },
+    "自愿打赏": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional tip"
+          }
+        }
+      }
+    },
+    "范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range"
+          }
+        }
+      }
+    },
+    "记一笔": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "记一笔时可通过「商户」快捷按钮直接选择这些对象，也可以临时输入任意名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When adding a transaction, choose these with the “Merchant” shortcut or type any name on the spot."
+          }
+        }
+      }
+    },
+    "记账与分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions & categories"
+          }
+        }
+      }
+    },
+    "该分类当前已停用。历史账单和统计仍然完整保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This category is disabled. Existing transactions and stats are fully preserved."
+          }
+        }
+      }
+    },
+    "语言": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "请先勾选「确认排除 %arg 条异常记录并继续」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First check “Confirm excluding %arg invalid records and continue”"
+          }
+        }
+      }
+    },
+    "账单明细": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions"
+          }
+        }
+      }
+    },
+    "账单详情": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction details"
+          }
+        }
+      }
+    },
+    "账本概况": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger overview"
+          }
+        }
+      }
+    },
+    "跳过疑似重复记录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip possible duplicate records"
+          }
+        }
+      }
+    },
+    "输入商户或对象（可选）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter merchant or payee (optional)"
+          }
+        }
+      }
+    },
+    "输入金额或算式，点「完成」保存": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount or expression, then tap “Done” to save"
+          }
+        }
+      }
+    },
+    "迁移「%arg」的引用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migrate references to “%arg”"
+          }
+        }
+      }
+    },
+    "迁移并删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migrate & delete"
+          }
+        }
+      }
+    },
+    "迁移并删除…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migrate & delete…"
+          }
+        }
+      }
+    },
+    "返回": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "还没有%arg常用分类，可从下方添加。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No favorite %arg categories yet. Add some below."
+          }
+        }
+      }
+    },
+    "还没有常用商户，可在「管理 → 常用商户」中添加。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No favorite merchants yet. Add some in Manage → Favorite merchants."
+          }
+        }
+      }
+    },
+    "还没有常用商户，在上方添加一个吧。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No favorite merchants yet. Add one above."
+          }
+        }
+      }
+    },
+    "这个分类没有关联账单或子分类，可以安全删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This category has no linked transactions or subcategories, so it’s safe to delete."
+          }
+        }
+      }
+    },
+    "这个收支类型还没有可用分类。请到「管理 → 分类管理」中创建。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no available categories for this type yet. Create one in Manage → Manage categories."
+          }
+        }
+      }
+    },
+    "这里只列出该类型下可用于新记账的末级分类。新增、改名、图标或停用分类请到「分类管理」。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only leaf categories that can be used for new transactions of this type are listed here. To add, rename, change the icon of, or disable categories, go to Manage categories."
+          }
+        }
+      }
+    },
+    "这里没有会员墙，也没有为了留住数据而设置的导出限制。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There’s no paywall and no export limits meant to keep your data locked in."
+          }
+        }
+      }
+    },
+    "选择「%arg」下的二级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a subcategory under “%arg”"
+          }
+        }
+      }
+    },
+    "选择分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose category"
+          }
+        }
+      }
+    },
+    "选择分类 · %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose category · %arg"
+          }
+        }
+      }
+    },
+    "选择多个分类或标签时，匹配其中任意一个即符合该维度。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you select multiple categories or tags, matching any one of them satisfies that filter."
+          }
+        }
+      }
+    },
+    "选择所在周期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose period"
+          }
+        }
+      }
+    },
+    "选择时间范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose time range"
+          }
+        }
+      }
+    },
+    "选择时间范围，当前 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose time range, currently %arg"
+          }
+        }
+      }
+    },
+    "选择标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose tags"
+          }
+        }
+      }
+    },
+    "选择目标分类（%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose destination category (%arg)"
+          }
+        }
+      }
+    },
+    "选择要显示的统计指标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose metrics to display"
+          }
+        }
+      }
+    },
+    "重置全部条件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all filters"
+          }
+        }
+      }
+    },
+    "重试": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        }
+      }
+    },
+    "金额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "金额 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount %arg"
+          }
+        }
+      }
+    },
+    "金额可带 ¥ 或千分位；日期支持 2026-12-14、2026/12/14 等常见格式。无法识别的值不会被悄悄猜成另一个字段。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts may include ¥ or thousands separators; dates support common formats such as 2026-12-14 and 2026/12/14. Unrecognized values won’t be silently guessed as another field."
+          }
+        }
+      }
+    },
+    "金额始终带 +/- 符号与收支文字，不只依赖颜色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts always show +/- signs and income/expense text, not just color"
+          }
+        }
+      }
+    },
+    "金额范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount range"
+          }
+        }
+      }
+    },
+    "金额（人民币）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount (CNY)"
+          }
+        }
+      }
+    },
+    "长按拖动排序": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch and hold to drag and reorder"
+          }
+        }
+      }
+    },
+    "闰年与大小月按公历自动处理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leap years and month lengths follow the Gregorian calendar automatically"
+          }
+        }
+      }
+    },
+    "顶部统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top metrics"
+          }
+        }
+      }
+    },
+    "颜色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        }
+      }
+    },
+    "颜色 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color %arg"
+          }
+        }
+      }
+    },
+    "默认自动匹配同名有效分类；无法匹配或你选择新建时会按下方的当前结果处理。同名冲突时回退到系统「待分类」并在结果中说明。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valid categories with the same name are matched automatically by default. If no match is found or you choose to create a new one, the current result below applies. If names conflict, the system “Uncategorized” category is used and this is noted in the results."
+          }
+        }
+      }
+    },
+    "默认记账类型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default transaction type"
+          }
+        }
+      }
+    },
+    "跟随系统": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow System"
+          }
+        }
+      }
+    },
+    "简体中文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simplified Chinese"
+          }
+        }
+      }
+    },
+    "English": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        }
+      }
+    },
+    "应用界面语言；可跟随系统、简体中文或 English": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interface language: Follow System, Simplified Chinese, or English"
+          }
+        }
+      }
+    },
+    "一级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary"
+          }
+        }
+      }
+    },
+    "二级分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Secondary"
+          }
+        }
+      }
+    },
+    "全部": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All"
+          }
+        }
+      }
+    },
+    "全部时间": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Time"
+          }
+        }
+      }
+    },
+    "分类数量": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "周": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        }
+      }
+    },
+    "季度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quarter"
+          }
+        }
+      }
+    },
+    "按周": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly"
+          }
+        }
+      }
+    },
+    "按季度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quarterly"
+          }
+        }
+      }
+    },
+    "按年": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yearly"
+          }
+        }
+      }
+    },
+    "按日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily"
+          }
+        }
+      }
+    },
+    "按月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly"
+          }
+        }
+      }
+    },
+    "支出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense"
+          }
+        }
+      }
+    },
+    "支出总额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total expenses"
+          }
+        }
+      }
+    },
+    "收入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income"
+          }
+        }
+      }
+    },
+    "收入总额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total income"
+          }
+        }
+      }
+    },
+    "收支结余": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balance"
+          }
+        }
+      }
+    },
+    "日期从新到旧": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newest first"
+          }
+        }
+      }
+    },
+    "日期从旧到新": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldest first"
+          }
+        }
+      }
+    },
+    "日统计不展示趋势": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily ranges do not show a trend"
+          }
+        }
+      }
+    },
+    "条形图": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bar chart"
+          }
+        }
+      }
+    },
+    "标签数量": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags"
+          }
+        }
+      }
+    },
+    "浅色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
+          }
+        }
+      }
+    },
+    "深色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dark"
+          }
+        }
+      }
+    },
+    "账单笔数": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions"
+          }
+        }
+      }
+    },
+    "金额从低到高": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount: low to high"
+          }
+        }
+      }
+    },
+    "金额从高到低": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount: high to low"
+          }
+        }
+      }
+    },
+    "饼图": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pie chart"
+          }
+        }
+      }
+    },
+    "无法打开本地数据库。原数据文件未被修改。请关闭并重新打开 App；如仍失败，请先保留设备数据并联络开发者。\\n\\n%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t open the local database. The original data file was not modified. Close and reopen the app; if it still fails, keep your device data and contact the developer.\\n\\n%arg"
+          }
+        }
+      }
+    },
+    "UI 测试数据库初始化失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UI test database initialization failed: %arg"
+          }
+        }
+      }
+    },
+    "净额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Net"
+          }
+        }
+      }
+    },
+    "自定义日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom dates"
+          }
+        }
+      }
+    },
+    "选择日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select date"
+          }
+        }
+      }
+    },
+    "昨天": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        }
+      }
+    },
+    "今天": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "明天": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomorrow"
+          }
+        }
+      }
+    },
+    "%arg年": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year %arg"
+          }
+        }
+      }
+    },
+    "正在加载…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading…"
+          }
+        }
+      }
+    },
+    "标签不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag not found."
+          }
+        }
+      }
+    },
+    "请输入标签名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a tag name."
+          }
+        }
+      }
+    },
+    "标签名称不能超过 20 个字。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag names can’t exceed 20 characters."
+          }
+        }
+      }
+    },
+    "已存在名为「%arg」的标签。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tag named “%arg” already exists."
+          }
+        }
+      }
+    },
+    "金额必须大于零。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount must be greater than zero."
+          }
+        }
+      }
+    },
+    "金额超出允许范围。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount is out of the allowed range."
+          }
+        }
+      }
+    },
+    "请选择有效的账单日期。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a valid transaction date."
+          }
+        }
+      }
+    },
+    "请选择分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a category."
+          }
+        }
+      }
+    },
+    "分类与收支类型不匹配，请重新选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The category doesn’t match the income/expense type. Choose again."
+          }
+        }
+      }
+    },
+    "这笔账单不存在，可能已被删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This transaction doesn’t exist and may have been deleted."
+          }
+        }
+      }
+    },
+    "这个分类已停用，请选择其他分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This category is disabled. Choose another category."
+          }
+        }
+      }
+    },
+    "所属一级分类已停用，请选择其他分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The top-level category is disabled. Choose another category."
+          }
+        }
+      }
+    },
+    "「%arg」包含子分类，请选择具体的二级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%arg” has subcategories. Choose a specific subcategory."
+          }
+        }
+      }
+    },
+    "所选标签已不存在，请重新选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected tag no longer exists. Choose again."
+          }
+        }
+      }
+    },
+    "所属一级分类不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The top-level category doesn’t exist."
+          }
+        }
+      }
+    },
+    "最多支持两级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories can have at most two levels."
+          }
+        }
+      }
+    },
+    "所属一级分类的收支类型不一致。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The top-level category has a different income/expense type."
+          }
+        }
+      }
+    },
+    "「待分类」是系统分类，不能在其下新建子分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Uncategorized” is a system category; you can’t add subcategories under it."
+          }
+        }
+      }
+    },
+    "请先启用所属一级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable the top-level category first."
+          }
+        }
+      }
+    },
+    "「%arg」已有账单，不能直接添加子分类。请先将这些账单迁移到其他分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%arg” already has transactions, so you can’t add subcategories directly. Move those transactions to another category first."
+          }
+        }
+      }
+    },
+    "分类不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category not found."
+          }
+        }
+      }
+    },
+    "已有分类不能修改收支类型。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing categories can’t change their income/expense type."
+          }
+        }
+      }
+    },
+    "系统「待分类」不能改名、停用或移动。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system “Uncategorized” category can’t be renamed, disabled, or moved."
+          }
+        }
+      }
+    },
+    "分类不能成为自己的父分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A category can’t be its own parent."
+          }
+        }
+      }
+    },
+    "所属一级分类无效或类型不一致。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The top-level category is invalid or has a different type."
+          }
+        }
+      }
+    },
+    "不能移动到系统「待分类」下。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t move it under the system “Uncategorized” category."
+          }
+        }
+      }
+    },
+    "目标一级分类已有账单，不能再添加子分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The destination top-level category already has transactions, so you can’t add subcategories."
+          }
+        }
+      }
+    },
+    "包含子分类的一级分类不能再移动到其他分类下。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A top-level category with subcategories can’t be moved under another category."
+          }
+        }
+      }
+    },
+    "系统「待分类」不能删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system “Uncategorized” category can’t be deleted."
+          }
+        }
+      }
+    },
+    "「%arg」仍被%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%arg” is still linked to %arg"
+          }
+        }
+      }
+    },
+    "))引用，不能直接删除。可先迁移或停用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ")) and can’t be deleted directly. Migrate or disable it first."
+          }
+        }
+      }
+    },
+    "系统「待分类」不能停用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system “Uncategorized” category can’t be disabled."
+          }
+        }
+      }
+    },
+    "目标分类不能与当前分类相同。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The destination category can’t be the same as the current category."
+          }
+        }
+      }
+    },
+    "原分类不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The original category doesn’t exist."
+          }
+        }
+      }
+    },
+    "系统「待分类」不能删除，但可以将其中的账单重新分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system “Uncategorized” category can’t be deleted, but its transactions can be recategorized."
+          }
+        }
+      }
+    },
+    "目标分类不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The destination category doesn’t exist."
+          }
+        }
+      }
+    },
+    "目标分类的收支类型不一致。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The destination category has a different income/expense type."
+          }
+        }
+      }
+    },
+    "请先处理「%arg」的子分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handle the subcategories of “%arg” first."
+          }
+        }
+      }
+    },
+    "每种类型的常用分类最多 5 个。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can have up to 5 favorite categories per type."
+          }
+        }
+      }
+    },
+    "常用分类不能重复。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite categories can’t be duplicated."
+          }
+        }
+      }
+    },
+    "只能选择该类型下有效的末级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only valid leaf categories of this type can be selected."
+          }
+        }
+      }
+    },
+    "请输入分类名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a category name."
+          }
+        }
+      }
+    },
+    "分类名称不能超过 30 个字。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category names can’t exceed 30 characters."
+          }
+        }
+      }
+    },
+    "同一级下已存在名为「%arg」的分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A category named “%arg” already exists at this level."
+          }
+        }
+      }
+    },
+    "常用商户不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The favorite merchant doesn’t exist."
+          }
+        }
+      }
+    },
+    "请输入商户 / 对象名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a merchant or payee name."
+          }
+        }
+      }
+    },
+    "商户 / 对象名称不能超过 30 个字。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merchant or payee names can’t exceed 30 characters."
+          }
+        }
+      }
+    },
+    "已存在常用商户「%arg」。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A favorite merchant named “%arg” already exists."
+          }
+        }
+      }
+    },
+    "无法初始化用户设置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t initialize user settings."
+          }
+        }
+      }
+    },
+    "当前数据库不是文件数据库，无法执行此操作。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This database isn’t file-based, so this action can’t be performed."
+          }
+        }
+      }
+    },
+    "请输入模板名称。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a template name."
+          }
+        }
+      }
+    },
+    "模板名称不能超过 30 个字。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template names can’t exceed 30 characters."
+          }
+        }
+      }
+    },
+    "模板金额必须大于零。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template amount must be greater than zero."
+          }
+        }
+      }
+    },
+    "模板金额超出允许范围。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template amount is out of the allowed range."
+          }
+        }
+      }
+    },
+    "模板引用的分类不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The category referenced by the template doesn’t exist."
+          }
+        }
+      }
+    },
+    "模板分类与收支类型不一致。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template’s category doesn’t match its income/expense type."
+          }
+        }
+      }
+    },
+    "模板引用的标签不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tag referenced by the template doesn’t exist."
+          }
+        }
+      }
+    },
+    "模板不存在，可能已被删除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The template doesn’t exist and may have been deleted."
+          }
+        }
+      }
+    },
+    "模板不存在。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Template not found."
+          }
+        }
+      }
+    },
+    "周日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sun"
+          }
+        }
+      }
+    },
+    "周一": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon"
+          }
+        }
+      }
+    },
+    "周二": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tue"
+          }
+        }
+      }
+    },
+    "周三": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wed"
+          }
+        }
+      }
+    },
+    "周四": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu"
+          }
+        }
+      }
+    },
+    "周五": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fri"
+          }
+        }
+      }
+    },
+    "周六": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sat"
+          }
+        }
+      }
+    },
+    "%arg年%arg月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg"
+          }
+        }
+      }
+    },
+    "%arg月%arg日 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg %arg"
+          }
+        }
+      }
+    },
+    "%arg年%arg月%arg日 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg/%arg %arg"
+          }
+        }
+      }
+    },
+    "%arg月%arg日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg"
+          }
+        }
+      }
+    },
+    "%arg年第%arg季度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg Q%arg"
+          }
+        }
+      }
+    },
+    "%arg/%arg月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg"
+          }
+        }
+      }
+    },
+    "%arg年%arg月%arg日 – %arg月%arg日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg/%arg – %arg/%arg"
+          }
+        }
+      }
+    },
+    "%arg年%arg月%arg日 – %arg年%arg月%arg日": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg/%arg/%arg – %arg/%arg/%arg"
+          }
+        }
+      }
+    },
+    "yyyy年M月d日 HH:mm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MMM d, y HH:mm"
+          }
+        }
+      }
+    },
+    "%arg 笔账单、%arg 个分类、%arg 个标签、%arg 个常用分类、%arg 个常用商户": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg transactions, %arg categories, %arg tags, %arg favorite categories, %arg favorite merchants"
+          }
+        }
+      }
+    },
+    "备份文件结构无效：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid backup structure: %arg"
+          }
+        }
+      }
+    },
+    "无法读取备份文件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the backup file."
+          }
+        }
+      }
+    },
+    "这个备份来自更新版本（格式 %arg），当前版本不能强制恢复。请先升级 App。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup is from a newer version (format %arg) and can’t be force-restored by this version. Update the app first."
+          }
+        }
+      }
+    },
+    "不支持的备份格式版本（%arg）。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported backup format version (%arg)."
+          }
+        }
+      }
+    },
+    "备份的数据库版本高于当前 App，已停止恢复以保护数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup’s database version is newer than this app. Restore was stopped to protect your data."
+          }
+        }
+      }
+    },
+    "不支持的数据库结构版本（%arg）。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported database schema version (%arg)."
+          }
+        }
+      }
+    },
+    "当前版本仅支持人民币 CNY 备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version only supports CNY backups."
+          }
+        }
+      }
+    },
+    "备份的数量校验不一致，文件可能已损坏。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup count verification failed; the file may be damaged."
+          }
+        }
+      }
+    },
+    "备份的常用配置数量校验不一致，文件可能已损坏。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup favorites count verification failed; the file may be damaged."
+          }
+        }
+      }
+    },
+    "备份的模板数量校验不一致，文件可能已损坏。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup template count verification failed; the file may be damaged."
+          }
+        }
+      }
+    },
+    "备份缺少有效的用户设置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is missing valid user settings."
+          }
+        }
+      }
+    },
+    "备份中存在重复的分类 ID。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate category IDs."
+          }
+        }
+      }
+    },
+    "备份中存在重复的标签 ID。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate tag IDs."
+          }
+        }
+      }
+    },
+    "备份中存在重复的账单 ID。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate transaction IDs."
+          }
+        }
+      }
+    },
+    "备份缺少必需的系统分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is missing a required system category."
+          }
+        }
+      }
+    },
+    "分类「%arg」的层级或引用无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category “%arg” has an invalid level or reference."
+          }
+        }
+      }
+    },
+    "备份中存在金额、日期或分类无效的账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains transactions with invalid amounts, dates, or categories."
+          }
+        }
+      }
+    },
+    "备份中有账单直接引用了包含子分类的一级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains transactions that reference a top-level category with subcategories."
+          }
+        }
+      }
+    },
+    "备份中的账单引用了不存在的导入批次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains transactions that reference a missing import batch."
+          }
+        }
+      }
+    },
+    "备份中存在重复的账单标签关系。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate transaction-tag links."
+          }
+        }
+      }
+    },
+    "备份中的账单标签关系引用无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid transaction-tag references."
+          }
+        }
+      }
+    },
+    "备份中存在重复的常用分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate favorite categories."
+          }
+        }
+      }
+    },
+    "备份中的常用分类自定义标记无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid favorite category customization flags."
+          }
+        }
+      }
+    },
+    "备份中的常用分类超过 5 个。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains more than 5 favorite categories."
+          }
+        }
+      }
+    },
+    "备份中的常用分类引用无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid favorite category references."
+          }
+        }
+      }
+    },
+    "备份中存在重复的模板 ID。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate template IDs."
+          }
+        }
+      }
+    },
+    "备份中存在名称或金额无效的模板。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains templates with invalid names or amounts."
+          }
+        }
+      }
+    },
+    "备份中的模板分类引用无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid template category references."
+          }
+        }
+      }
+    },
+    "备份中存在重复的模板标签关系。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate template-tag links."
+          }
+        }
+      }
+    },
+    "备份中的模板标签关系引用无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid template-tag references."
+          }
+        }
+      }
+    },
+    "备份中存在重复的常用商户 ID。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains duplicate favorite merchant IDs."
+          }
+        }
+      }
+    },
+    "备份中的常用商户名称无效或重复。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid or duplicate favorite merchant names."
+          }
+        }
+      }
+    },
+    "备份中的分类图标资源无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup contains invalid category icon assets."
+          }
+        }
+      }
+    },
+    "备份缺少分类「%arg」的自定义图标资源。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The backup is missing the custom icon asset for category “%arg”."
+          }
+        }
+      }
+    },
+    "旧版备份不应包含自定义图标引用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legacy backups shouldn’t contain custom icon references."
+          }
+        }
+      }
+    },
+    "备份设置中的货币不受当前版本支持。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The currency in the backup settings isn’t supported by this version."
+          }
+        }
+      }
+    },
+    "无法构建恢复数据，原数据未改变：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t build restore data; the original data is unchanged: %arg"
+          }
+        }
+      }
+    },
+    "替换数据库失败，已尝试保留原数据：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t replace the database; the original data was preserved: %arg"
+          }
+        }
+      }
+    },
+    "恢复数据数量校验失败。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore data count verification failed."
+          }
+        }
+      }
+    },
+    "恢复数据存在无效引用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore data contains invalid references."
+          }
+        }
+      }
+    },
+    "恢复数据的完整性检查失败。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore data integrity check failed."
+          }
+        }
+      }
+    },
+    "缺少字段 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missing field %arg"
+          }
+        }
+      }
+    },
+    "字段 %arg 的类型或值无效": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Field %arg has an invalid type or value"
+          }
+        }
+      }
+    },
+    "无法解析 JSON": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t parse JSON"
+          }
+        }
+      }
+    },
+    "当前 App Store 地区没有返回可用的打赏项目。请确认商品已在 App Store Connect 配置并可用于此地区。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tip items are available in the current App Store region. Make sure the products are configured in App Store Connect and available in this region."
+          }
+        }
+      }
+    },
+    "读取 App Store 打赏项目失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load App Store tip items: %arg"
+          }
+        }
+      }
+    },
+    "购买失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purchase failed: %arg"
+          }
+        }
+      }
+    },
+    "谢谢你的支持！打赏已收到，不会解锁任何额外功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks for your support! Your tip was received and won’t unlock any additional features."
+          }
+        }
+      }
+    },
+    "购买票据未能通过 App Store 验证，请稍后再试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store couldn’t verify the purchase receipt. Try again later."
+          }
+        }
+      }
+    },
+    "购买正在等待 App Store 确认，确认完成后会显示感谢信息。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase is awaiting App Store confirmation. A thank-you message will appear once it’s confirmed."
+          }
+        }
+      }
+    },
+    "图标文件名无效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid icon filename."
+          }
+        }
+      }
+    },
+    "保存语言失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save language: %arg"
+          }
+        }
+      }
+    },
+    "保存外观失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save appearance: %arg"
+          }
+        }
+      }
+    },
+    "保存偏好失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save preference: %arg"
+          }
+        }
+      }
+    },
+    "版本 %arg（%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %arg (%arg)"
+          }
+        }
+      }
+    },
+    "保存在当前设备": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stored on this device"
+          }
+        }
+      }
+    },
+    "账单、分类、标签和设置保存在这台 iPhone。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions, categories, tags, and settings are stored on this iPhone."
+          }
+        }
+      }
+    },
+    "不需要账号": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account required"
+          }
+        }
+      }
+    },
+    "无需注册或登录；当前版本不提供云端同步。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No sign-up or sign-in; this version doesn’t include cloud sync."
+          }
+        }
+      }
+    },
+    "没有广告": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads"
+          }
+        }
+      }
+    },
+    "没有广告，也没有第三方行为追踪 SDK。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads and no third-party tracking SDKs."
+          }
+        }
+      }
+    },
+    "备份由你掌握": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You control your backups"
+          }
+        }
+      }
+    },
+    "在「数据管理」可导出 CSV 或完整 JSON 备份，并在本机恢复。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export a CSV or full JSON backup in Data management and restore it on this device."
+          }
+        }
+      }
+    },
+    "功能保持开放": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Features stay available"
+          }
+        }
+      }
+    },
+    "不设置会员等级，也不用付费解锁核心功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No membership tiers, and no paid unlocks for core features."
+          }
+        }
+      }
+    },
+    "打赏完全自愿": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipping is completely voluntary"
+          }
+        }
+      }
+    },
+    "打赏不影响任何功能和使用体验。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tips don’t affect any features or how the app works."
+          }
+        }
+      }
+    },
+    "这个月还没有记账记录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions yet this month."
+          }
+        }
+      }
+    },
+    "这个时间范围还没有记账记录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions in this time range yet."
+          }
+        }
+      }
+    },
+    "正在读取账单…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading transactions…"
+          }
+        }
+      }
+    },
+    "从一笔简单的收支开始，金额、分类、保存即可。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start with a simple income or expense: enter an amount and category, then save."
+          }
+        }
+      }
+    },
+    "当前时间范围没有%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No %arg"
+          }
+        }
+      }
+    },
+    ")账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ")) transactions in this time range."
+          }
+        }
+      }
+    },
+    "可以切回全部，或选择其他时间范围查看。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch back to All or choose another time range to see them."
+          }
+        }
+      }
+    },
+    "查看全部": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View all"
+          }
+        }
+      }
+    },
+    "已记录，但当前收支类型或时间范围不包含这笔账单；筛选条件未改变。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded, but the current type or time range doesn’t include this transaction. Filters weren’t changed."
+          }
+        }
+      }
+    },
+    "加载失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load: %arg"
+          }
+        }
+      }
+    },
+    "已删除账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction deleted"
+          }
+        }
+      }
+    },
+    "删除失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete: %arg"
+          }
+        }
+      }
+    },
+    "未填写": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not provided"
+          }
+        }
+      }
+    },
+    "创建时间": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created"
+          }
+        }
+      }
+    },
+    "最后修改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last modified"
+          }
+        }
+      }
+    },
+    "正在读取分类…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading categories…"
+          }
+        }
+      }
+    },
+    "点按折叠": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to collapse"
+          }
+        }
+      }
+    },
+    "点按展开": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to expand"
+          }
+        }
+      }
+    },
+    "没有找到匹配的分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching categories"
+          }
+        }
+      }
+    },
+    "试试其他名称，或清除搜索条件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try another name or clear the search."
+          }
+        }
+      }
+    },
+    "准备记一笔…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing to add a transaction…"
+          }
+        }
+      }
+    },
+    "尚未保存的修改将丢失。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsaved changes will be lost."
+          }
+        }
+      }
+    },
+    "这笔账单还没有保存。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This transaction hasn’t been saved yet."
+          }
+        }
+      }
+    },
+    "保存修改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save changes"
+          }
+        }
+      }
+    },
+    "保存账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save transaction"
+          }
+        }
+      }
+    },
+    "输入金额后选择分类，两项完成后即可保存": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount, then choose a category. Once both are set, you can save."
+          }
+        }
+      }
+    },
+    "金额将精确保存到分": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts are saved exactly to the cent."
+          }
+        }
+      }
+    },
+    "刷新选项失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t refresh options: %arg"
+          }
+        }
+      }
+    },
+    "请输入金额。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount."
+          }
+        }
+      }
+    },
+    "金额最多保留两位小数。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts can have at most two decimal places."
+          }
+        }
+      }
+    },
+    "所选分类已停用或包含子分类，请重新选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The selected category is disabled or has subcategories. Choose again."
+          }
+        }
+      }
+    },
+    "请输入有效金额。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid amount."
+          }
+        }
+      }
+    },
+    "已更新账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction updated"
+          }
+        }
+      }
+    },
+    "已保存账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction saved"
+          }
+        }
+      }
+    },
+    "正在准备记一笔…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing to add a transaction…"
+          }
+        }
+      }
+    },
+    "先选一级分类，再选具体二级分类；没有子类的可直接选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a top-level category, then a specific subcategory. Categories without subcategories can be selected directly."
+          }
+        }
+      }
+    },
+    "选择一个收入分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose an income category."
+          }
+        }
+      }
+    },
+    "还没有可用的%arg分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No %arg categories are available yet."
+          }
+        }
+      }
+    },
+    "这个一级分类下还没有可用的二级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No available subcategories under this top-level category yet."
+          }
+        }
+      }
+    },
+    "金额算式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount expression"
+          }
+        }
+      }
+    },
+    "商户 · %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merchant · %arg"
+          }
+        }
+      }
+    },
+    "算式无效，或结果必须大于零且不超过金额上限。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The expression is invalid, or the result must be greater than zero and within the amount limit."
+          }
+        }
+      }
+    },
+    "请先选择当前收支类型下的具体分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a specific category for the current type first."
+          }
+        }
+      }
+    },
+    "请输入有效金额，最多保留两位小数。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid amount with at most two decimal places."
+          }
+        }
+      }
+    },
+    "请选择有效的日期。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a valid date."
+          }
+        }
+      }
+    },
+    "已记录 %arg，可在账单详情中继续修改": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recorded %arg. You can still edit it in the transaction details."
+          }
+        }
+      }
+    },
+    "正在读取标签…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading tags…"
+          }
+        }
+      }
+    },
+    "还没有标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tags yet"
+          }
+        }
+      }
+    },
+    "可在「管理标签」中新建标签，再回来选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tags in Manage tags, then come back to choose them."
+          }
+        }
+      }
+    },
+    "正在搜索本地账单…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Searching local transactions…"
+          }
+        }
+      }
+    },
+    "CSV 已导出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV exported"
+          }
+        }
+      }
+    },
+    "导出失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t export: %arg"
+          }
+        }
+      }
+    },
+    "没有找到符合条件的账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching transactions found."
+          }
+        }
+      }
+    },
+    "当前筛选条件没有匹配结果，可以放宽条件或清除筛选。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results match the current filters. Broaden them or clear the filters."
+          }
+        }
+      }
+    },
+    "这个账本还没有记录，记下第一笔收支后会显示在这里。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ledger has no transactions yet. Your first income or expense will appear here."
+          }
+        }
+      }
+    },
+    "清除筛选": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear filters"
+          }
+        }
+      }
+    },
+    "关键词：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyword: %arg"
+          }
+        }
+      }
+    },
+    "金额 %arg – %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount %arg – %arg"
+          }
+        }
+      }
+    },
+    "金额 ≥ %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount ≥ %arg"
+          }
+        }
+      }
+    },
+    "金额 ≤ %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount ≤ %arg"
+          }
+        }
+      }
+    },
+    "分类 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category %arg"
+          }
+        }
+      }
+    },
+    "分类 %arg 项": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories: %arg"
+          }
+        }
+      }
+    },
+    "标签 %arg 项": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tags: %arg"
+          }
+        }
+      }
+    },
+    "搜索失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search failed: %arg"
+          }
+        }
+      }
+    },
+    "加载更多失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load more: %arg"
+          }
+        }
+      }
+    },
+    "当前没有可导出的账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions to export"
+          }
+        }
+      }
+    },
+    "导出准备失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t prepare export: %arg"
+          }
+        }
+      }
+    },
+    "最低金额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum amount"
+          }
+        }
+      }
+    },
+    "最高金额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximum amount"
+          }
+        }
+      }
+    },
+    "不限": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No limit"
+          }
+        }
+      }
+    },
+    "已选 %arg 项": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg selected"
+          }
+        }
+      }
+    },
+    "最低金额格式无效，请输入非负金额（最多两位小数）。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid minimum amount. Enter a non-negative amount with at most two decimal places."
+          }
+        }
+      }
+    },
+    "最高金额格式无效，请输入非负金额（最多两位小数）。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invalid maximum amount. Enter a non-negative amount with at most two decimal places."
+          }
+        }
+      }
+    },
+    "最低金额不能高于最高金额。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum amount can’t be greater than maximum amount."
+          }
+        }
+      }
+    },
+    "一级分类会包含其下全部二级分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A top-level category includes all its subcategories."
+          }
+        }
+      }
+    },
+    "二级分类只匹配具体末级分类；一级平级叶子分类也会列在这里。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subcategories match only specific leaf categories. Top-level leaf categories are also listed here."
+          }
+        }
+      }
+    },
+    "到「管理 → 标签管理」创建标签后即可筛选。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create tags in Manage → Manage tags, then filter by them."
+          }
+        }
+      }
+    },
+    "正在检查引用关系…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking references…"
+          }
+        }
+      }
+    },
+    "系统「待分类」不能删除。它用于承接无法映射分类的导入账单。你可以把其中的账单重新分类到其他分类，但系统分类本身会保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system “Uncategorized” category can’t be deleted. It holds imported transactions that couldn’t be mapped to a category. You can recategorize those transactions, but the system category itself will remain."
+          }
+        }
+      }
+    },
+    "账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transactions"
+          }
+        }
+      }
+    },
+    "笔": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "transactions"
+          }
+        }
+      }
+    },
+    "个": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "items"
+          }
+        }
+      }
+    },
+    "它包含 %arg 个子分类。请先处理子分类，再回来迁移或停用当前分类。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has %arg subcategories. Handle the subcategories first, then come back to migrate or disable this category."
+          }
+        }
+      }
+    },
+    "停用后，此分类及其子分类不再出现在新记账中；历史账单、搜索与统计不受影响。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once disabled, this category and its subcategories won’t appear when adding transactions. Existing transactions, search, and stats are unaffected."
+          }
+        }
+      }
+    },
+    "停用后，此分类不再出现在新记账中；历史账单、搜索与统计不受影响。你之后可以随时重新启用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once disabled, this category won’t appear when adding transactions. Existing transactions, search, and stats are unaffected. You can re-enable it at any time."
+          }
+        }
+      }
+    },
+    "已删除分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category deleted"
+          }
+        }
+      }
+    },
+    "已停用分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category disabled"
+          }
+        }
+      }
+    },
+    "正在查找可迁移的分类…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for categories to migrate to…"
+          }
+        }
+      }
+    },
+    "请选择目标分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a destination category"
+          }
+        }
+      }
+    },
+    "迁移并删除「%arg」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migrate and delete “%arg”"
+          }
+        }
+      }
+    },
+    "已迁移引用并删除「%arg」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "References migrated and “%arg” deleted"
+          }
+        }
+      }
+    },
+    "编辑分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit category"
+          }
+        }
+      }
+    },
+    "无法读取所选照片，请重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read the selected photo. Try again."
+          }
+        }
+      }
+    },
+    "保存图标失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save icon: %arg"
+          }
+        }
+      }
+    },
+    "已更新分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category updated"
+          }
+        }
+      }
+    },
+    "已新建分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category created"
+          }
+        }
+      }
+    },
+    "还没有分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No categories yet"
+          }
+        }
+      }
+    },
+    "新建一个分类后即可开始记账。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create a category to start adding transactions."
+          }
+        }
+      }
+    },
+    "展开%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand %arg"
+          }
+        }
+      }
+    },
+    "折叠%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse %arg"
+          }
+        }
+      }
+    },
+    "停用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disable"
+          }
+        }
+      }
+    },
+    "启用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable"
+          }
+        }
+      }
+    },
+    "已启用分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category enabled"
+          }
+        }
+      }
+    },
+    "操作失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Action failed: %arg"
+          }
+        }
+      }
+    },
+    "用标签记录「家庭」「工作」「旅游」等跨分类场景。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use tags to track cross-category contexts such as Family, Work, and Travel."
+          }
+        }
+      }
+    },
+    "排序": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reorder"
+          }
+        }
+      }
+    },
+    "排序失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t reorder: %arg"
+          }
+        }
+      }
+    },
+    "已删除标签，账单保留": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag deleted; transactions kept"
+          }
+        }
+      }
+    },
+    "编辑标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit tag"
+          }
+        }
+      }
+    },
+    "已更新标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag updated"
+          }
+        }
+      }
+    },
+    "已新建标签": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag created"
+          }
+        }
+      }
+    },
+    "支出、收入各一套；每类最多 5 个，可自定义排序": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One set each for expenses and income; up to 5 per type, with custom order"
+          }
+        }
+      }
+    },
+    "商户 / 对象快捷填写选项，可增删与排序": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quick-fill options for merchant / payee; add, remove, and reorder"
+          }
+        }
+      }
+    },
+    "一级/二级分类、名称、图标、颜色、启停与排序": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top-level and subcategories, names, icons, colors, enable/disable, and order"
+          }
+        }
+      }
+    },
+    "跨分类标记生活场景": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cross-category tags for everyday contexts"
+          }
+        }
+      }
+    },
+    "本地数据说明、CSV/XLSX 导入、CSV 导出、JSON 备份与恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local data info, CSV/XLSX import, CSV export, JSON backup and restore"
+          }
+        }
+      }
+    },
+    "外观跟随系统，也可手动选择浅色或深色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appearance follows the system, or choose Light or Dark manually"
+          }
+        }
+      }
+    },
+    "版本信息、本地数据说明与自愿打赏": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version info, local data info, and optional tips"
+          }
+        }
+      }
+    },
+    "正在读取常用商户…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading favorite merchants…"
+          }
+        }
+      }
+    },
+    "支出常用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense favorites"
+          }
+        }
+      }
+    },
+    "收入常用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income favorites"
+          }
+        }
+      }
+    },
+    "已更新常用分类": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorite categories updated"
+          }
+        }
+      }
+    },
+    "恢复完整备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore full backup"
+          }
+        }
+      }
+    },
+    "备份时间": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup time"
+          }
+        }
+      }
+    },
+    "App 版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App version"
+          }
+        }
+      }
+    },
+    "备份格式 / 数据库版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup format / database version"
+          }
+        }
+      }
+    },
+    "货币": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "导入批次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import batches"
+          }
+        }
+      }
+    },
+    "%arg 个": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg"
+          }
+        }
+      }
+    },
+    "正在恢复…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restoring…"
+          }
+        }
+      }
+    },
+    "确认恢复并替换当前数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore and replace current data"
+          }
+        }
+      }
+    },
+    "恢复失败，原数据未改变": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore failed; original data unchanged"
+          }
+        }
+      }
+    },
+    "还没有账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions yet"
+          }
+        }
+      }
+    },
+    "导入账单…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import transactions…"
+          }
+        }
+      }
+    },
+    "选择 CSV 或 XLSX，先映射、检查再确认导入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a CSV or XLSX, map columns, review, then confirm the import"
+          }
+        }
+      }
+    },
+    "支持通用 CSV / XLSX。随手记与鲨鱼记账的专用适配器需要真实导出样本才能验证；当前请先将它们的导出文件按通用表格导入。导入不会保存原始文件，也不会静默丢弃异常行。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generic CSV and XLSX are supported. Dedicated adapters for Suishouji and Shark Bookkeeping need real export samples to verify; for now, import their exports as generic spreadsheets. The original file isn’t saved, and invalid rows are never silently dropped."
+          }
+        }
+      }
+    },
+    "导出 CSV…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export CSV…"
+          }
+        }
+      }
+    },
+    "全部账单或指定日期范围；也可在搜索结果页导出当前结果": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions or a specific date range; you can also export the current Search results"
+          }
+        }
+      }
+    },
+    "导出完整 JSON 备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export full JSON backup"
+          }
+        }
+      }
+    },
+    "包含账单、分类、标签、常用配置、设置与导入批次，可用于完整恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes transactions, categories, tags, favorites, settings, and import batches; use it for a full restore"
+          }
+        }
+      }
+    },
+    "从 JSON 完整恢复…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from full JSON…"
+          }
+        }
+      }
+    },
+    "替换当前全部数据；恢复前会自动生成安全副本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replaces all current data; a safety copy is created automatically before restoring"
+          }
+        }
+      }
+    },
+    "无法选择文件：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t choose a file: %arg"
+          }
+        }
+      }
+    },
+    "无法选择备份文件：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t choose a backup file: %arg"
+          }
+        }
+      }
+    },
+    "完整备份已导出": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full backup exported"
+          }
+        }
+      }
+    },
+    "备份导出失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t export backup: %arg"
+          }
+        }
+      }
+    },
+    "正在读取数据概况…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading data overview…"
+          }
+        }
+      }
+    },
+    "%arg 至 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%arg to %arg"
+          }
+        }
+      }
+    },
+    "生成备份失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t create backup: %arg"
+          }
+        }
+      }
+    },
+    "全部账单": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions"
+          }
+        }
+      }
+    },
+    "指定日期范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom date range"
+          }
+        }
+      }
+    },
+    "开始日期不能晚于结束日期。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start date can’t be after end date."
+          }
+        }
+      }
+    },
+    "所选范围内没有可导出的账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transactions to export in the selected range."
+          }
+        }
+      }
+    },
+    "正在计算收支统计…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculating income and expense stats…"
+          }
+        }
+      }
+    },
+    "所选周期账单明细": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction details for the selected period"
+          }
+        }
+      }
+    },
+    "当前时间范围没有账单明细。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transaction details in the current time range."
+          }
+        }
+      }
+    },
+    "所选时间段没有账单明细。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No transaction details for the selected period."
+          }
+        }
+      }
+    },
+    "时间 · 最新优先": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date · Newest first"
+          }
+        }
+      }
+    },
+    "时间 · 最早优先": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date · Oldest first"
+          }
+        }
+      }
+    },
+    "金额 · 从高到低": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount · High to low"
+          }
+        }
+      }
+    },
+    "金额 · 从低到高": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount · Low to high"
+          }
+        }
+      }
+    },
+    "全部：收入与支出分别统计，不相互抵销。分类占比 = 分类金额 ÷（收入 + 支出）总发生额。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All: Income and expenses are counted separately; they don’t offset each other. Category share = category amount ÷ total activity (income + expenses)."
+          }
+        }
+      }
+    },
+    "支出分类占比 = 分类金额 ÷ 当前时间范围的总支出。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense category share = category amount ÷ total expenses in the current time range."
+          }
+        }
+      }
+    },
+    "收入分类占比 = 分类金额 ÷ 当前时间范围的总收入。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Income category share = category amount ÷ total income in the current time range."
+          }
+        }
+      }
+    },
+    "收起%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse %arg"
+          }
+        }
+      }
+    },
+    "总发生额": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total activity"
+          }
+        }
+      }
+    },
+    "总%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total %arg"
+          }
+        }
+      }
+    },
+    "统计加载失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load stats: %arg"
+          }
+        }
+      }
+    },
+    "完整 JSON 备份与恢复、账本概况与隐私说明": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full JSON backup and restore, ledger overview, and privacy notes"
+          }
+        }
+      }
+    },
+    "包含全部账单、分类、标签、常用配置、设置、货币与汇率、分类图标和版本信息": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Includes all transactions, categories, tags, frequently used settings, preferences, currencies and rates, category icons, and version metadata"
+          }
+        }
+      }
+    },
+    "先验证版本与数据完整性，再确认替换；恢复前自动生成本机安全副本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validates version and data integrity before replacement; creates a local safety copy first"
+          }
+        }
+      }
+    },
+    "JSON 完整备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full JSON backup"
+          }
+        }
+      }
+    },
+    "JSON 是唯一的完整备份格式，可用于同版本迁移和完整恢复。备份包含敏感财务信息，请妥善保管；App 不会自动上传。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON is the only full-backup format and supports same-version migration and full restore. Backups contain sensitive financial data; keep them safe. The app never uploads them automatically."
+          }
+        }
+      }
+    },
+    "备份内容": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's included"
+          }
+        }
+      }
+    },
+    "全部账单及原始金额、交易货币、基准货币和汇率快照": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions with original amount, transaction currency, base currency, and exchange-rate snapshot"
+          }
+        }
+      }
+    },
+    "分类、标签、常用分类、常用商户与自定义分类图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories, tags, favorite categories, merchants, and custom category icons"
+          }
+        }
+      }
+    },
+    "应用设置、展示偏好、货币和汇率配置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings, display preferences, currency and exchange-rate configuration"
+          }
+        }
+      }
+    },
+    "schema_version、应用版本、导出时间和数量校验": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "schema_version, app version, export time, and count checks"
+          }
+        }
+      }
+    },
+    "当前时间范围没有%arg账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No %arg transactions in this time range."
+          }
+        }
+      }
+    },
+    "0": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
+    "1 %arg =": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %arg ="
+          }
+        }
+      }
+    },
+    "1 %arg = %arg %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 %arg = %arg %arg"
+          }
+        }
+      }
+    },
+    "≈ %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈ %arg"
+          }
+        }
+      }
+    },
+    "交易货币 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transaction currency %arg"
+          }
+        }
+      }
+    },
+    "保存汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save rate"
+          }
+        }
+      }
+    },
+    "切换基准货币": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change base currency"
+          }
+        }
+      }
+    },
+    "删除后，已有账单保存的汇率快照不会被修改。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting this saved rate will not change rate snapshots saved on existing transactions."
+          }
+        }
+      }
+    },
+    "删除汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete rate"
+          }
+        }
+      }
+    },
+    "删除这条常用汇率？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this saved rate?"
+          }
+        }
+      }
+    },
+    "原始金额、原始货币和分类不变。历史账单按上述汇率重新计算基准金额；旧基准金额与汇率会保留在汇率历史中。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original amounts, currencies, and categories stay unchanged. Historical base amounts are recalculated with the rates above; previous base amounts and rates remain in rate history."
+          }
+        }
+      }
+    },
+    "基准货币": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base currency"
+          }
+        }
+      }
+    },
+    "基准货币 %arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base currency %arg"
+          }
+        }
+      }
+    },
+    "基准货币切换": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base currency change"
+          }
+        }
+      }
+    },
+    "将按上述汇率重新计算历史账单的基准金额。原始金额与币种保持不变，旧汇率快照会写入历史记录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historical base amounts will be recalculated with the rates above. Original amounts and currencies remain unchanged; the previous rate snapshots are archived."
+          }
+        }
+      }
+    },
+    "币种": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "常用汇率只是后续记账的预填值，不会自动改动已保存的交易。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved rates only prefill future entries and never change recorded transactions."
+          }
+        }
+      }
+    },
+    "常用汇率（1 外币 = ? 基准货币）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved rates (1 foreign = ? base)"
+          }
+        }
+      }
+    },
+    "当前基准": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current base"
+          }
+        }
+      }
+    },
+    "所有汇总都折算为基准货币。交易可以使用其他货币，每笔账单保存自己的汇率快照；修改常用汇率不会改变历史账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All aggregates are shown in the base currency. Transactions can use other currencies and keep their own rate snapshot; editing a saved rate never changes historical transactions."
+          }
+        }
+      }
+    },
+    "搜索货币代码或名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search currency code or name"
+          }
+        }
+      }
+    },
+    "新基准": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New base"
+          }
+        }
+      }
+    },
+    "未换算": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not converted"
+          }
+        }
+      }
+    },
+    "未换算 · 未计入合计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unconverted · not in totals"
+          }
+        }
+      }
+    },
+    "未换算（尚未计入合计）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not converted (excluded from totals)"
+          }
+        }
+      }
+    },
+    "未设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not set"
+          }
+        }
+      }
+    },
+    "未设置汇率：将按未换算保存，不计入基准货币合计。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No rate set: this can be saved as unconverted and excluded from base-currency totals."
+          }
+        }
+      }
+    },
+    "汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exchange rate"
+          }
+        }
+      }
+    },
+    "汇率仅用于这笔账单；保存后会记住为此基准货币的常用汇率。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This rate applies only to this transaction. On save it is remembered as the saved rate for this base currency."
+          }
+        }
+      }
+    },
+    "没有需要为其他币种补充汇率的历史账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No historical transactions require an exchange rate for another currency."
+          }
+        }
+      }
+    },
+    "添加汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add rate"
+          }
+        }
+      }
+    },
+    "确认切换": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm change"
+          }
+        }
+      }
+    },
+    "确认切换基准货币": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change base currency"
+          }
+        }
+      }
+    },
+    "确认切换基准货币？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change base currency?"
+          }
+        }
+      }
+    },
+    "缺少有效汇率时会阻止切换。请输入 1 单位原币等于多少新基准货币；切换前会再次确认。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The change is blocked while a valid rate is missing. Enter how many units of the new base equal 1 unit of the original currency; you will confirm again before switching."
+          }
+        }
+      }
+    },
+    "货币与汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currencies & rates"
+          }
+        }
+      }
+    },
+    "输入 1 单位所选货币可兑换多少 %arg。只接受大于零的十进制数，不能使用货币符号。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter how many %arg equal 1 unit of the selected currency. Use a decimal number greater than zero, without currency symbols."
+          }
+        }
+      }
+    },
+    "还没有常用汇率。添加后，记账时选择该货币会自动预填汇率。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No saved rates yet. Add one to prefill it when choosing that currency for a new transaction."
+          }
+        }
+      }
+    },
+    "这些账单保留原始金额。补充汇率或编辑账单后才会进入基准货币合计。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These transactions keep their original amounts. They enter base-currency totals after a rate is supplied or the transaction is edited."
+          }
+        }
+      }
+    },
+    "需要补充的汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rates needed"
+          }
+        }
+      }
+    },
+    "金额（%arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount (%arg)"
+          }
+        }
+      }
+    },
+    "金额最多保留%arg位小数。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up to %arg decimal places."
+          }
+        }
+      }
+    },
+    "请输入大于零的有效汇率。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a valid exchange rate greater than zero."
+          }
+        }
+      }
+    },
+    "汇率换算结果超出允许范围，请检查汇率。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The converted amount is out of range. Check the exchange rate."
+          }
+        }
+      }
+    },
+    "历史账单回填（1:1）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legacy backfill (1:1)"
+          }
+        }
+      }
+    },
+    "基准货币切换时设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set during base currency change"
+          }
+        }
+      }
+    },
+    "基准货币（1:1）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base currency (1:1)"
+          }
+        }
+      }
+    },
+    "导入时使用基准货币": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base currency on import"
+          }
+        }
+      }
+    },
+    "手动设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        }
+      }
+    },
+    "只会重置显示偏好；不会清除账单、分类、标签、商户、自定义图标、基准货币、汇率或历史数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only display preferences are reset; transactions, categories, tags, merchants, custom icons, the base currency, rates, and historical data are kept."
+          }
+        }
+      }
+    },
+    "只重置语言、外观、默认记账类型、顶部统计和时间跨度等显示偏好。不会删除账单、分类、标签、商户、常用分类、自定义图标、基准货币、汇率或任何历史数据。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only display preferences are reset: language, appearance, default entry type, top metrics, and time span. Transactions, categories, tags, merchants, favorite categories, custom icons, the base currency, rates, and historical data are not deleted."
+          }
+        }
+      }
+    },
+    "恢复默认": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Defaults"
+          }
+        }
+      }
+    },
+    "恢复默认设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Default Settings"
+          }
+        }
+      }
+    },
+    "恢复默认设置？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Default Settings?"
+          }
+        }
+      }
+    },
+    "已恢复默认显示设置，账单和业务数据未变": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Display defaults restored. Your ledger and business data were not changed."
+          }
+        }
+      }
+    },
+    "恢复默认设置失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not restore default settings: %arg"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.3"
+}

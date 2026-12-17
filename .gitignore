@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+PersonalLedger.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved.bak
+docs/screenshots/working/
+
+dist/

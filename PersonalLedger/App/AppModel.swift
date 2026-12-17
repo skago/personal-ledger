@@ -1,0 +1,155 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+final class AppModel {
+    let manager: DatabaseManager
+    let transactions: TransactionRepository
+    let categories: CategoryRepository
+    let tags: TagRepository
+    let merchants: MerchantPresetRepository
+    let categoryIcons: CategoryIconStore
+    let settings: SettingsRepository
+    let analytics: AnalyticsRepository
+    let exchangeRates: ExchangeRateRepository
+    let currencyMigration: CurrencyMigrationService
+    let importer: ImportService
+
+    /// Any mutation increments this value. Views observe it in `.task(id:)` and
+    /// re-query the single SQLite source of truth.
+    private(set) var dataVersion = 0
+    private(set) var appSettings: AppSettingsRecord
+    var bootError: String?
+    var toastMessage: String?
+    var toastToken = UUID()
+    /// Set after a successful entry save so 明细 can explain when its current
+    /// filter/range intentionally hides the new bill. Never changes filters.
+    var pendingCreatedTransactionId: String?
+    /// Incremented only by explicit display-preference reset. Tells 明细 to
+    /// reload its otherwise-independent grouping/range presentation state.
+    private(set) var preferencesResetVersion = 0
+
+    init(manager: DatabaseManager) {
+        self.manager = manager
+        self.transactions = TransactionRepository(manager: manager)
+        self.categories = CategoryRepository(manager: manager)
+        self.tags = TagRepository(manager: manager)
+        self.merchants = MerchantPresetRepository(manager: manager)
+        self.categoryIcons = CategoryIconStore(manager: manager)
+        self.settings = SettingsRepository(manager: manager)
+        self.analytics = AnalyticsRepository(manager: manager)
+        self.exchangeRates = ExchangeRateRepository(manager: manager)
+        self.currencyMigration = CurrencyMigrationService(manager: manager)
+        self.importer = ImportService(manager: manager)
+        self.appSettings = (try? SettingsRepository(manager: manager).fetch())
+            ?? AppSettingsRecord(id: 1, currency: "CNY", appearance: "system",
+                                 defaultType: .expense, backupReminderDays: 30,
+                                 createdAt: LedgerDateFormat.now(), updatedAt: LedgerDateFormat.now())
+        L10n.locale = AppLanguage.resolvedLocale(stored: self.appSettings.language)
+        CurrencyDisplay.baseCurrency = CurrencyCatalog.normalizedCode(self.appSettings.currency)
+    }
+
+    var appearance: AppearanceMode {
+        AppearanceMode(rawValue: appSettings.appearance) ?? .system
+    }
+
+    var language: AppLanguage {
+        AppLanguage.normalize(appSettings.language)
+    }
+
+    /// SwiftUI consumes this through the environment; it drives localized Text
+    /// and locale-aware format styles. Stored separately from the currency and
+    /// the device region.
+    var locale: Locale {
+        AppLanguage.resolvedLocale(stored: appSettings.language)
+    }
+
+    func dataDidChange() {
+        dataVersion &+= 1
+        if let updated = try? settings.fetch() {
+            appSettings = updated
+            L10n.locale = AppLanguage.resolvedLocale(stored: updated.language)
+            CurrencyDisplay.baseCurrency = CurrencyCatalog.normalizedCode(updated.currency)
+        }
+    }
+
+    /// Resets ONLY ordinary presentation preferences. Ledger data, custom
+    /// categories/icons/tags/merchants/favorites, base currency, rates and all
+    /// currency snapshots are deliberately untouched.
+    func resetDisplayPreferences() throws {
+        var updated = try settings.fetch()
+        updated.appearance = AppearanceMode.system.rawValue
+        updated.defaultType = .expense
+        updated.backupReminderDays = 30
+        updated.language = AppLanguage.system.rawValue
+        updated.metricsConfig = nil
+        // updated.currency is intentionally preserved.
+        _ = try settings.update(updated)
+        HomeTimeRangePreference.reset()
+        preferencesResetVersion &+= 1
+        dataDidChange()
+    }
+
+    func showToast(_ message: String) {
+        toastMessage = L10n.localized(message)
+        toastToken = UUID()
+    }
+
+    enum LaunchMode {
+        case production
+        case uiTest(reset: Bool, seedDemo: Bool, seedEmpty: Bool)
+    }
+
+    static func makeForLaunch() -> AppModel {
+#if DEBUG
+        let defaults = UserDefaults.standard
+        let uiTesting = defaults.bool(forKey: "uiTesting")
+        let reset = defaults.bool(forKey: "resetStore")
+        let seedDemo = defaults.bool(forKey: "seedDemo")
+        let seedEmpty = defaults.bool(forKey: "seedEmpty")
+        if uiTesting {
+            return makeUITestModel(reset: reset, seedDemo: seedDemo, seedEmpty: seedEmpty)
+        }
+#endif
+        do {
+            let url = try DatabaseManager.defaultDatabaseURL()
+            let manager = try DatabaseManager(url: url)
+            return AppModel(manager: manager)
+        } catch {
+            let memory = try! DatabaseManager(inMemory: true)
+            let model = AppModel(manager: memory)
+            model.bootError = "无法打开本地数据库。原数据文件未被修改。请关闭并重新打开 App；如仍失败，请先保留设备数据并联络开发者。\n\n\(error.localizedDescription)"
+            return model
+        }
+    }
+
+#if DEBUG
+    private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool) -> AppModel {
+        do {
+            let directory = FileManager.default.temporaryDirectory
+                .appendingPathComponent("PersonalLedgerUITest", isDirectory: true)
+            if reset {
+                try? FileManager.default.removeItem(at: directory)
+            }
+            if reset { HomeTimeRangePreference.reset() }
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let url = directory.appendingPathComponent("ledger.sqlite")
+            let manager = try DatabaseManager(url: url)
+            if seedDemo { try DemoDataSeeder.seedIfEmpty(manager: manager) }
+            if seedEmpty {
+                try manager.write { db in
+                    try db.execute(sql: "DELETE FROM transaction_tags")
+                    try db.execute(sql: "DELETE FROM transactions")
+                }
+            }
+            return AppModel(manager: manager)
+        } catch {
+            let memory = try! DatabaseManager(inMemory: true)
+            let model = AppModel(manager: memory)
+            model.bootError = "UI 测试数据库初始化失败：\(error.localizedDescription)"
+            return model
+        }
+    }
+#endif
+}

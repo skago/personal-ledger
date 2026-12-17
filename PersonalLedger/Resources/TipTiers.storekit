@@ -1,0 +1,127 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "A1B2C3D4",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "6.00",
+      "familyShareable" : false,
+      "internalID" : "A11CE001",
+      "localizations" : [
+        {
+          "description" : "A small voluntary tip. It unlocks nothing.",
+          "displayName" : "Buy me a coffee",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "打赏完全自愿，不会解锁任何功能。",
+          "displayName" : "一杯咖啡",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "coffee.small",
+      "referenceName" : "Coffee Small",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "18.00",
+      "familyShareable" : false,
+      "internalID" : "A11CE002",
+      "localizations" : [
+        {
+          "description" : "A voluntary medium tip. It unlocks nothing.",
+          "displayName" : "Two cups of coffee",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "打赏完全自愿，不会解锁任何功能。",
+          "displayName" : "两杯咖啡",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "coffee.medium",
+      "referenceName" : "Coffee Medium",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "30.00",
+      "familyShareable" : false,
+      "internalID" : "A11CE003",
+      "localizations" : [
+        {
+          "description" : "A voluntary large tip. It unlocks nothing.",
+          "displayName" : "Three cups of coffee",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "打赏完全自愿，不会解锁任何功能。",
+          "displayName" : "三杯咖啡",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "coffee.large",
+      "referenceName" : "Coffee Large",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "68.00",
+      "familyShareable" : false,
+      "internalID" : "A11CE004",
+      "localizations" : [
+        {
+          "description" : "A voluntary ongoing-support tip. It unlocks nothing.",
+          "displayName" : "Support development",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "打赏完全自愿，不会解锁任何功能。",
+          "displayName" : "支持开发",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "coffee.support",
+      "referenceName" : "Coffee Support",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

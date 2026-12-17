@@ -1,0 +1,748 @@
+import SwiftUI
+import Charts
+
+struct AnalyticsView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(AppRouter.self) private var router
+
+    @State private var range = TimeRangeSelection(kind: .month, anchor: .today())
+    @State private var allDataStart: DateOnly?
+    @State private var allDataEnd: DateOnly?
+    /// The result list below the trend (summary / details / categories) uses
+    /// this snapshot. It is narrowed to a tapped trend bucket when selected.
+    @State private var snapshot = AnalyticsSnapshot.empty
+    /// The whole-range result used exclusively to draw the trend chart.
+    @State private var baseSnapshot = AnalyticsSnapshot.empty
+    @State private var details: [TransactionDetails] = []
+    @State private var loading = true
+    @State private var loadError: String?
+
+    @State private var trendGranularity: TrendBucketGranularity = .week
+    @State private var selectedBucket: TrendBucket?
+    @State private var detailSort: SearchSort = .dateDesc
+
+    @State private var categoryScope: TransactionType?
+    @State private var categoryLevel: CategoryDisplayLevel = .primary
+    @State private var expandedChart: CategoryChartStyle?
+    @State private var selectedPieValue: Double?
+
+    private struct RefreshKey: Hashable {
+        let range: TimeRangeSelection
+        let granularity: TrendBucketGranularity
+        let bucketStart: String?
+        let bucketEnd: String?
+        let sort: SearchSort
+        let version: Int
+    }
+
+    private var basePeriod: AnalyticsPeriod {
+        range.period(allStart: allDataStart, allEnd: allDataEnd)
+    }
+
+    private var activePeriod: AnalyticsPeriod {
+        if let bucket = selectedBucket,
+           let start = DateOnly(string: bucket.startDate),
+           let end = DateOnly(string: bucket.endDate) {
+            return AnalyticsPeriod.make(kind: .custom, anchor: start, customStart: start, customEnd: end)
+        }
+        return basePeriod
+    }
+
+    private var categoryStats: [AnalyticsCategoryStat] {
+        snapshot.categoryStats(scope: categoryScope, level: categoryLevel)
+    }
+
+    private var categoryTotalForChart: Int64 {
+        switch categoryScope {
+        case .none: snapshot.incomeMinor + snapshot.expenseMinor
+        case .expense?: snapshot.expenseMinor
+        case .income?: snapshot.incomeMinor
+        }
+    }
+
+    var body: some View {
+        Group {
+            if loading && snapshot == .empty && baseSnapshot == .empty {
+                LoadingStateView(label: "正在计算收支统计…")
+            } else if let loadError, snapshot == .empty && baseSnapshot == .empty {
+                ErrorStateView(message: loadError) { load() }
+            } else {
+                analyticsContent
+            }
+        }
+        .navigationTitle("统计分析")
+        .navigationBarTitleDisplayMode(.large)
+        .background(Color(uiColor: .systemBackground))
+        .task(id: refreshKey) { load() }
+        .onChange(of: range) { _, _ in clearTrendSelection() }
+        .onChange(of: trendGranularity) { _, _ in clearTrendSelection() }
+    }
+
+    private var refreshKey: RefreshKey {
+        RefreshKey(range: range, granularity: trendGranularity,
+                   bucketStart: selectedBucket?.startDate, bucketEnd: selectedBucket?.endDate,
+                   sort: detailSort, version: app.dataVersion)
+    }
+
+    private var analyticsContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                TimeRangeBar(
+                    selection: $range,
+                    allStart: allDataStart,
+                    allEnd: allDataEnd,
+                    allowedKinds: HomeTimeRangePreference.allowedKinds,
+                    titleIdentifier: "analytics.periodTitle",
+                    previousIdentifier: "analytics.previous",
+                    nextIdentifier: "analytics.next"
+                )
+                SummaryHeader(
+                    incomeMinor: snapshot.incomeMinor,
+                    expenseMinor: snapshot.expenseMinor,
+                    netMinor: snapshot.netMinor,
+                    onIncome: { openSearch(activePeriod.searchFilter(type: .income)) },
+                    onExpense: { openSearch(activePeriod.searchFilter(type: .expense)) },
+                    onNet: { openSearch(activePeriod.searchFilter(type: nil)) }
+                )
+                if !snapshot.unconverted.isEmpty {
+                    UnconvertedCurrencySummary(buckets: snapshot.unconverted)
+                }
+                if let selectedBucket {
+                    selectedBucketBanner(selectedBucket)
+                }
+                Divider()
+                trendSection
+                Divider()
+                detailsSection
+                Divider()
+                categorySection
+                Text("全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .padding(.bottom, 8)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 20)
+        }
+        .refreshable { load() }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func selectedBucketBanner(_ bucket: TrendBucket) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "line.3.horizontal.decrease.circle.fill")
+                .foregroundStyle(Color.accentColor)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("已筛选至 \(bucket.label)")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityIdentifier("analytics.trend.selection")
+                Text("\(bucket.startDate) – \(bucket.endDate) · 汇总、明细与分类统计已联动")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            Button("清除") {
+                selectedBucket = nil
+            }
+            .font(.caption.weight(.medium))
+            .accessibilityIdentifier("analytics.trend.clearSelection")
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(Color.accentColor.opacity(0.09),
+                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func clearTrendSelection() {
+        selectedBucket = nil
+        selectedPieValue = nil
+    }
+
+    private func openSearch(_ filter: SearchFilter) {
+        router.analyticsPath.append(.search(filter))
+    }
+
+    // MARK: - Trend
+
+    private var trendSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("收支趋势")
+                    .font(.headline)
+                Spacer()
+                trendGranularitySwitch
+            }
+            if baseSnapshot.transactionCount == 0 {
+                Text("当前时间范围没有可展示的趋势数据。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 14)
+            } else {
+                trendChart
+                Text("按\(trendGranularity.title)展示，每周从周一开始；左右滑动查看更早/更晚区间，点按数据点筛选下方明细。")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
+        }
+    }
+
+    private var trendGranularitySwitch: some View {
+        HStack(spacing: 2) {
+            ForEach(TrendBucketGranularity.allCases) { granularity in
+                let selected = trendGranularity == granularity
+                Button {
+                    trendGranularity = granularity
+                } label: {
+                    Text(granularity.title)
+                        .font(.caption.weight(selected ? .semibold : .regular))
+                        .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .background(selected ? Color.accentColor.opacity(0.13) : Color.clear, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("analytics.trend.\(granularity.rawValue)")
+            }
+        }
+        .padding(3)
+        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+    }
+
+    private var trendChart: some View {
+        let buckets = baseSnapshot.trend
+        let visibleCount = min(max(1, buckets.count), 7)
+        return Chart {
+            ForEach(buckets) { bucket in
+                LineMark(
+                    x: .value("时间", bucket.id),
+                    y: .value("金额", Double(bucket.incomeMinor) / 100.0)
+                )
+                .foregroundStyle(by: .value("类型", "收入"))
+                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .interpolationMethod(.linear)
+                PointMark(
+                    x: .value("时间", bucket.id),
+                    y: .value("金额", Double(bucket.incomeMinor) / 100.0)
+                )
+                .foregroundStyle(by: .value("类型", "收入"))
+                .symbolSize(34)
+
+                LineMark(
+                    x: .value("时间", bucket.id),
+                    y: .value("金额", Double(bucket.expenseMinor) / 100.0)
+                )
+                .foregroundStyle(by: .value("类型", "支出"))
+                .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                .interpolationMethod(.linear)
+                PointMark(
+                    x: .value("时间", bucket.id),
+                    y: .value("金额", Double(bucket.expenseMinor) / 100.0)
+                )
+                .foregroundStyle(by: .value("类型", "支出"))
+                .symbolSize(34)
+            }
+        }
+        .chartForegroundStyleScale(["收入": Color.ledgerIncome, "支出": Color.ledgerExpense])
+        .chartLegend(position: .top, alignment: .leading, spacing: 8)
+        .chartXAxis {
+            AxisMarks(values: .automatic(desiredCount: 5)) { value in
+                AxisTick()
+                AxisValueLabel {
+                    if let id = value.as(String.self),
+                       let bucket = buckets.first(where: { $0.id == id }) {
+                        Text(bucket.label)
+                            .font(.caption2)
+                    }
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading) { value in
+                AxisGridLine().foregroundStyle(Color.secondary.opacity(0.12))
+                AxisValueLabel {
+                    if let amount = value.as(Double.self) {
+                        Text(amount == 0 ? "0" : "¥\(Int(amount.rounded()))")
+                            .font(.caption2)
+                    }
+                }
+            }
+        }
+        .chartScrollableAxes(.horizontal)
+        .chartXVisibleDomain(length: visibleCount)
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Rectangle()
+                    .fill(.clear)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        SpatialTapGesture().onEnded { value in
+                            guard let plotFrame = proxy.plotFrame else { return }
+                            let frame = geometry[plotFrame]
+                            let x = value.location.x - frame.origin.x
+                            if let id: String = proxy.value(atX: x),
+                               let bucket = buckets.first(where: { $0.id == id }) {
+                                if selectedBucket?.startDate == bucket.startDate,
+                                   selectedBucket?.endDate == bucket.endDate {
+                                    selectedBucket = nil
+                                } else {
+                                    selectedBucket = bucket
+                                }
+                            }
+                        }
+                    )
+            }
+        }
+        .frame(height: 236)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("收支趋势折线图，\(trendGranularity.title)，共 \(buckets.count) 个时间段。收入合计 \(Money.currency(baseSnapshot.incomeMinor))，支出合计 \(Money.currency(baseSnapshot.expenseMinor))。")
+        .accessibilityHint("点按数据点筛选下方明细；图表可左右滑动。")
+        .accessibilityIdentifier("analytics.trend.chart")
+    }
+
+    // MARK: - Trend-linked transaction details
+
+    private var detailsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
+                Text(selectedBucket == nil ? "账单明细" : "所选周期账单明细")
+                    .font(.headline)
+                Text("共 \(details.count) 笔")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("analytics.details.count")
+                Spacer(minLength: 4)
+                detailSortMenu
+            }
+            if details.isEmpty {
+                Text(selectedBucket == nil ? "当前时间范围没有账单明细。" : "所选时间段没有账单明细。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .padding(.vertical, 12)
+            } else {
+                LazyVStack(spacing: 0) {
+                    ForEach(details) { detail in
+                        NavigationLink(value: BillsRoute.detail(detail.transaction.id)) {
+                            TransactionRowView(detail: detail)
+                                .padding(.vertical, 7)
+                        }
+                        .buttonStyle(.plain)
+                        if detail.id != details.last?.id {
+                            Divider().padding(.leading, 52)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var detailSortMenu: some View {
+        Menu {
+            ForEach(SearchSort.allCases) { sort in
+                Button {
+                    detailSort = sort
+                } label: {
+                    if detailSort == sort {
+                        Label(detailSortLabel(sort), systemImage: "checkmark")
+                    } else {
+                        Text(detailSortLabel(sort))
+                    }
+                }
+                .accessibilityIdentifier("analytics.details.sort.\(sort.rawValue)")
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.up.arrow.down")
+                Text(detailSortLabel(detailSort))
+                    .lineLimit(1)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .frame(minHeight: 34)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("明细排序，当前 \(detailSortLabel(detailSort))")
+        .accessibilityIdentifier("analytics.details.sort")
+    }
+
+    private func detailSortLabel(_ sort: SearchSort) -> String {
+        switch sort {
+        case .dateDesc: L10n.localized("时间 · 最新优先")
+        case .dateAsc: L10n.localized("时间 · 最早优先")
+        case .amountDesc: L10n.localized("金额 · 从高到低")
+        case .amountAsc: L10n.localized("金额 · 从低到高")
+        }
+    }
+
+    // MARK: - Category statistics
+
+    private var categorySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("分类统计")
+                    .font(.headline)
+                Spacer()
+                categoryTypeSwitch
+            }
+            HStack(spacing: 6) {
+                categoryLevelSwitch
+                Spacer(minLength: 0)
+                chartStyleSwitch
+            }
+            Text(L10n.localized(categoryShareNote))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("analytics.category.shareNote")
+            if categoryScope == nil {
+                HStack(spacing: 14) {
+                    categoryLegendDot(title: "收入", type: .income)
+                    categoryLegendDot(title: "支出", type: .expense)
+                    Spacer(minLength: 0)
+                }
+                .accessibilityIdentifier("analytics.category.legend")
+            }
+
+            if categoryStats.isEmpty {
+                VStack(spacing: 8) {
+                    Image(systemName: "chart.bar.doc.horizontal")
+                        .font(.title2)
+                        .foregroundStyle(.tertiary)
+                    Text("本期没有分类数据")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 24)
+            } else {
+                if expandedChart != nil {
+                    categoryChart
+                }
+                VStack(spacing: 0) {
+                    ForEach(categoryStats) { stat in
+                        categoryRow(stat)
+                        if stat.id != categoryStats.last?.id {
+                            Divider().padding(.leading, 46)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var categoryShareNote: String {
+        switch categoryScope {
+        case .none:
+            return "全部：收入与支出分别统计，不相互抵销。分类占比 = 分类金额 ÷（收入 + 支出）总发生额。"
+        case .expense?:
+            return "支出分类占比 = 分类金额 ÷ 当前时间范围的总支出。"
+        case .income?:
+            return "收入分类占比 = 分类金额 ÷ 当前时间范围的总收入。"
+        }
+    }
+
+    private func categoryLegendDot(title: String, type: TransactionType) -> some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(type.tint)
+                .frame(width: 8, height: 8)
+            Text(L10n.localized(title))
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private var categoryTypeSwitch: some View {
+        HStack(spacing: 2) {
+            categoryScopeButton("全部", nil, id: "analytics.categoryType.all")
+            categoryScopeButton("支出", .expense, id: "analytics.categoryType.expense")
+            categoryScopeButton("收入", .income, id: "analytics.categoryType.income")
+        }
+        .padding(3)
+        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+    }
+
+    private func categoryScopeButton(_ title: String, _ scope: TransactionType?, id: String) -> some View {
+        let selected = categoryScope == scope
+        let tint: Color = scope?.tint ?? .accentColor
+        return Button {
+            categoryScope = scope
+            selectedPieValue = nil
+        } label: {
+            Text(L10n.localized(title))
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? tint : Color.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(selected ? tint.opacity(0.14) : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier(id)
+    }
+
+    private var categoryLevelSwitch: some View {
+        HStack(spacing: 2) {
+            levelButton("一级分类", .primary)
+            levelButton("二级分类", .secondary)
+        }
+        .padding(3)
+        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+    }
+
+    private func levelButton(_ title: String, _ level: CategoryDisplayLevel) -> some View {
+        let selected = categoryLevel == level
+        return Button {
+            categoryLevel = level
+            selectedPieValue = nil
+        } label: {
+            Text(L10n.localized(title))
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(selected ? Color.accentColor.opacity(0.13) : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("analytics.level.\(level.rawValue)")
+    }
+
+    private var chartStyleSwitch: some View {
+        HStack(spacing: 2) {
+            chartStyleButton("条形图", icon: "chart.bar.fill", style: .bar)
+            chartStyleButton("饼图", icon: "chart.pie.fill", style: .pie)
+        }
+        .padding(3)
+        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+    }
+
+    private func chartStyleButton(_ title: String, icon: String, style: CategoryChartStyle) -> some View {
+        let selected = expandedChart == style
+        return Button {
+            expandedChart = selected ? nil : style
+            selectedPieValue = nil
+        } label: {
+            Label(title, systemImage: icon)
+                .labelStyle(.iconOnly)
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                .frame(width: 34, height: 30)
+                .background(selected ? Color.accentColor.opacity(0.13) : Color.clear, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.localized(expandedChart == style ? "收起\(title)" : "展开\(title)"))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("analytics.chart.\(style.rawValue)")
+    }
+
+    @ViewBuilder
+    private var categoryChart: some View {
+        if let expandedChart {
+            if expandedChart == .bar {
+                categoryBarChart
+            } else {
+                categoryPieChart
+            }
+        }
+    }
+
+    private func chartColor(_ stat: AnalyticsCategoryStat) -> Color {
+        categoryScope == nil ? stat.type.tint : Color(hex: stat.breakdown.color)
+    }
+
+    private var categoryBarChart: some View {
+        Chart(categoryStats) { stat in
+            BarMark(
+                x: .value("金额", Double(stat.breakdown.amountMinor) / 100.0),
+                y: .value("分类", stat.displayName)
+            )
+            .foregroundStyle(chartColor(stat))
+            .cornerRadius(4)
+            .annotation(position: .trailing, alignment: .leading) {
+                Text(Money.percentage(stat.share))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .chartXAxis(.hidden)
+        .chartYAxis {
+            AxisMarks(preset: .extended, position: .leading) { value in
+                AxisValueLabel {
+                    if let name = value.as(String.self) {
+                        Text(name).font(.caption2)
+                    }
+                }
+            }
+        }
+        .frame(height: max(140, CGFloat(categoryStats.count) * 32))
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Rectangle()
+                    .fill(.clear)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        SpatialTapGesture().onEnded { value in
+                            guard let plotFrame = proxy.plotFrame else { return }
+                            let frame = geometry[plotFrame]
+                            let y = value.location.y - frame.origin.y
+                            if let name: String = proxy.value(atY: y),
+                               let stat = categoryStats.first(where: { $0.displayName == name }) {
+                                drill(stat)
+                            }
+                        }
+                    )
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("分类条形图，\(categoryStats.count) 个分类，合计 \(Money.currency(categoryTotalForChart))")
+        .accessibilityHint("点按条形图或下方分类可查看相关账单")
+        .accessibilityIdentifier("analytics.chart.barView")
+    }
+
+    private var categoryPieChart: some View {
+        ZStack {
+            Chart(categoryStats) { stat in
+                SectorMark(
+                    angle: .value("金额", Double(stat.breakdown.amountMinor)),
+                    innerRadius: .ratio(0.58),
+                    angularInset: 1.5
+                )
+                .cornerRadius(4)
+                .foregroundStyle(chartColor(stat))
+            }
+            .chartLegend(.hidden)
+            VStack(spacing: 2) {
+                Text(categoryScope == nil ? "总发生额" : "总\(categoryScope!.title)")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(Money.currency(categoryTotalForChart))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+            }
+        }
+        .frame(height: 220)
+        .chartAngleSelection(value: $selectedPieValue)
+        .onChange(of: selectedPieValue) { _, value in
+            handlePieSelection(value)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("分类饼图，\(categoryStats.count) 个分类，合计 \(Money.currency(categoryTotalForChart))")
+        .accessibilityHint("点按扇区或下方分类可查看相关账单")
+        .accessibilityIdentifier("analytics.chart.pieView")
+    }
+
+    private func handlePieSelection(_ value: Double?) {
+        guard let value else { return }
+        var cumulative = 0.0
+        for stat in categoryStats {
+            cumulative += Double(stat.breakdown.amountMinor)
+            if value <= cumulative {
+                selectedPieValue = nil
+                drill(stat)
+                return
+            }
+        }
+        selectedPieValue = nil
+    }
+
+    private func categoryRow(_ stat: AnalyticsCategoryStat) -> some View {
+        let category = stat.breakdown
+        return Button {
+            drill(stat)
+        } label: {
+            HStack(spacing: 8) {
+                CategoryIcon(category: CategoryRecord(
+                    id: category.id, name: category.name, type: stat.type, parentId: nil,
+                    icon: category.icon, color: category.color, sortOrder: 0, isActive: true,
+                    isSystem: false, createdAt: "", updatedAt: "", customIcon: category.customIcon
+                ), size: 34)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 5) {
+                        if categoryScope == nil {
+                            Text(stat.type.title)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(stat.type.tint)
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 2)
+                                .background(stat.type.tint.opacity(0.12), in: Capsule())
+                        }
+                        Text(category.name)
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(.primary)
+                    }
+                    Text("\(category.count) 笔 · \(Money.percentage(stat.share))")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 6)
+                MoneyText(minor: category.amountMinor,
+                          type: categoryScope == nil ? stat.type : nil,
+                          style: categoryScope == nil ? .signedCurrency : .currency,
+                          font: .subheadline, weight: .semibold)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+            .padding(.vertical, 10)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(stat.type.title)分类 \(category.name)，\(category.count) 笔，\(Money.currency(category.amountMinor))，占比 \(Money.percentage(stat.share))")
+        .accessibilityHint("点按查看相关账单")
+        .accessibilityIdentifier("analytics.category.\(category.id)")
+    }
+
+    private func drill(_ stat: AnalyticsCategoryStat) {
+        var filter = activePeriod.searchFilter(type: stat.type)
+        filter.categoryIds = [stat.breakdown.id]
+        openSearch(filter)
+    }
+
+    // MARK: - Loading
+
+    private func load() {
+        loading = true
+        do {
+            let bounds = try app.transactions.dateRange()
+            allDataStart = bounds?.first
+            allDataEnd = bounds?.last
+            if range.kind == .all && bounds == nil {
+                baseSnapshot = .empty
+                snapshot = .empty
+                details = []
+                loadError = nil
+                loading = false
+                return
+            }
+            let resolvedBase = range.period(allStart: bounds?.first, allEnd: bounds?.last)
+            let base = try app.analytics.snapshot(for: resolvedBase, trendGranularity: trendGranularity)
+            baseSnapshot = base
+            let resolvedActive: AnalyticsPeriod
+            if let bucket = selectedBucket,
+               let start = DateOnly(string: bucket.startDate),
+               let end = DateOnly(string: bucket.endDate) {
+                resolvedActive = AnalyticsPeriod.make(kind: .custom, anchor: start,
+                                                       customStart: start, customEnd: end)
+                snapshot = try app.analytics.snapshot(for: resolvedActive,
+                                                       trendGranularity: trendGranularity)
+            } else {
+                resolvedActive = resolvedBase
+                snapshot = base
+            }
+            details = try app.transactions.allDetails(
+                matching: SearchFilter(startDate: resolvedActive.start,
+                                       endDate: resolvedActive.end, sort: detailSort)
+            )
+            loadError = nil
+            loading = false
+        } catch {
+            if snapshot == .empty && baseSnapshot == .empty {
+                loadError = error.localizedDescription
+            } else {
+                app.showToast("统计加载失败：\(error.localizedDescription)")
+            }
+            loading = false
+        }
+    }
+}

@@ -1,7 +1,9 @@
 # Personal Ledger — UX Interaction Specification V1.2
 
+> [English](ux-interaction-spec-v1.2.md) · **简体中文**
+
 - 状态：**当前交互基线**，2026-12-17
-- 取代：[UX Interaction Specification V1.1](<Personal Ledger — UX Interaction Specification V1.1.md>)。V1.0/V1.1 文档及旧截图保留为历史记录。
+- 取代：UX Interaction Specification V1.1。V1.0/V1.1 文档及旧截图保留为历史记录。
 - 范围：本轮仅精修既有页面，不新增业务模块。产品原则、金额/日期/分类数据约束继续沿用 V1.0；冲突处以本文件为准。
 - 版本：`1.2.0 (4)`，本地数据库 schema **v4**。
 

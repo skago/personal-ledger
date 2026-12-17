@@ -1,5 +1,7 @@
 # Changelog
 
+> **English** · [简体中文](CHANGELOG.zh-CN.md)
+
 All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.

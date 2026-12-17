@@ -1,7 +1,9 @@
 # Personal Ledger — UX Interaction Specification V1.3
 
+> [English](ux-interaction-spec-v1.3.md) · **简体中文**
+
 - 状态：**当前交互基线**，2026-12-17
-- 取代：[UX Interaction Specification V1.2](<Personal Ledger — UX Interaction Specification V1.2.md>)。V1.0–V1.2 规格、报告和旧截图保留为历史。
+- 取代：[UX Interaction Specification V1.2](ux-interaction-spec-v1.2.zh-CN.md)。V1.0–V1.2 规格、报告和旧截图保留为历史。
 - 范围：V1.3 全球化升级，包含明细/图表/记一笔/我的页精修、中英切换、JSON-only 数据管理、多币种与汇率。V1.2 及其他未被本文件改写的数据/行为约束继续有效。
 - 版本：`1.3.0 (Build 5)`；本地数据库 schema **v7**；iOS 17+。
 

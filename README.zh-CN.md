@@ -2,7 +2,7 @@
 
 **Simple. Private. Yours.** 一款本地优先的 iPhone 个人记账工具：无账号、无广告、无追踪、不上传数据。
 
-[English](README.md) · [架构说明](ARCHITECTURE.md) · [UX 规格 V1.3](<docs/Personal Ledger — UX Interaction Specification V1.3.md>) · [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [安全策略](SECURITY.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [文档索引](docs/README.zh-CN.md) · [架构说明](ARCHITECTURE.zh-CN.md) · [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT 许可证](LICENSE)
 
 <img src="docs/screenshots/home-v1.3.png" width="300" alt="Personal Ledger 首页">
 
@@ -66,7 +66,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 核心数据保存在 App 沙盒内的本地 `ledger.sqlite`（schema v7）；JSON 备份包含账本、设置、图标与汇率历史。无账号、无服务器、无广告/分析 SDK。唯一可选的外部服务是 StoreKit，只有用户打开打赏页时才会查询。
 
-完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.md](ARCHITECTURE.md)**；产品交互规则见 [UX 规格 V1.3](<docs/Personal Ledger — UX Interaction Specification V1.3.md>)。
+完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**；产品交互规则见 [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 隐私与安全
 

@@ -2,7 +2,7 @@
 
 **Simple. Private. Yours.** A local-first personal ledger for iPhone. No account, no ads, no tracking, no cloud upload — your records stay on your device.
 
-[简体中文](README.zh-CN.md) · [Architecture](ARCHITECTURE.md) · [UX specification V1.3](<docs/Personal Ledger — UX Interaction Specification V1.3.md>) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+[简体中文](README.zh-CN.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [UX specification V1.3](docs/ux-interaction-spec-v1.3.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
 <img src="docs/screenshots/home-v1.3.png" width="320" alt="Personal Ledger home screen">
 
@@ -76,7 +76,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 Personal data lives in a local SQLite database (`ledger.sqlite`, schema v7) in the app sandbox; a JSON backup contains all records, settings, icons and exchange-rate history. No server or analytics SDK is involved. The only optional external service is StoreKit; it is only queried when the user opens the tip page.
 
-See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The public UX rules are in [UX Interaction Specification V1.3](<docs/Personal Ledger — UX Interaction Specification V1.3.md>).
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The public UX rules are in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md).
 
 ### Privacy and security
 

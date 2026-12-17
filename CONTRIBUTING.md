@@ -1,5 +1,7 @@
 # Contributing to Personal Ledger
 
+> **English** · [简体中文](CONTRIBUTING.zh-CN.md)
+
 Thanks for your interest. Issues and pull requests are welcome. The project is
 maintained in spare time, so focused changes with clear notes are easiest to
 review.

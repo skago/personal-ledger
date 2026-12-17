@@ -2,6 +2,7 @@
 
 > **English** · [简体中文](README.zh-CN.md)
 
+- [Feature tour GIF](screenshots/feature-tour.gif)
 - [Architecture & maintainer map](../ARCHITECTURE.md)
 - [UX Interaction Specification V1.3](ux-interaction-spec-v1.3.md) — current interaction rules
 - [UX Interaction Specification V1.2](ux-interaction-spec-v1.2.md) — previous version, kept for history

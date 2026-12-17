@@ -895,6 +895,7 @@ final class PersonalLedgerUITests: XCTestCase {
         quick.tap()
         let quarter = app.buttons["timeRange.quick.quarter"]
         XCTAssertTrue(quarter.waitForExistence(timeout: 5))
+        attach("16-quick-span-menu")
         quarter.tap()
         XCTAssertTrue(app.buttons["timeRange.quickMenu"].label.contains("季度"))
         XCTAssertTrue(app.buttons["home.monthPicker"].label.contains("季度"))
@@ -1000,6 +1001,7 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["Add"].exists)
         XCTAssertTrue(app.tabBars.buttons["Me"].exists)
         XCTAssertTrue(app.buttons["manage.metric.transactions"].label.contains("Transactions"))
+        attach("18-language-switch")
 
         // After the language rebuild the list is lazy again: scroll the list
         // up explicitly before resolving the off-screen language link.
@@ -1044,6 +1046,7 @@ final class PersonalLedgerUITests: XCTestCase {
         rate.tap()
         rate.typeText("7.2")
         app.buttons["quickEntry.noteDone"].tap()
+        attach("17-foreign-currency")
         XCTAssertTrue(app.buttons["quickEntry.key.done"].waitForExistence(timeout: 5))
         app.buttons["quickEntry.key.done"].tap()
 

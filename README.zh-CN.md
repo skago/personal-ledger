@@ -4,7 +4,11 @@
 
 [English](README.md) · [文档索引](docs/README.zh-CN.md) · [架构说明](ARCHITECTURE.zh-CN.md) · [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT 许可证](LICENSE)
 
-<img src="docs/screenshots/home-v1.3.png" width="300" alt="Personal Ledger 首页">
+<p align="center">
+  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Personal Ledger 功能演示动图：明细、五档时间跨度、快捷菜单、图表、分类选择、记账键盘、多币种、搜索、指标与中英切换">
+</p>
+
+*约 16 秒主要功能演示 · [静态首页截图](docs/screenshots/home-v1.3.png)*
 
 ## 功能
 

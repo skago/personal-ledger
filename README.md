@@ -4,7 +4,11 @@
 
 [简体中文](README.zh-CN.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [UX specification V1.3](docs/ux-interaction-spec-v1.3.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-<img src="docs/screenshots/home-v1.3.png" width="320" alt="Personal Ledger home screen">
+<p align="center">
+  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Animated tour of Personal Ledger: ledger, five time spans, quick time-span menu, analytics, category picker, entry keypad, multi-currency, search, metrics, and language switching">
+</p>
+
+*A 16-second tour of the main features · [static home screen](docs/screenshots/home-v1.3.png)*
 
 ## Highlights
 

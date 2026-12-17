@@ -8,5 +8,6 @@
 - [更新日志](../CHANGELOG.zh-CN.md)
 - [贡献指南](../CONTRIBUTING.zh-CN.md)
 - [安全策略](../SECURITY.zh-CN.md)
+- [支持项目](https://ifdian.net/a/skago)
 
 旧的实现交付报告与签名构建产物有意不包含在这个公开仓库中。

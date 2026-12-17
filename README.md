@@ -96,3 +96,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting; the short version: keep changes focused, run the tests, and preserve backward compatibility for database backups.
 
 **License:** [MIT](LICENSE) © 2026 skago. You may use, modify and redistribute the code, including commercially, provided the copyright and license notice are retained.
+
+## Support
+
+Personal Ledger is free and open source. If it helps you, you can [support development on 爱发电](https://ifdian.net/a/skago). Sponsorship is fully optional, unlocks no features, and does not share ledger data.

@@ -8,6 +8,5 @@
 - [Changelog](../CHANGELOG.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Security](../SECURITY.md)
-- [Support the project](https://ifdian.net/a/skago)
 
 Older implementation reports and signed build artifacts are intentionally not part of this public repository.

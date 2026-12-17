@@ -86,7 +86,3 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 欢迎 Issue 和 PR，请先读 [CONTRIBUTING.zh-CN.md](CONTRIBUTING.zh-CN.md)。改动尽量聚焦；提交前跑对应测试，数据库/备份改动必须保持旧数据可升级。
 
 **许可证：** [MIT](LICENSE) © 2026 skago。可自由使用、修改、再分发（含商业用途），保留版权与许可证声明即可。
-
-## 支持项目
-
-Personal Ledger 免费开源。如果它帮到了你，可以在[爱发电](https://ifdian.net/a/skago)赞助开发。赞助完全自愿，不解锁任何功能，也不涉及账本数据。

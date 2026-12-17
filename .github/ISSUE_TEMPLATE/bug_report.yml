@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible problem with Personal Ledger.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open ...\n2. Tap ...\n3. See ..."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version / build
+      placeholder: "e.g. 1.3.0 (5)"
+  - type: input
+    id: environment
+    attributes:
+      label: Device and iOS version
+      placeholder: "e.g. iPhone 15 Pro, iOS 27.2.1; or Simulator, iOS 26.2"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or logs (optional)
+      description: Remove ledger amounts, notes, device UDIDs and other personal data before posting.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have removed personal ledger data and device identifiers from this report.
+          required: true

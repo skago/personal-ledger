@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.3.0 (Build 5)，数据库 schema v7，iOS 17+。  
+> 适用于 V1.4.0 (Build 6)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂
@@ -39,11 +39,11 @@ SQLite (GRDB) + UserDefaults(只存首页时跨) + local files
 | `PersonalLedger/App` | ~0.4k | `PersonalLedgerApp` 入口、`AppModel` 全局依赖/状态、`AppRouter` Tab 与路由、`RootView` Tab/NavigationStack 装配。 |
 | `PersonalLedger/Domain` | ~2.0k | 数据记录/草稿、`Money`、`DateOnly`/`DateDisplay`、时间范围、搜索过滤、货币换算、分析模型、`L10n`。 |
 | `PersonalLedger/Data` | ~2.1k | `DatabaseManager`、`Migrations`、`SeedData`、按领域拆的 Repository。 |
-| `PersonalLedger/Services` | ~2.1k | `BackupService`、旧 CSV/XLSX/Import 流程、`CategoryIconStore`、`TippingStore`。 |
+| `PersonalLedger/Services` | ~2.8k | `BackupService`/`BackupFileCodec`、`AutoBackupController`、`AppLockController`、旧 CSV/XLSX/Import 流程、`CategoryIconStore`、`TippingStore`。 |
 | `PersonalLedger/Features` | ~8.4k | 页面；顶层目录 = 功能边界：Home、Entry、Search、Analytics、Manage、Data、Settings。 |
-| `PersonalLedger/Components` | ~0.8k | 可复用视图：`MoneyText`、时间范围控件、滚轮、主题、未换算区块。 |
-| `PersonalLedgerTests` | ~2.2k | 单元测试与性能基线；`Fixtures/` 是 CSV/XLSX 样例。 |
-| `PersonalLedgerUITests` | ~1.15k | 33 条 XCUITest，集中在单一 `PersonalLedgerUITests.swift`。 |
+| `PersonalLedger/Components` | ~0.9k | 可复用视图：`MoneyText`、时间范围控件、滚轮、主题、未换算区块、`AppLockScreen`/`PrivacyShieldView`。 |
+| `PersonalLedgerTests` | ~2.4k | 单元测试与性能基线；`Fixtures/` 是 CSV/XLSX 样例；`AutoBackupAndAppLockTests.swift` 覆盖 v1.4 功能。 |
+| `PersonalLedgerUITests` | ~1.2k | 36 条 XCUITest，集中在单一 `PersonalLedgerUITests.swift`。 |
 
 当前 Swift 代码约 **1.9 万行（含测试）**，App 源码约 1.6 万行。没有 `.xcodeproj` 之外的手写工程状态：`project.yml` 是工程定义源，`PersonalLedger.xcodeproj` 由 XcodeGen 生成。**不要直接长期编辑 pbxproj；改 `project.yml` 后重新 `xcodegen generate`。**
 
@@ -59,6 +59,8 @@ SQLite (GRDB) + UserDefaults(只存首页时跨) + local files
    中英切换与动态字符串。
 5. `PersonalLedgerTests/UXV13Batch3Tests.swift`、`PersonalLedgerTests/BackupTests.swift`  
    多币种快照/迁移/备份的回归样例。
+6. `Services/AutoBackupController.swift`、`Services/BackupFileCodec.swift`、`Services/AppLockController.swift`
+   设备本地备份触发/保留/重试、压缩备份格式，以及 L1 应用锁状态机。
 
 ## 3. 启动、状态和刷新
 
@@ -85,6 +87,15 @@ PersonalLedgerApp
 4. 提示用 `app.showToast("…")`（会自动 `L10n.localized`）。
 
 不要把写事务拆到多个 `manager.write` 调用里；需要原子性的操作（保存 + tag、恢复、基准切换）必须在一个写事务内。
+
+### 3.2 自动备份与应用锁生命周期
+
+- `PersonalLedgerApp.init()` 创建 `AppModel` 并调用 `model.autoBackup.registerBackgroundTask()`，为 `com.personalledger.ios.autobackup.refresh` 注册 `BGTaskScheduler`；Info.plist 有 `fetch` 后台模式与 allowed identifier。
+- `RootView` 观察 `scenePhase`：`.active` 调用 `autoBackup.appDidBecomeActive()` 和 `appLock.appDidBecomeActive()`；`.background` 调用对应的 `…DidEnterBackground()`。`.task` 负责首次前台检查。
+- `AppModel.dataDidChange()` 调用 `autoBackup.noteDataChanged()`。控制器合并 30 秒内变更成一份快照；进入后台会冲刷待处理任务；回到前台时如果从未成功、上次有错误或超过 24 小时会重试。
+- 自动备份状态是 UserDefaults key `ledger.autoBackup.preferences` 下的 JSON `AutoBackupPreferences`：开关、目的地、保留份数、security-scoped bookmark、上次成功/尝试/错误/大小。它是**设备本地**状态，故意不进入 `LedgerBackup`。
+- `appLock.isLocked` 时 `RootView` 覆盖 `AppLockScreen`，并禁用、accessibility 隐藏下方 TabView；`scenePhase != .active` 时 `PrivacyShieldView` 盖住 App。锁状态为 `ledger.appLock.*` UserDefaults（开关 + 宽限时长，不是密钥）；L1 只用 `.deviceOwnerAuthentication`，不存生物识别或 App PIN。
+- UI 测试通过 `AppModel(preferencesDefaults:autoBackupLocalDirectory:appLockAuthenticator:)` 注入独立的 `com.personalledger.ios.uitestPreferences` suite、临时 `AutoBackups` 目录和（DEBUG）延迟成功的验证替身。`HomeTimeRangePreference` 仍用标准 UserDefaults。
 
 ## 4. 数据库与迁移
 
@@ -140,6 +151,8 @@ PersonalLedgerApp
 | 图表 | `Features/Analytics/AnalyticsView.swift`、`Data/AnalyticsRepository.swift`、`Domain/AnalyticsModels.swift` |
 | 我的/设置 | `Features/Manage/ManageHomeView.swift`、`Features/Settings/SettingsViews.swift`、`Features/Settings/CurrencySettingsViews.swift` |
 | 数据管理 | `Features/Data/DataManagementView.swift`、`Services/BackupService.swift`、`Features/Data/RestoreConfirmSheet.swift` |
+| 自动备份 | `Services/AutoBackupController.swift`、`Services/BackupFileCodec.swift`、`Features/Data/AutoBackupSettingsView.swift` |
+| 应用锁 | `Services/AppLockController.swift`、`Components/AppLockScreen.swift`、`Features/Settings/AppLockSettingsView.swift` |
 | 旧导入/导出（无 UI 入口） | `Features/Data/ImportFlowView.swift`、`Services/ImportService.swift`、`XLSXReader.swift`、`CSVExportService.swift`，**保留兼容不要删测试** |
 | 币种/汇率 | `Domain/CurrencyModels.swift`、`Data/CurrencyRepository.swift`、`Features/Settings/CurrencySettingsViews.swift`、`TransactionRepository.save` |
 | 打赏 | `Services/TippingStore.swift`、`Features/Settings/SettingsViews.swift`、`Resources/TipTiers.storekit` |
@@ -149,7 +162,7 @@ PersonalLedgerApp
 ## 6. 本地化
 
 - 支持 `system` / `zh-Hans` / `en`。`app_settings.language` 存选择；`AppLanguage.resolvedLocale(stored:)` 决定 `L10n.locale`。
-- `Text("中文 literal")` 用 `Localizable.xcstrings`（742 条，均有 en）。`L10n.localized(...)` 先查 `LocalizationFallback.json`（动态字符串、模板 `%arg`），再查 Bundle。
+- `Text("中文 literal")` 用 `Localizable.xcstrings`（812 条，均有 en）。`L10n.localized(...)` 先查 `LocalizationFallback.json`（动态字符串、模板 `%arg`），再查 Bundle。
 - 所有在 model/date 上计算出来、随后作为 `Text(someString)` 显示的字符串必须经 `L10n.localized(...)`，否则 SwiftUI 环境 locale 不会翻译。
 - **改文案的流程**：改源字符串 → 用 `xcstringstool extract` 与新目录对比（或审 Xcode 字符串目录）→ 给所有新 key 填 en → 重新导出 `LocalizationFallback.json`（catalog 里有 en 的 key/value 表）→ 跑 `LocalizationV13Tests` 和 UI 英文测试。
 - 不要翻译业务数据（用户分类/标签/商户/备注、导入数据）。本地化只覆盖 UI/系统枚举/日期格式。
@@ -160,19 +173,24 @@ PersonalLedgerApp
 - `BackupService.makeBackup` 生成 `LedgerBackup`（全部核心表 + appSettings + category icons + favorites + exchangeRates + transactionRateHistory）。`LedgerBackup` 字段是有很多可选默认值的 Codable，以便读旧备份。
 - `validate` 在恢复前校验版本/唯一引用/外键/设置币种/汇率等；`restore` 用临时库 + `quick_check` + 安全副本，最后原子替换。不要单独绕过它恢复。
 - 旧 schema 备份在 `insertBackup` 里回填 v7 外币快照；新备份按表字段恢复。有跨表约束时先插父后插子。
+- **自动备份文件**是 `PLB1` magic + zlib 压缩的 `BackupService.encode` JSON（`BackupFileCodec`，扩展名 `.plbackup`）。`decode` 同时识别压缩与旧 JSON，然后走同一个 `BackupService.validate(data:)`；`DataManagementView` 把原始 JSON 交给既有原子 `BackupService.restore` 路径。
+- `AutoBackupController.backupNow` 在 `Task.detached(priority: .utility)` 执行 `makeBackup + encodeCompressed`，用 `NSFileCoordinator` 原子写入，并只清理超出保留数的 `PersonalLedger-Auto-*` 文件。目的地 `.folder` 解析 security-scoped bookmark 并写到 `<所选文件夹>/PersonalLedger Backups/`；`.local` 写到 `Documents/AutoBackups/`。
+- 自动备份不改数据库 schema；设置、书签、状态全部设备本地。`DataManagementView` 的恢复选择器同时接受 `.json` 与 `.plbackup`。
 
 ## 8. 测试与质量门
 
 | 命令 | 作用 |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 83 个单元测试（含 5 个 StoreKit Testing、性能基准、旧导入 fixture、迁移/备份）。模拟器全过。 |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 33 个 UI 流程（时跨/图表/记账/搜索/语言/货币/重置等）。模拟器全过。 |
-| `xcodebuild test ...` | 全量 116 项。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 93 个单元测试（含 5 个 StoreKit Testing、性能基准、旧导入 fixture、迁移/备份、`AutoBackupV14Tests`、`AppLockV14Tests`）。模拟器全过。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 36 个 UI 流程（时跨/图表/记账/搜索/语言/货币/重置、自动备份设置、应用锁设置与后台锁定/解锁等）。模拟器全过。 |
+| `xcodebuild test ...` | 全量 129 项。 |
 | `xcodebuild build ... -configuration Release` | 模拟器 Release 体积检查。 |
 
 10k 行性能基线（Debug 模拟器，`PerformanceTests`）：搜索 P95 2.26ms/80 查询、统计 P95 58.95ms/40 查询、allDetails + 按日分组 P95 178.73ms/20 次。每次改查询都要重跑并记录。详见报告 16。
 
-**UI 测试约定**：均通过 `launch(seedDemo:reset:)` → `-uiTesting YES` → `tmp/PersonalLedgerUITest/ledger.sqlite`，不碰真实账本；但 `HomeTimeRangePreference` 存在标准 `UserDefaults`，真机跑测试会改它（真机小心，或跑完恢复）。图标题 id 等可访问性标识是对测试的契约。
+备份探测（10k 行，Debug 模拟器）：`makeBackup + encode` 83–95ms，JSON 3.52MB，压缩 `.plbackup` 141KB。修改备份 DTO 后要重测。自动备份在后台线程执行；不要在 `dataDidChange` 里加同步备份。
+
+**UI 测试约定**：均通过 `launch(seedDemo:reset:)` → `-uiTesting YES` → `tmp/PersonalLedgerUITest/ledger.sqlite`，不碰真实账本；自动备份/应用锁偏好使用独立的 `com.personalledger.ios.uitestPreferences` suite 和临时 `AutoBackups` 目录。`HomeTimeRangePreference` 仍在标准 `UserDefaults`，真机跑测试会改它（真机小心，或跑完恢复）。图标题 id 等可访问性标识是对测试的契约。
 
 ## 9. 常见修改配方（Recipe）
 
@@ -204,11 +222,11 @@ PersonalLedgerApp
 优先级按“收益/风险”排序：
 
 1. **Ultra-large views**：`EntryFlowView` 866 行、`EntryEditorView` 765、`AnalyticsView` 748、`LedgerHomeView` 497、`SearchView` 484、`SearchFilterSheet` 410、`CurrencySettingsViews` 400。只把**内聚且独立**的区块拆成 `private` 文件级子视图/纯 helper；不要引入第二套状态容器或ViewModel框架。
-2. **UI tests single file** 1150 行、一个 class。把 `launch/scroll/openTab` helpers 移到 `UITestSupport.swift`，测试按 feature 拆类（保留共享 base/extension），避免改一个测试触碰全文件。
+2. **UI tests single file** ~1.2k 行、一个 class。把 `launch/scroll/openTab` helpers 移到 `UITestSupport.swift`，测试按 feature 拆类（保留共享 base/extension），避免改一个测试触碰全文件。
 3. **TransactionRepository** 460 行混合写/查/筛选/详情/标签。按 extension 分文件（Writes / SearchQuery / Details / FilterSQL），公开 API 不变；逐步加索引与查询计划测试。
 4. **Import / CSV / XLSX 旧流程**仍是用户不可达代码（约 1.5k 行 + 测试）。保留兼容是当前决定；如果未来移除，先确认旧备份/旧 UX 测试和 PRD 约束，再整体移至 `Legacy/` 或子包，而不是散删。
-5. **Strings**：742 条 catalog 中既有历史文案；新增/删除统一走工具，避免手改污染。当前没有提交自动同步脚本，后续可加一个 `scripts/update_localization_fallback.py`（只从 catalog 的 en 生成 fallback，生成前做 diff check）。
-6. **`UserDefaults` 只有 HomeTimeRange 偏好**；测试会耦合它。若继续加偏好，优先放 `app_settings`（可备份）或引入测试可注入的 PreferencesStore，避免无意的全局污染。
+5. **Strings**：812 条 catalog 中既有历史文案；新增/删除统一走工具，避免手改污染。当前没有提交自动同步脚本，后续可加一个 `scripts/update_localization_fallback.py`（只从 catalog 的 en 生成 fallback，生成前做 diff check）。
+6. **设备本地偏好放在 `UserDefaults`**：HomeTimeRange 仍用标准 defaults；v1.4 的 `AutoBackupController`/`AppLockController` 已使用测试可注入存储。以后优先沿用可注入模式，除非明确需要，否则不要放进 `LedgerBackup`。
 
 不要做的大改：重写数据层、换 GRDB/SwiftData、把全部页面改成 TCA、把现有 model 分层全部重命名。这个代码量下收益低、回归风险高。每次只做一块，测试绿灯后单独提交。
 

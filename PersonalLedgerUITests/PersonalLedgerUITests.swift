@@ -1151,3 +1151,73 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(transactions.label.contains("28"))
     }
 }
+
+extension PersonalLedgerUITests {
+    func testAutoBackupSettingsEnablesAndWritesLocalSnapshot() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let dataLink = app.buttons["manage.data"]
+        scrollToHittable(dataLink, app: app)
+        dataLink.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
+        let autoBackup = app.buttons["data.autoBackup"]
+        XCTAssertTrue(autoBackup.waitForExistence(timeout: 5))
+        autoBackup.tap()
+        XCTAssertTrue(app.navigationBars["自动备份"].waitForExistence(timeout: 10))
+
+        let toggle = app.switches["autoBackup.enabled"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        XCTAssertEqual(toggle.value as? String, "0")
+        // The identifier is on the row-level Switch; the actual UISwitch is
+        // its child at the trailing edge. Tap that, not the centre of the row.
+        let switchControl = toggle.switches.firstMatch
+        if switchControl.waitForExistence(timeout: 2) {
+            switchControl.tap()
+        } else {
+            toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(app.staticTexts["上次成功备份"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["尚未完成过自动备份"].exists == false)
+        attach("19-auto-backup")
+    }
+
+    func testAppLockSettingsShowsSystemAuthenticationAndGraceOptions() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let security = app.buttons["manage.security"]
+        scrollToHittable(security, app: app)
+        security.tap()
+        XCTAssertTrue(app.navigationBars["应用锁"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["appLock.enable"].exists)
+        XCTAssertTrue(app.buttons["appLock.grace.0"].exists)
+        XCTAssertTrue(app.buttons["appLock.grace.60"].exists)
+        XCTAssertTrue(app.staticTexts["安全说明"].exists)
+        attach("20-app-lock-settings")
+    }
+}
+
+extension PersonalLedgerUITests {
+    func testAppLockShowsLockScreenAfterBackgroundAndUnlocks() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let security = app.buttons["manage.security"]
+        scrollToHittable(security, app: app)
+        security.tap()
+        XCTAssertTrue(app.navigationBars["应用锁"].waitForExistence(timeout: 10))
+        app.buttons["appLock.enable"].tap()
+        XCTAssertTrue(app.staticTexts["已启用系统验证"].waitForExistence(timeout: 8))
+
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1.0)
+        app.activate()
+        XCTAssertTrue(app.staticTexts["Personal Ledger 已锁定"].waitForExistence(timeout: 5))
+        attach("21-app-lock-screen")
+        XCTAssertTrue(app.navigationBars["应用锁"].waitForExistence(timeout: 8))
+    }
+}

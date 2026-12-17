@@ -44,6 +44,21 @@ struct DataManagementView: View {
             }
 
             Section {
+                NavigationLink {
+                    AutoBackupSettingsView()
+                } label: {
+                    dataActionRow(icon: "clock.arrow.circlepath", color: .teal,
+                                  title: "自动备份",
+                                  subtitle: autoBackupSubtitle)
+                }
+                .accessibilityIdentifier("data.autoBackup")
+            } header: {
+                Text("自动备份")
+            } footer: {
+                Text("可定时保存完整快照到本机、iCloud Drive 或其他云盘文件夹；仅在你启用后才会写入。")
+            }
+
+            Section {
                 Button {
                     createBackup()
                 } label: {
@@ -56,14 +71,14 @@ struct DataManagementView: View {
                     showRestorePicker = true
                 } label: {
                     dataActionRow(icon: "arrow.counterclockwise", color: .orange,
-                                  title: "从 JSON 完整恢复…",
-                                  subtitle: "先验证版本与数据完整性，再确认替换；恢复前自动生成本机安全副本")
+                                  title: "从备份文件恢复…",
+                                  subtitle: "支持 JSON 与自动备份的压缩文件；先验证版本与完整性，再确认替换")
                 }
                 .accessibilityIdentifier("data.restoreJSON")
             } header: {
                 Text("JSON 完整备份")
             } footer: {
-                Text("JSON 是唯一的完整备份格式，可用于同版本迁移和完整恢复。备份包含敏感财务信息，请妥善保管；App 不会自动上传。")
+                Text("手动导出为可读 JSON；自动备份是压缩格式，两者都可用于完整恢复。包含敏感财务信息，请妥善保管；只有启用自动备份后才会写入你选择的位置。")
             }
 
             Section("备份内容") {
@@ -78,7 +93,7 @@ struct DataManagementView: View {
         .navigationTitle("数据管理")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: app.dataVersion) { load() }
-        .fileImporter(isPresented: $showRestorePicker, allowedContentTypes: [.json]) { result in
+        .fileImporter(isPresented: $showRestorePicker, allowedContentTypes: [.json, BackupFileCodec.compressedContentType]) { result in
             switch result {
             case .success(let url): loadRestoreFile(url)
             case .failure(let error): errorMessage = "无法选择备份文件：\(error.localizedDescription)"
@@ -137,6 +152,16 @@ struct DataManagementView: View {
         Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
     }
 
+    private var autoBackupSubtitle: String {
+        guard app.autoBackup.isEnabled else {
+            return L10n.localized("开启后自动保存最近快照到本机、iCloud Drive 或其他云盘")
+        }
+        let place = app.autoBackup.destination == .local
+            ? L10n.localized("本机")
+            : L10n.localized("选择的文件夹")
+        return L10n.localized("已开启 · \(place) · 可查看上次成功时间")
+    }
+
     private func load() {
         do {
             transactionCount = try app.transactions.totalCount()
@@ -160,8 +185,8 @@ struct DataManagementView: View {
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         do {
             let data = try Data(contentsOf: url)
-            let backup = try BackupService.validate(data: data)
-            restoreSource = RestoreBackupSource(backup: backup, data: data)
+            let decoded = try BackupFileCodec.decode(data)
+            restoreSource = RestoreBackupSource(backup: decoded.backup, data: decoded.raw)
         } catch {
             errorMessage = error.localizedDescription
         }

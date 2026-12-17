@@ -14,19 +14,33 @@ attach a real ledger, export, backup, Apple ID, device identifier or developer
 signing credentials. This is a spare-time project; there is no bug bounty or
 guaranteed response time.
 
-## Security model (v1.3.0)
+## Security model (v1.4.0)
 
-- Personal Ledger is a **local-only** app. It has no account, server, sync,
-  analytics SDK, advertising SDK or business network request. The optional
-  StoreKit tip is the only Apple service used, and only after the user asks
-  to load it.
+- Personal Ledger is a **local-first** app. It has no account, developer
+  server, CloudKit container, sync engine, analytics SDK, advertising SDK or
+  business network request. The optional StoreKit tip and the user-selected
+  Files folders (iCloud Drive or another provider) are the only Apple/OS
+  facilities involved.
 - Ledger data is stored in SQLite in the app sandbox under
   `Library/Application Support/PersonalLedger/`. The app relies on the iOS
   app sandbox and device data protection; it does **not** implement separate
   application-level database encryption.
-- JSON backups, safety backups and user-initiated file exports are plaintext
-  files containing financial information. Treat them as sensitive and store
-  them accordingly.
+- **Automatic Backup** is opt-in. It writes full snapshots to
+  `Documents/AutoBackups` on this device or to a folder the user chooses
+  through the system Files picker (iCloud Drive or a third-party provider).
+  The chosen folder is accessed through a device-local security-scoped
+  bookmark; it is not included in `LedgerBackup`. Cloud files are encrypted
+  in transit/at rest only to the extent offered by iOS and that provider.
+- App Backup files are zlib-compressed JSON (`.plbackup`), **not encrypted**.
+  JSON exports, safety copies and automatic backups are all plaintext data
+  containing financial information; treat them as sensitive and store them
+  accordingly.
+- **App Lock** uses `LocalAuthentication`'s `.deviceOwnerAuthentication`
+  (Face ID / Touch ID with the device passcode fallback) as a UI gate. The
+  app stores only the enabled flag and grace-period choice in UserDefaults;
+  it receives no biometric data, stores no app-specific password, and does
+  not encrypt the database. The App Switcher is covered while the app is
+  inactive.
 - The app does not log ledger contents and does not embed API keys or
   third-party credentials.
 - Dependencies are limited and pinned in `project.yml` / SwiftPM resolution:
@@ -35,8 +49,11 @@ guaranteed response time.
 
 ## Out of scope / known limitations
 
-- Security of a jailbroken/compromised device, an unlocked device or a
-  compromised iCloud/computer backup.
+- Security of a jailbroken/compromised device, an unlocked device, or an
+  iCloud/third-party account or provider that the user chooses for backups.
+- Forgot/removed device passcode while App Lock is enabled: App Lock relies on
+  the system authentication the user configured; it has no separate recovery
+  secret. Restoring the device or app data is outside the App Lock model.
 - Content of user-created categories, tags, merchant names or notes; this is
   user data and is never machine-translated or sent anywhere.
 - Obfuscation of the binary: the source is public. Privacy controls must not

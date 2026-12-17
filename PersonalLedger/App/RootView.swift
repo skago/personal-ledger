@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
     @State private var router = AppRouter()
 
     var body: some View {
@@ -32,6 +33,8 @@ struct RootView: View {
                 // actually changes makes every visible navigation title switch
                 // at once while keeping AppRouter's tab selection.
                 .id("root-\(app.locale.identifier)")
+                .disabled(app.appLock.isLocked)
+                .accessibilityHidden(app.appLock.isLocked)
             }
 
             if let toast = app.toastMessage {
@@ -49,6 +52,15 @@ struct RootView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .accessibilityIdentifier("root.toast")
             }
+
+            if app.appLock.isLocked, app.bootError == nil {
+                AppLockScreen()
+                    .zIndex(10)
+            }
+            if scenePhase != .active {
+                PrivacyShieldView()
+                    .zIndex(20)
+            }
         }
         .environment(router)
         .environment(\.locale, app.locale)
@@ -59,6 +71,23 @@ struct RootView: View {
             try? await Task.sleep(nanoseconds: 2_300_000_000)
             guard !Task.isCancelled, app.toastMessage == message else { return }
             app.toastMessage = nil
+        }
+        .task {
+            app.autoBackup.appDidBecomeActive()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .active:
+                app.appLock.appDidBecomeActive()
+                app.autoBackup.appDidBecomeActive()
+            case .background:
+                app.appLock.appDidEnterBackground()
+                app.autoBackup.appDidEnterBackground()
+            case .inactive:
+                break
+            @unknown default:
+                break
+            }
         }
     }
 

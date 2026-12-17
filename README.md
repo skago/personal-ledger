@@ -1,14 +1,14 @@
 # Personal Ledger
 
-**Simple. Private. Yours.** A local-first personal ledger for iPhone. No account, no ads, no tracking, no cloud upload — your records stay on your device.
+**Simple. Private. Yours.** A local-first personal ledger for iPhone. No account, no ads, no tracking — your records stay on this device unless you explicitly turn on a backup to a folder you choose.
 
 [简体中文](README.zh-CN.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [UX specification V1.3](docs/ux-interaction-spec-v1.3.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
 <p align="center">
-  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Animated tour of Personal Ledger: ledger, five time spans, quick time-span menu, analytics, category picker, entry keypad, multi-currency, search, metrics, and language switching">
+  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Animated tour of Personal Ledger: ledger, time spans, analytics, entry, multi-currency, search, automatic backup, app lock, and language switching">
 </p>
 
-*A 16-second tour of the main features · [static home screen](docs/screenshots/home-v1.3.png)*
+*A 20-second tour of the main features · [static home screen](docs/screenshots/home-v1.3.png)*
 
 ## Highlights
 
@@ -18,6 +18,8 @@
 - **Search** — keyword, type, category, tag and amount filters, saved filter state across navigation, and paginated results.
 - **Multi-currency** — ISO 4217 transaction currencies, per-currency decimal places, manual exchange-rate snapshots, saved rates, explicit unconverted amounts and safe base-currency migration (schema v7).
 - **Your data** — JSON full backup/restore with validation and atomic replacement; custom category icons; favorites; merchant presets.
+- **Automatic backups** — optional compressed snapshots to this device, iCloud Drive or another folder exposed by the system Files picker, with 5/10/20-backup retention, coalesced saves and a manual “Back Up Now” action. Restore accepts both JSON and `.plbackup`.
+- **App Lock** — require Face ID, Touch ID or the iPhone passcode when opening the app; lock immediately or after 1 or 5 minutes in the background; hide ledger content from the App Switcher. This uses iOS device authentication, not a separate app PIN.
 - **In your language** — 简体中文 / English with immediate switching; dates and numbers follow the locale.
 - **Customizable** — choose the top metrics on Me (1–4), restore display defaults without deleting data.
 - **Optional tipping** — four StoreKit consumable tips. Tips unlock nothing; every feature works without paying.
@@ -25,7 +27,7 @@
 ## Requirements
 
 - iOS 17.0 or later; built for iPhone.
-- macOS with **Xcode 27.2** (the toolchain used for 1.3.0) and the iOS simulator runtime.
+- macOS with **Xcode 27.2** (the toolchain used for 1.4.0) and the iOS simulator runtime.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.49.1 to generate the Xcode project from `project.yml`.
 - Swift Package dependencies are resolved by Xcode: GRDB 7.12.1, ZIPFoundation (XLSX reader).
 
@@ -52,7 +54,7 @@ For a real iPhone, select your own Development Team in Xcode (or pass `DEVELOPME
 
 ## Tests
 
-As of 1.3.0, the iOS Simulator suite passes **83 unit tests + 33 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger.
+As of 1.4.0, the iOS Simulator suite passes **93 unit tests + 36 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite.
 
 ```bash
 # Unit tests (includes StoreKit Testing, performance baseline and migration/backup tests)
@@ -78,22 +80,23 @@ The app is a small SwiftUI + Observation project with one dependency direction:
 Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Domain  →  SQLite (GRDB)
 ```
 
-Personal data lives in a local SQLite database (`ledger.sqlite`, schema v7) in the app sandbox; a JSON backup contains all records, settings, icons and exchange-rate history. No server or analytics SDK is involved. The only optional external service is StoreKit; it is only queried when the user opens the tip page.
+Personal data lives in a local SQLite database (`ledger.sqlite`, schema v7) in the app sandbox; a backup contains all records, settings, icons and exchange-rate history. There is no server, CloudKit or analytics SDK, and the app makes no business network request. If Automatic Backup is enabled, files are written only to this device or to the folder chosen through the system Files picker (iCloud Drive or another provider); sync is handled by iOS and the provider. StoreKit is queried only when the user opens the tip page.
 
-See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The public UX rules are in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md).
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The full interaction spec through v1.3 is in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md); the v1.4 additions are covered in [Automatic Backup and App Lock](docs/auto-backup-and-app-lock.md).
 
 ### Privacy and security
 
-- No account, no ads, no analytics/tracking SDK, no business network request.
-- Ledger entries stay on the device and are protected by the iOS app sandbox and device data protection. The app does not add separate database encryption; JSON exports and backups are plaintext files and should be stored carefully.
-- See [SECURITY.md](SECURITY.md) for the security model and how to report a vulnerability privately.
+- No account, no ads, no analytics/tracking SDK, no developer server, no CloudKit and no business network request.
+- Ledger entries stay on the device and are protected by the iOS app sandbox and device data protection. The app does not add separate database encryption. JSON exports and compressed `.plbackup` files are still plaintext data (compression is not encryption); iCloud Drive or a third-party folder is governed by that provider and your account.
+- App Lock is an iOS device-authentication UI gate. It does not encrypt `ledger.sqlite`; see [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability privately.
 
 ## Status and limitations
 
-- This repository corresponds to **1.3.0 (Build 5)**, database schema v7.
+- This repository corresponds to **1.4.0 (Build 6)**, database schema v7.
 - Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
 - Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
-- There is no cloud sync, account system or App Store/TestFlight listing yet. Real App Store/Sandbox purchases and physical-device UI automation have not been fully verified.
+- There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.
+- There is no App Store/TestFlight listing yet. Real App Store/Sandbox purchases and physical-device UI automation have not been fully verified.
 
 ## Contributing and license
 

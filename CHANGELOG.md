@@ -6,6 +6,13 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.4.0 — 2026-12-17
+
+- Automatic backups: optional compressed full snapshots to this device, iCloud Drive or a folder chosen through the system Files picker. Device-local bookmarks, coalesced data-change triggers, foreground catch-up, BGAppRefresh, retention of 5/10/20 backups and a manual “Back Up Now” action.
+- Backup format: automatic `.plbackup` files use a `PLB1` header and zlib-compressed JSON. Existing JSON restore remains compatible; restore accepts both formats. No database schema change (still v7).
+- App Lock: optional system authentication (Face ID / Touch ID / iPhone passcode) when opening the app, immediate or 1/5-minute background relock, and an App Switcher privacy shield. Not an app-specific PIN and not database encryption.
+- Documentation, Chinese/English localization, and tests: 93 unit tests + 36 UI tests on iOS Simulator.
+
 ## 1.3.0 — 2026-12-17
 
 - Ledger: five time spans (year / quarter / month / week / custom), a compact

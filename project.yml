@@ -60,6 +60,21 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         UIApplicationSupportsIndirectInputEvents: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.personalledger.ios.autobackup.refresh
+        NSFaceIDUsageDescription: "用于解锁 Personal Ledger。Face ID / Touch ID is used only to unlock Personal Ledger."
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.personalledger.backup
+            UTTypeDescription: Personal Ledger compressed backup
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - plbackup
         TipProductIDs:
           - coffee.small
           - coffee.medium
@@ -69,8 +84,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personalledger.ios
         PRODUCT_NAME: PersonalLedger
-        MARKETING_VERSION: 1.3.0
-        CURRENT_PROJECT_VERSION: 5
+        MARKETING_VERSION: 1.4.0
+        CURRENT_PROJECT_VERSION: 6
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

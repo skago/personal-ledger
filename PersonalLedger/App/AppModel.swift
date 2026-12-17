@@ -15,6 +15,8 @@ final class AppModel {
     let exchangeRates: ExchangeRateRepository
     let currencyMigration: CurrencyMigrationService
     let importer: ImportService
+    let autoBackup: AutoBackupController
+    let appLock: AppLockController
 
     /// Any mutation increments this value. Views observe it in `.task(id:)` and
     /// re-query the single SQLite source of truth.
@@ -30,7 +32,9 @@ final class AppModel {
     /// reload its otherwise-independent grouping/range presentation state.
     private(set) var preferencesResetVersion = 0
 
-    init(manager: DatabaseManager) {
+    init(manager: DatabaseManager, preferencesDefaults: UserDefaults = .standard,
+         autoBackupLocalDirectory: URL? = nil,
+         appLockAuthenticator: DeviceAuthenticating = LocalDeviceAuthenticator()) {
         self.manager = manager
         self.transactions = TransactionRepository(manager: manager)
         self.categories = CategoryRepository(manager: manager)
@@ -42,6 +46,10 @@ final class AppModel {
         self.exchangeRates = ExchangeRateRepository(manager: manager)
         self.currencyMigration = CurrencyMigrationService(manager: manager)
         self.importer = ImportService(manager: manager)
+        self.autoBackup = AutoBackupController(manager: manager, defaults: preferencesDefaults,
+                                                localDirectory: autoBackupLocalDirectory)
+        self.appLock = AppLockController(defaults: preferencesDefaults,
+                                         authenticator: appLockAuthenticator)
         self.appSettings = (try? SettingsRepository(manager: manager).fetch())
             ?? AppSettingsRecord(id: 1, currency: "CNY", appearance: "system",
                                  defaultType: .expense, backupReminderDays: 30,
@@ -72,6 +80,7 @@ final class AppModel {
             L10n.locale = AppLanguage.resolvedLocale(stored: updated.language)
             CurrencyDisplay.baseCurrency = CurrencyCatalog.normalizedCode(updated.currency)
         }
+        autoBackup.noteDataChanged()
     }
 
     /// Resets ONLY ordinary presentation preferences. Ledger data, custom
@@ -125,6 +134,17 @@ final class AppModel {
     }
 
 #if DEBUG
+    /// UI tests cannot interact with the system biometric sheet. This test
+    /// authenticator reports success after a short delay so the lock screen is
+    /// observable before the view transitions away.
+    private final class UITestingDeviceAuthenticator: DeviceAuthenticating {
+        func canAuthenticate() -> Bool { true }
+        func authenticate(reason: String) async throws -> Bool {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            return true
+        }
+    }
+
     private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool) -> AppModel {
         do {
             let directory = FileManager.default.temporaryDirectory
@@ -133,6 +153,12 @@ final class AppModel {
                 try? FileManager.default.removeItem(at: directory)
             }
             if reset { HomeTimeRangePreference.reset() }
+            // Keep automatic-backup settings and app-lock state out of the
+            // real app preferences when running UI tests. A relaunch with
+            // reset=false still sees the same test suite (useful for state).
+            let suiteName = "com.personalledger.ios.uitestPreferences"
+            let testDefaults = UserDefaults(suiteName: suiteName) ?? .standard
+            if reset { testDefaults.removePersistentDomain(forName: suiteName) }
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             let url = directory.appendingPathComponent("ledger.sqlite")
             let manager = try DatabaseManager(url: url)
@@ -143,7 +169,9 @@ final class AppModel {
                     try db.execute(sql: "DELETE FROM transactions")
                 }
             }
-            return AppModel(manager: manager)
+            return AppModel(manager: manager, preferencesDefaults: testDefaults,
+                            autoBackupLocalDirectory: directory.appendingPathComponent("AutoBackups", isDirectory: true),
+                            appLockAuthenticator: UITestingDeviceAuthenticator())
         } catch {
             let memory = try! DatabaseManager(inMemory: true)
             let model = AppModel(manager: memory)

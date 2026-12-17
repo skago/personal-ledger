@@ -8,6 +8,7 @@ enum ManageRoute: Hashable {
     case data
     case language
     case currency
+    case security
     case appearance
     case about
 }
@@ -104,7 +105,7 @@ struct ManageHomeView: View {
             } header: {
                 Text("数据与隐私")
             } footer: {
-                Text("所有账单与设置仅保存在这台设备，无云端同步；可通过本地导出和 JSON 备份保存副本。")
+                Text("所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON，或开启自动备份到本机/所选文件夹。")
             }
 
             Section("应用设置") {
@@ -126,6 +127,12 @@ struct ManageHomeView: View {
                                   subtitle: "外观跟随系统，也可手动选择浅色或深色")
                 }
                 .accessibilityIdentifier("manage.appearance")
+                NavigationLink(value: ManageRoute.security) {
+                    ManageMenuRow(icon: "lock.shield.fill", color: .indigo,
+                                  title: "应用锁",
+                                  subtitle: "打开 App 时使用面容 ID、触控 ID 或 iPhone 密码")
+                }
+                .accessibilityIdentifier("manage.security")
                 NavigationLink(value: ManageRoute.about) {
                     ManageMenuRow(icon: "info.circle.fill", color: .brown,
                                   title: "关于 Personal Ledger",
@@ -222,6 +229,8 @@ struct ManageHomeView: View {
             CurrencySettingsView()
         case .appearance:
             AppearanceSettingsView()
+        case .security:
+            AppLockSettingsView()
         case .about:
             AboutTipView()
         }

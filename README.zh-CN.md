@@ -1,14 +1,14 @@
 # Personal Ledger
 
-**Simple. Private. Yours.** 一款本地优先的 iPhone 个人记账工具：无账号、无广告、无追踪、不上传数据。
+**Simple. Private. Yours.** 一款本地优先的 iPhone 个人记账工具：无账号、无广告、无追踪；只有你主动开启文件夹备份后，数据才会离开本机。
 
 [English](README.md) · [文档索引](docs/README.zh-CN.md) · [架构说明](ARCHITECTURE.zh-CN.md) · [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT 许可证](LICENSE)
 
 <p align="center">
-  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Personal Ledger 功能演示动图：明细、五档时间跨度、快捷菜单、图表、分类选择、记账键盘、多币种、搜索、指标与中英切换">
+  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Personal Ledger 功能演示动图：明细、五档时间跨度、快捷菜单、图表、分类、记账键盘、多币种、搜索、指标、自动备份、应用锁与中英切换">
 </p>
 
-*约 16 秒主要功能演示 · [静态首页截图](docs/screenshots/home-v1.3.png)*
+*约 20 秒主要功能演示 · [静态首页截图](docs/screenshots/home-v1.3.png)*
 
 ## 功能
 
@@ -18,6 +18,8 @@
 - **搜索**：关键词、类型、分类、标签、金额上下限，筛选状态跨详情保留，分页加载。
 - **多币种**：ISO 4217 交易货币、币种小数位、手动汇率快照、常用汇率预填、未换算单独展示、安全基准货币切换（schema v7）。
 - **数据**：JSON 完整备份/恢复，自定义分类图标，常用分类与商户，全部在本地完成。
+- **自动备份**：可选把压缩快照写入本机、iCloud Drive 或系统“文件”选择器中的其他云盘文件夹；保留最近 5/10/20 份，数据变更后合并触发，也可手动“立即备份”。恢复同时支持 JSON 与 `.plbackup`。
+- **应用锁**：打开 App 时使用面容 ID、触控 ID 或 iPhone 密码验证；离开后台后可选立即 / 1 分钟 / 5 分钟重新验证，并在 App 切换器中遮挡账本内容。这是 iOS 系统验证，不是 App 专用密码。
 - **语言**：简体中文 / English 即时切换，日期和数字跟随 locale。
 - **我的**：顶部指标可选 1–4 个，显示偏好恢复默认不会删除业务数据。
 - **可选打赏**：StoreKit 四档消耗型打赏，不解锁任何功能。
@@ -44,7 +46,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-1.3.0 在 iOS 模拟器的完整回归：**83 个单元测试 + 33 个 UI 测试**全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本。
+1.4.0 在 iOS 模拟器的完整回归：**93 个单元测试 + 36 个 UI 测试**全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。
 
 ```bash
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
@@ -68,22 +70,23 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Domain  →  SQLite (GRDB)
 ```
 
-核心数据保存在 App 沙盒内的本地 `ledger.sqlite`（schema v7）；JSON 备份包含账本、设置、图标与汇率历史。无账号、无服务器、无广告/分析 SDK。唯一可选的外部服务是 StoreKit，只有用户打开打赏页时才会查询。
+核心数据保存在 App 沙盒内的本地 `ledger.sqlite`（schema v7）；备份包含账本、设置、图标与汇率历史。无账号、无服务器、无 CloudKit、无广告/分析 SDK，App 没有业务网络请求。启用自动备份后，文件只写入本机或通过系统“文件”选择器选择的文件夹（iCloud Drive 或第三方云盘），同步由 iOS 与云盘提供方处理。StoreKit 只在用户打开打赏页时查询。
 
-完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**；产品交互规则见 [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
+完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**；截至 V1.3 的完整交互规格见 [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)；v1.4 新增功能见 [自动备份与应用锁](docs/auto-backup-and-app-lock.zh-CN.md)。
 
 ## 隐私与安全
 
-- 不要求账号、不含广告/追踪 SDK、无业务网络请求。
-- 账本只在本机；依赖 iOS 沙盒与设备数据保护，App 未额外实现数据库加密。JSON 备份/导出是明文，请妥善保管。
-- 安全问题请按 [SECURITY.zh-CN.md](SECURITY.zh-CN.md) 使用 GitHub 私有漏洞报告，不要公开贴出账本内容或设备标识。
+- 不要求账号、不含广告/追踪 SDK、无开发者服务器、无 CloudKit、无业务网络请求。
+- 账本默认只在本机，依赖 iOS 沙盒与设备数据保护；App 未额外实现数据库加密。JSON 导出与压缩的 `.plbackup` 仍是明文数据（压缩不等于加密）；iCloud Drive 或第三方文件夹由其服务商与你的账号保护。
+- 应用锁是 iOS 设备验证的界面门禁，不会加密 `ledger.sqlite`。安全模型详见 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)，报告漏洞请使用 GitHub 私有流程，不要公开贴出账本内容或设备标识。
 
 ## 当前边界
 
-- 当前版本 **1.3.0 (Build 5)**，schema v7。
+- 当前版本 **1.4.0 (Build 6)**，schema v7。
 - 汇率为**手动维护**，不自动联网取汇率；`Domain/CurrencyModels.swift` 里只预留了未来 provider 接口。
 - 旧 CSV/XLSX 导入与 CSV 导出代码及测试为兼容保留，当前没有用户入口。
-- 尚无云同步、账号系统或 App Store/TestFlight 上架；真实 App Store/Sandbox 购买与真机 UI 自动化尚未完整验证。
+- 没有云同步或账号系统；自动备份是快照，不是多设备合并。文件夹备份依赖系统“文件”选择器（iCloud Drive 或第三方云盘），各家 provider 的兼容性需要在真机确认。
+- 尚无 App Store/TestFlight 上架；真实 App Store/Sandbox 购买与真机 UI 自动化尚未完整验证。
 
 ## 贡献与许可证
 

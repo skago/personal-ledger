@@ -119,7 +119,7 @@ struct LedgerHomeView: View {
                             previousIdentifier: "home.previousMonth",
                             nextIdentifier: "home.nextMonth"
                         )
-                        Spacer(minLength: 0)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         Button {
                             router.openSearch(range.searchFilter())
                         } label: {

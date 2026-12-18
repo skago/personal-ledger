@@ -135,9 +135,11 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["收支趋势"].exists)
         XCTAssertTrue(app.buttons["analytics.trend.week"].isSelected)
         XCTAssertTrue(app.descendants(matching: .any)["analytics.trend.chart"].exists)
+        attach("03-analytics")
+        openAnalyticsCategoryStats(app)
         XCTAssertTrue(app.buttons["analytics.categoryType.all"].exists)
         XCTAssertFalse(app.buttons["analytics.chart.pieView"].exists)
-        attach("03-analytics")
+        closeAnalyticsCategoryStats(app)
 
         openTab("我的", app: app)
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
@@ -525,6 +527,7 @@ final class PersonalLedgerUITests: XCTestCase {
 
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        openAnalyticsCategoryStats(app)
         let secondary = app.buttons["analytics.level.secondary"]
         scrollToHittable(secondary, app: app)
         secondary.tap()
@@ -559,6 +562,7 @@ final class PersonalLedgerUITests: XCTestCase {
 
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        openAnalyticsCategoryStats(app)
         let pie = app.buttons["analytics.chart.pie"]
         scrollToHittable(pie, app: app)
         pie.tap()
@@ -735,6 +739,12 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["analytics.categoryType.all"].exists)
+        for _ in 0..<4 { app.swipeUp() }
+        XCTAssertTrue(app.buttons["analytics.moreMenu"].exists,
+                      "category stats menu must stay reachable after scrolling the detail list")
+        openAnalyticsCategoryStats(app)
+        attach("23-category-stats-sheet")
         let allScope = app.buttons["analytics.categoryType.all"]
         scrollToHittable(allScope, app: app)
         XCTAssertTrue(allScope.isSelected)
@@ -773,6 +783,7 @@ final class PersonalLedgerUITests: XCTestCase {
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
         app.buttons["analytics.trend.month"].tap()
+        openAnalyticsCategoryStats(app)
         let secondary = app.buttons["analytics.level.secondary"]
         scrollToHittable(secondary, app: app)
         secondary.tap()
@@ -789,8 +800,10 @@ final class PersonalLedgerUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["analytics.trend.month"].isSelected)
+        openAnalyticsCategoryStats(app)
         XCTAssertTrue(app.buttons["analytics.level.secondary"].isSelected)
         XCTAssertTrue(app.buttons["analytics.categoryType.all"].isSelected)
+        closeAnalyticsCategoryStats(app)
     }
 
     func testMyMetricsNavigateAndAboutIsConcise() {
@@ -910,15 +923,22 @@ final class PersonalLedgerUITests: XCTestCase {
     func testTimeRangeQuickMenuSwitchesQuarterAndOpensCustomSheet() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
-        let quick = app.buttons["timeRange.quickMenu"]
-        XCTAssertTrue(quick.waitForExistence(timeout: 5))
-        XCTAssertTrue(quick.label.contains("月"))
-        quick.tap()
-        let quarter = app.buttons["timeRange.quick.quarter"]
-        XCTAssertTrue(quarter.waitForExistence(timeout: 5))
-        attach("16-quick-span-menu")
-        quarter.tap()
-        XCTAssertTrue(app.buttons["timeRange.quickMenu"].label.contains("季度"))
+        XCTAssertTrue(app.buttons["timeRange.quick.year"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["timeRange.quick.quarter"].exists)
+        // On this width only 年/季度 fit inline; the currently selected 月 is
+        // shown in the overflow menu's label.
+        let more = app.buttons["timeRange.quickMenu"]
+        XCTAssertTrue(more.exists)
+        XCTAssertTrue(more.label.contains("月"))
+        attach("16-quick-span-horizontal")
+        chooseQuickSpan("quarter", app: app)
+        // The longer quarter title leaves room for fewer visible shortcuts;
+        // the selected 季度 can therefore be the overflow menu's current label.
+        if app.buttons["timeRange.quick.quarter"].exists {
+            XCTAssertTrue(app.buttons["timeRange.quick.quarter"].isSelected)
+        } else {
+            XCTAssertTrue(app.buttons["timeRange.quickMenu"].label.contains("季度"))
+        }
         XCTAssertTrue(app.buttons["home.monthPicker"].label.contains("季度"))
 
         let before = app.buttons["home.monthPicker"].label
@@ -926,10 +946,7 @@ final class PersonalLedgerUITests: XCTestCase {
         waitForLabelChange(app.buttons["home.monthPicker"], from: before)
         XCTAssertFalse(app.navigationBars["搜索账单"].exists)
 
-        app.buttons["timeRange.quickMenu"].tap()
-        let custom = app.buttons["timeRange.quick.custom"]
-        XCTAssertTrue(custom.waitForExistence(timeout: 5))
-        custom.tap()
+        chooseQuickSpan("custom", app: app)
         XCTAssertTrue(app.navigationBars["选择时间范围"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["timeRange.custom.start"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["timeRange.custom.end"].exists)
@@ -942,7 +959,8 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["timeRange.quickMenu"].exists)
+        XCTAssertTrue(app.buttons["timeRange.quick.year"].exists ||
+                      app.buttons["timeRange.quickMenu"].exists)
         app.buttons["analytics.periodTitle"].tap()
         XCTAssertTrue(app.navigationBars["选择时间范围"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["timeRange.kind.year"].exists)
@@ -1281,5 +1299,40 @@ extension PersonalLedgerUITests {
         app.buttons["backupFilter.category.done"].tap()
         XCTAssertTrue(app.navigationBars["导出自定义备份"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["customBackup.export"].isEnabled)
+    }
+}
+
+extension PersonalLedgerUITests {
+    private func openAnalyticsCategoryStats(_ app: XCUIApplication) {
+        let more = app.buttons["analytics.moreMenu"]
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "analytics more menu should be visible")
+        more.tap()
+        let open = app.buttons["analytics.categoryStats.open"]
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "category statistics menu item should be visible")
+        open.tap()
+        XCTAssertTrue(app.navigationBars["分类统计"].waitForExistence(timeout: 10))
+    }
+
+    private func closeAnalyticsCategoryStats(_ app: XCUIApplication) {
+        let close = app.buttons["analytics.categoryStats.close"]
+        XCTAssertTrue(close.waitForExistence(timeout: 5))
+        close.tap()
+        XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+    }
+
+    /// Taps a shortcut directly when it is laid out in the horizontal row;
+    /// otherwise opens the overflow menu and picks the same identifier there.
+    private func chooseQuickSpan(_ rawValue: String, app: XCUIApplication) {
+        let direct = app.buttons["timeRange.quick.\(rawValue)"]
+        if direct.waitForExistence(timeout: 2) {
+            direct.tap()
+            return
+        }
+        let overflow = app.buttons["timeRange.quickMenu"]
+        XCTAssertTrue(overflow.waitForExistence(timeout: 5), "span should be visible or in the overflow menu")
+        overflow.tap()
+        let option = app.buttons["timeRange.quick.\(rawValue)"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "overflow menu should contain \(rawValue)")
+        option.tap()
     }
 }

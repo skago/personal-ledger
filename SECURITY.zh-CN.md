@@ -10,7 +10,7 @@ https://github.com/skago/personal-ledger/security/advisories/new
 
 请附 App 版本、iOS 版本和最小复现信息。不要附真实账本、导出、备份、Apple ID、设备标识或开发者签名凭据。这是一个业余项目，没有漏洞赏金，也没有保证的响应时间。
 
-## 安全模型（v1.5.0）
+## 安全模型（v1.6.0）
 
 - Personal Ledger 是**本地优先** App：没有账号、开发者服务器、CloudKit 容器、同步引擎、分析 SDK、广告 SDK 或业务网络请求。可选的 StoreKit 打赏与用户主动选择的“文件”文件夹（iCloud Drive 或其他 provider）是仅有的 Apple/系统服务。
 - 账本数据保存在 App 沙盒内 `Library/Application Support/PersonalLedger/` 下的 SQLite 中。App 依赖 iOS 的 App 沙盒与设备数据保护；**没有**实现额外的应用级数据库加密。

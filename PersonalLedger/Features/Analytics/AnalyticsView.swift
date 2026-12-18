@@ -25,6 +25,7 @@ struct AnalyticsView: View {
     @State private var categoryLevel: CategoryDisplayLevel = .primary
     @State private var expandedChart: CategoryChartStyle?
     @State private var selectedPieValue: Double?
+    @State private var showCategoryStats = false
 
     private struct RefreshKey: Hashable {
         let range: TimeRangeSelection
@@ -72,6 +73,24 @@ struct AnalyticsView: View {
         }
         .navigationTitle("统计分析")
         .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        showCategoryStats = true
+                    } label: {
+                        Label("分类统计", systemImage: "chart.pie.fill")
+                    }
+                    .accessibilityIdentifier("analytics.categoryStats.open")
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.body.weight(.medium))
+                }
+                .accessibilityLabel("更多，含分类统计")
+                .accessibilityIdentifier("analytics.moreMenu")
+            }
+        }
+        .sheet(isPresented: $showCategoryStats) { categoryStatsSheet }
         .background(Color(uiColor: .systemBackground))
         .task(id: refreshKey) { load() }
         .onChange(of: range) { _, _ in clearTrendSelection() }
@@ -114,9 +133,7 @@ struct AnalyticsView: View {
                 trendSection
                 Divider()
                 detailsSection
-                Divider()
-                categorySection
-                Text("全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。")
+                Text("全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。分类统计在右上角菜单中查看。")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .padding(.bottom, 8)
@@ -376,13 +393,48 @@ struct AnalyticsView: View {
 
     // MARK: - Category statistics
 
-    private var categorySection: some View {
+    /// Category statistics live in a secondary screen reachable from the
+    /// always-visible top-right menu, so a long transaction list can never
+    /// bury the entrance below the fold.
+    private var categoryStatsSheet: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(activePeriod.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("analytics.categoryStats.period")
+                        Spacer(minLength: 8)
+                        categoryTypeSwitch
+                    }
+                    categorySection(showsHeader: false)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
+            }
+            .navigationTitle("分类统计")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { showCategoryStats = false }
+                        .accessibilityIdentifier("analytics.categoryStats.close")
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+
+    private func categorySection(showsHeader: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("分类统计")
-                    .font(.headline)
-                Spacer()
-                categoryTypeSwitch
+            if showsHeader {
+                HStack {
+                    Text("分类统计")
+                        .font(.headline)
+                    Spacer()
+                    categoryTypeSwitch
+                }
             }
             HStack(spacing: 6) {
                 categoryLevelSwitch
@@ -696,6 +748,9 @@ struct AnalyticsView: View {
     private func drill(_ stat: AnalyticsCategoryStat) {
         var filter = activePeriod.searchFilter(type: stat.type)
         filter.categoryIds = [stat.breakdown.id]
+        // This is normally called from the category-stats sheet. Dismiss it
+        // and push the search page behind it in the same action.
+        if showCategoryStats { showCategoryStats = false }
         openSearch(filter)
     }
 

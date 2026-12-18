@@ -8960,6 +8960,46 @@
           }
         }
       }
+    },
+    "全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。分类统计在右上角菜单中查看。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All stats and details are calculated locally from the ledger in real time; net = income − expenses and is not an account balance. Category statistics are available from the top-right menu."
+          }
+        }
+      }
+    },
+    "更多时间跨度，当前%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More time spans, current %arg"
+          }
+        }
+      }
+    },
+    "更多，含分类统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More, including category statistics"
+          }
+        }
+      }
+    },
+    "更多": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More"
+          }
+        }
+      }
     }
   },
   "version": "1.3"

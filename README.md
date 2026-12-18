@@ -13,8 +13,8 @@
 ## Highlights
 
 - **Fast entry on one page** — expense/income, four-column category grid, amount keypad with a Decimal expression calculator, wheel date picker, tags, merchant and note.
-- **Ledger** — mixed income/expense timeline; year, quarter, month, week and custom ranges with a compact quick menu; day/week/month/quarter/year grouping.
-- **Analytics** — income and expense line-and-point trend, tap a bucket to focus totals/details/category breakdown, sortable detail list, category type legend, bar and pie views.
+- **Ledger** — mixed income/expense timeline; year, quarter, month, week and custom ranges with width-adaptive horizontal span shortcuts and an overflow menu; day/week/month/quarter/year grouping.
+- **Analytics** — income and expense line-and-point trend, tap a bucket to focus totals/details, sortable detail list; full category statistics open from the always-visible top-right More menu in a dedicated sheet with type/level switches, legend, bar and pie views.
 - **Search** — keyword, type, category, tag and amount filters, saved filter state across navigation, and paginated results.
 - **Multi-currency** — ISO 4217 transaction currencies, per-currency decimal places, manual exchange-rate snapshots, saved rates, explicit unconverted amounts and safe base-currency migration (schema v7).
 - **Your data** — JSON full backup/restore with validation and atomic replacement; custom category icons; favorites; merchant presets.
@@ -28,7 +28,7 @@
 ## Requirements
 
 - iOS 17.0 or later; built for iPhone.
-- macOS with **Xcode 27.2** (the toolchain used for 1.5.0) and the iOS simulator runtime.
+- macOS with **Xcode 27.2** (the toolchain used for 1.6.0) and the iOS simulator runtime.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.49.1 to generate the Xcode project from `project.yml`.
 - Swift Package dependencies are resolved by Xcode: GRDB 7.12.1, ZIPFoundation (XLSX reader).
 
@@ -55,7 +55,7 @@ For a real iPhone, select your own Development Team in Xcode (or pass `DEVELOPME
 
 ## Tests
 
-As of 1.5.0, the iOS Simulator suite passes **100 unit tests + 37 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite.
+As of 1.6.0, the iOS Simulator suite passes **100 unit tests + 37 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite.
 
 ```bash
 # Unit tests (includes StoreKit Testing, performance baseline and migration/backup tests)
@@ -93,7 +93,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 
 ## Status and limitations
 
-- This repository corresponds to **1.5.0 (Build 7)**, database schema v7.
+- This repository corresponds to **1.6.0 (Build 8)**, database schema v7.
 - Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
 - Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
 - There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.

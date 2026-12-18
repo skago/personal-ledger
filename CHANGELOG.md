@@ -6,6 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.6.0 — 2026-12-18
+
+- Analytics: category statistics now live in a dedicated sheet opened from the always-visible top-right More menu, instead of below the detail list. Long ledgers can no longer bury the entry. The sheet keeps the type/level switches, share note, legend, bar/pie charts and category rows; tapping a category closes the sheet and opens the filtered search with the analytics state preserved.
+- Time-range bars: shortcut spans (year / quarter / month / week / custom, plus search's wider set) now lay out horizontally. As many as fit stay inline; the rest are in an overflow menu, whose label shows the current span when that span is hidden.
+- UI tests cover the always-reachable menu, sheet navigation and state preservation, direct and overflow span selection, and the width-changing title.
+
 ## 1.5.0 — 2026-12-18
 
 - Scoped custom export (format_version 2): filter by date range, income/expense type and category. Only selected transactions and their referenced categories, tags, icons, import batches and rate history are included; app settings and unused dictionaries are omitted.

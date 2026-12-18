@@ -14,7 +14,7 @@ attach a real ledger, export, backup, Apple ID, device identifier or developer
 signing credentials. This is a spare-time project; there is no bug bounty or
 guaranteed response time.
 
-## Security model (v1.5.0)
+## Security model (v1.6.0)
 
 - Personal Ledger is a **local-first** app. It has no account, developer
   server, CloudKit container, sync engine, analytics SDK, advertising SDK or

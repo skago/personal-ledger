@@ -70,8 +70,9 @@ struct TimeRangeBar: View {
             .accessibilityLabel("下一周期")
             .accessibilityIdentifier(nextIdentifier)
 
-            quickSpanMenu
+            adaptiveSpanSwitch
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .sheet(item: $pickerRequest) { request in
             TimeRangePickerSheet(selection: selection, allStart: allStart, allEnd: allEnd,
                                  allowedKinds: allowedKinds,
@@ -81,11 +82,59 @@ struct TimeRangeBar: View {
         }
     }
 
-    /// Compact span switcher immediately beside the date title. The full date
-    /// picker remains reachable by tapping the title itself.
-    private var quickSpanMenu: some View {
-        Menu {
-            ForEach(allowedKinds) { kind in
+    /// Shows as many span shortcuts as fit horizontally, with the rest in an
+    /// overflow menu. `ViewThatFits` gets the remaining HStack width, so on a
+    /// wide screen all five choices are directly visible; on a narrow screen
+    /// fewer appear and the overlapping menu still holds every choice.
+    private var adaptiveSpanSwitch: some View {
+        let variants = Array((0...allowedKinds.count).reversed())
+        return ViewThatFits(in: .horizontal) {
+            ForEach(variants, id: \.self) { visibleCount in
+                spanRow(visibleCount: visibleCount)
+            }
+        }
+    }
+
+    private func spanRow(visibleCount: Int) -> some View {
+        let visible = Array(allowedKinds.prefix(visibleCount))
+        let hidden = Array(allowedKinds.dropFirst(visibleCount))
+        return HStack(spacing: 0) {
+            ForEach(visible) { kind in
+                quickSpanButton(kind)
+            }
+            if !hidden.isEmpty {
+                overflowSpanMenu(hidden)
+            }
+        }
+        .padding(2)
+        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func quickSpanButton(_ kind: StatisticsPeriodKind) -> some View {
+        let selected = selection.kind == kind
+        return Button {
+            selectQuickKind(kind)
+        } label: {
+            Text(kind.title)
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.accentColor : Color.secondary)
+                .padding(.horizontal, 7)
+                .frame(minHeight: 30)
+                .background(selected ? Color.accentColor.opacity(0.13) : Color.clear,
+                            in: Capsule())
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("时间跨度，当前\(kind.title)")
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("timeRange.quick.\(kind.rawValue)")
+    }
+
+    private func overflowSpanMenu(_ hidden: [StatisticsPeriodKind]) -> some View {
+        let selectionIsHidden = hidden.contains(selection.kind)
+        return Menu {
+            ForEach(hidden) { kind in
                 Button {
                     selectQuickKind(kind)
                 } label: {
@@ -99,19 +148,19 @@ struct TimeRangeBar: View {
             }
         } label: {
             HStack(spacing: 2) {
-                Text(selection.kind.title)
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
+                Text(selectionIsHidden ? selection.kind.title : L10n.localized("更多"))
+                    .font(.caption.weight(selectionIsHidden ? .semibold : .regular))
                 Image(systemName: "chevron.down")
                     .font(.system(size: 8, weight: .bold))
             }
-            .foregroundStyle(Color.accentColor)
-            .padding(.horizontal, 8)
+            .foregroundStyle(selectionIsHidden ? Color.accentColor : Color.secondary)
+            .padding(.horizontal, 7)
             .frame(minHeight: 30)
-            .background(Color.accentColor.opacity(0.12), in: Capsule())
+            .background(selectionIsHidden ? Color.accentColor.opacity(0.13) : Color.clear,
+                        in: Capsule())
             .contentShape(Rectangle())
         }
-        .accessibilityLabel("时间跨度，当前\(selection.kind.title)")
+        .accessibilityLabel("更多时间跨度，当前\(selection.kind.title)")
         .accessibilityIdentifier("timeRange.quickMenu")
     }
 

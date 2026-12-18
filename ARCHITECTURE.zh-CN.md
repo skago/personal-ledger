@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.5.0 (Build 7)，数据库 schema v7，iOS 17+。
+> 适用于 V1.6.0 (Build 8)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂
@@ -139,6 +139,7 @@ PersonalLedgerApp
 - 交易必须挂**可选的叶子分类**；`CategoryRepository` 校验父子级与停用状态。系统的「待分类」不是可选的记账叶子分类；模板/旧分类数据兼容要保留。
 - 搜索条件 `SearchFilter` 是不可变语义的 Hashable 值（日期、类型、分类、标签、金额、排序）。金额上下限包含边界；同维度 OR、不同维度 AND。搜索汇总/按金额排序按**基准金额**，未换算不参与金额过滤。
 - 明细与图表时间范围限制为年/季/月/周/自定义；搜索保留更宽的 V1.1 范围。不要把 `HomeTimeRangePreference` 和搜索范围混在一起。
+- 图表分类统计是通过右上角常驻工具栏菜单打开的二级 sheet；主图表滚动区只放汇总、趋势和明细。分类下钻会关闭 sheet 并 push 搜索页，同时保留范围/趋势选中/排序/分类状态。`TimeRangeBar` 用 `ViewThatFits` 横排快捷跨度：可见的胶囊用 `timeRange.quick.<kind>`，溢出菜单中的隐藏项复用同样标识。
 
 ## 5. 主要功能实现位置
 
@@ -224,7 +225,7 @@ PersonalLedgerApp
 
 优先级按“收益/风险”排序：
 
-1. **Ultra-large views**：`EntryFlowView` 866 行、`EntryEditorView` 765、`AnalyticsView` 748、`LedgerHomeView` 497、`SearchView` 484、`SearchFilterSheet` 410、`CurrencySettingsViews` 400。只把**内聚且独立**的区块拆成 `private` 文件级子视图/纯 helper；不要引入第二套状态容器或ViewModel框架。
+1. **Ultra-large views**：`EntryFlowView` 866 行、`EntryEditorView` 765、`AnalyticsView` 803、`LedgerHomeView` 497、`SearchView` 484、`SearchFilterSheet` 410、`CurrencySettingsViews` 400。只把**内聚且独立**的区块拆成 `private` 文件级子视图/纯 helper；不要引入第二套状态容器或ViewModel框架。
 2. **UI tests single file** ~1.3k 行、一个 class。把 `launch/scroll/openTab` helpers 移到 `UITestSupport.swift`，测试按 feature 拆类（保留共享 base/extension），避免改一个测试触碰全文件。
 3. **TransactionRepository** 460 行混合写/查/筛选/详情/标签。按 extension 分文件（Writes / SearchQuery / Details / FilterSQL），公开 API 不变；逐步加索引与查询计划测试。
 4. **Import / CSV / XLSX 旧流程**仍是用户不可达代码（约 1.5k 行 + 测试）。保留兼容是当前决定；如果未来移除，先确认旧备份/旧 UX 测试和 PRD 约束，再整体移至 `Legacy/` 或子包，而不是散删。

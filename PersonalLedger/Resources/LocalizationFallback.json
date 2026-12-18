@@ -894,5 +894,9 @@
   "选择性合并只补入所选范围的账单；不会删除当前账本的其他数据，也不会修改应用设置。": "Selective Merge only adds transactions in the selected range; it does not delete other data or change app settings.",
   "限定日期范围": "Limit date range",
   "预览": "Preview",
-  "默认关闭：当前账本已有相同 ID 的账单会跳过并保留当前内容。开启后会用备份里的对应账单覆盖；备份中没有的账单仍不会删除。": "Off by default: transactions with an existing same ID are skipped and their current version is kept. When enabled, the backup version overwrites those same-ID transactions; transactions not in the backup are never deleted."
+  "默认关闭：当前账本已有相同 ID 的账单会跳过并保留当前内容。开启后会用备份里的对应账单覆盖；备份中没有的账单仍不会删除。": "Off by default: transactions with an existing same ID are skipped and their current version is kept. When enabled, the backup version overwrites those same-ID transactions; transactions not in the backup are never deleted.",
+  "全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。分类统计在右上角菜单中查看。": "All stats and details are calculated locally from the ledger in real time; net = income − expenses and is not an account balance. Category statistics are available from the top-right menu.",
+  "更多时间跨度，当前%arg": "More time spans, current %arg",
+  "更多，含分类统计": "More, including category statistics",
+  "更多": "More"
 }

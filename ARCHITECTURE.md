@@ -2,7 +2,7 @@
 
 > **English** · [简体中文](ARCHITECTURE.zh-CN.md)
 
-> Applies to V1.5.0 (Build 7), database schema v7, iOS 17+.
+> Applies to V1.6.0 (Build 8), database schema v7, iOS 17+.
 > Intended for developers maintaining this repository. This document covers only **how the current code actually works** and does not repeat the product spec; for interaction rules, see [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md).
 
 ## 1. At a Glance
@@ -141,6 +141,7 @@ Migrations are registered in `Data/Migrations.swift`; the order (must be append-
 - A transaction must be attached to a **selectable leaf category**; `CategoryRepository` validates the parent-child relationship and disabled state. The system's “Uncategorized” (“待分类”) is not a selectable bookkeeping leaf category; compatibility for template/legacy category data must be preserved.
 - The search criteria `SearchFilter` is a Hashable value with immutable semantics (dates, type, categories, tags, amounts, sorting). Amount lower/upper bounds are inclusive; conditions within a dimension use OR, and conditions across dimensions use AND. Search summaries and sorting by amount use the **base amount**; unconverted transactions do not participate in amount filtering.
 - Ledger and chart time ranges are limited to year/quarter/month/week/custom; search keeps the wider V1.1 range. Do not mix `HomeTimeRangePreference` with search ranges.
+- Analytics category statistics are a secondary sheet opened from the always-visible top-right toolbar menu; the main analytics scroll holds only the summary, trend and details. Category drill-down dismisses the sheet and pushes Search, preserving range/bucket/sort/category state. `TimeRangeBar` lays out quick spans with `ViewThatFits`: visible chips use `timeRange.quick.<kind>` and the overflow menu keeps the same identifiers for hidden kinds.
 
 ## 5. Where the Main Features Live
 
@@ -226,7 +227,7 @@ Prefer changing `CurrencyModels.swift`/`CurrencyRepository.swift`; keep `Currenc
 
 Priority is sorted by “benefit/risk”:
 
-1. **Ultra-large views**: `EntryFlowView` 866 lines, `EntryEditorView` 765, `AnalyticsView` 748, `LedgerHomeView` 497, `SearchView` 484, `SearchFilterSheet` 410, `CurrencySettingsViews` 400. Split only **cohesive, independent** blocks into `private` file-level subviews/pure helpers; do not introduce a second state container or ViewModel framework.
+1. **Ultra-large views**: `EntryFlowView` 866 lines, `EntryEditorView` 765, `AnalyticsView` 803, `LedgerHomeView` 497, `SearchView` 484, `SearchFilterSheet` 410, `CurrencySettingsViews` 400. Split only **cohesive, independent** blocks into `private` file-level subviews/pure helpers; do not introduce a second state container or ViewModel framework.
 2. **UI tests single file** ~1.3k lines, one class. Move the `launch/scroll/openTab` helpers to `UITestSupport.swift`, split tests into classes by feature (keeping the shared base/extension), and avoid touching the whole file when changing one test.
 3. **TransactionRepository** 460 lines mixing writes/queries/filtering/details/tags. Split it into files by extension (Writes / SearchQuery / Details / FilterSQL), keeping the public API unchanged; add indexes and query-plan tests incrementally.
 4. **Legacy Import / CSV / XLSX flows** are still unreachable user code (about 1.5k lines + tests). Preserving compatibility is the current decision; if they are removed in the future, first confirm the legacy backup/UX tests and PRD constraints, then move the whole thing to `Legacy/` or a subpackage rather than deleting it piecemeal.

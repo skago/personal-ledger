@@ -103,7 +103,7 @@ struct AutoBackupSettingsView: View {
                 .disabled(!controller.isEnabled || controller.isBackingUp)
                 .accessibilityIdentifier("autoBackup.now")
             } footer: {
-                Text("本机备份保存在 App 的文稿目录，可在“文件 → 我的 iPhone → Personal Ledger → AutoBackups”查看。删除 App 会同时删除本机备份；重要数据仍建议另存到 iCloud Drive 或其他云盘。")
+                Text("本机备份保存在 App 的文稿目录，可在“文件 → 我的 iPhone → 账页 → AutoBackups”查看。删除 App 会同时删除本机备份；重要数据仍建议另存到 iCloud Drive 或其他云盘。")
                     .accessibilityIdentifier("autoBackup.localHint")
             }
         }

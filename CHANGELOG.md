@@ -6,6 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.7.2 — 2026-12-19
+
+- Short app name: the Home-screen label is now **账页** in Simplified Chinese and **Ledger** in English, replacing the longer “Personal Ledger”. The visible about, lock-screen, privacy and backup-location copy follows the same short name.
+- Bundle identifier `com.personalledger.ios`, project/target names, data paths, automatic-backup locations and the repository product name are unchanged, so existing ledgers and backups are unaffected.
+- No database schema or business-data changes. No new font or visual asset was added.
+
 ## 1.7.1 — 2026-12-19
 
 - **One-page quick entry:** opening “记一笔” now stays on a live amount editor and keypad instead of a separate category-first screen. Favourite/recent category shortcuts sit above the amount; the current category is always a visible selector. Tapping it opens a large category sheet, and choosing a leaf returns directly to the same form with every field preserved.

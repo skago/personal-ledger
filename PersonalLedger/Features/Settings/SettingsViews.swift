@@ -198,7 +198,7 @@ struct AboutTipView: View {
                         .frame(width: 70, height: 70)
                         .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                         .accessibilityHidden(true)
-                    Text("Personal Ledger")
+                    Text("账页")
                         .font(.title2.bold())
                     Text(version)
                         .font(.caption)
@@ -232,7 +232,7 @@ struct AboutTipView: View {
             .padding(.bottom, 30)
         }
         .background(Color(uiColor: .systemBackground))
-        .navigationTitle("关于 Personal Ledger")
+        .navigationTitle("关于账页")
         .navigationBarTitleDisplayMode(.inline)
     }
 

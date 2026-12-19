@@ -133,7 +133,7 @@ struct RootView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-            Text("Personal Ledger 不会因此删除或重建你的原始数据库文件。")
+            Text("账页不会因此删除或重建你的原始数据库文件。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

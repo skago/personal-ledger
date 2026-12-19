@@ -9,7 +9,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
-	<string>Personal Ledger</string>
+	<string>账页</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -38,7 +38,7 @@
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>用于解锁 Personal Ledger。Face ID / Touch ID is used only to unlock Personal Ledger.</string>
+	<string>用于解锁账页（Ledger）。Face ID / Touch ID 仅用于本机解锁。</string>
 	<key>TipProductIDs</key>
 	<array>
 		<string>coffee.small</string>
@@ -70,7 +70,7 @@
 				<string>public.data</string>
 			</array>
 			<key>UTTypeDescription</key>
-			<string>Personal Ledger compressed backup</string>
+			<string>Ledger compressed backup</string>
 			<key>UTTypeIdentifier</key>
 			<string>com.personalledger.backup</string>
 			<key>UTTypeTagSpecification</key>

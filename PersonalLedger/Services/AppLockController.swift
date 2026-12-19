@@ -148,7 +148,7 @@ final class AppLockController {
         lastErrorMessage = nil
         defer { isAuthenticating = false }
         do {
-            let ok = try await authenticator.authenticate(reason: L10n.localized("解锁 Personal Ledger"))
+            let ok = try await authenticator.authenticate(reason: L10n.localized("解锁账页"))
             guard ok else { return false }
             isLocked = false
             lastBackgroundAt = nil

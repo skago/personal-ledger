@@ -13,7 +13,7 @@ struct AppLockScreen: View {
                     .font(.system(size: 58, weight: .semibold))
                     .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
-                Text("Personal Ledger 已锁定")
+                Text("账页已锁定")
                     .font(.title2.bold())
                 Text("使用面容 ID / 触控 ID，或 iPhone 密码解锁。")
                     .font(.subheadline)
@@ -69,7 +69,7 @@ struct PrivacyShieldView: View {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 38, weight: .semibold))
                     .foregroundStyle(.secondary)
-                Text("Personal Ledger")
+                Text("账页")
                     .font(.headline)
             }
         }

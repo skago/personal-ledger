@@ -135,7 +135,7 @@ struct ManageHomeView: View {
                 .accessibilityIdentifier("manage.security")
                 NavigationLink(value: ManageRoute.about) {
                     ManageMenuRow(icon: "info.circle.fill", color: .brown,
-                                  title: "关于 Personal Ledger",
+                                  title: "关于账页",
                                   subtitle: "版本信息、本地数据说明与自愿打赏")
                 }
                 .accessibilityIdentifier("manage.about")

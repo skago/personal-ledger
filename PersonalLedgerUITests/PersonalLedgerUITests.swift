@@ -902,7 +902,7 @@ final class PersonalLedgerUITests: XCTestCase {
         let about = app.buttons["manage.about"]
         scrollToHittable(about, app: app)
         about.tap()
-        XCTAssertTrue(app.navigationBars["关于 Personal Ledger"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["关于账页"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["不需要账号"].exists)
         XCTAssertTrue(app.staticTexts["没有广告"].exists)
         XCTAssertFalse(app.staticTexts["永久免费"].exists)
@@ -1327,7 +1327,7 @@ extension PersonalLedgerUITests {
         XCUIDevice.shared.press(.home)
         Thread.sleep(forTimeInterval: 1.0)
         app.activate()
-        XCTAssertTrue(app.staticTexts["Personal Ledger 已锁定"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["账页已锁定"].waitForExistence(timeout: 5))
         attach("21-app-lock-screen")
         XCTAssertTrue(app.navigationBars["应用锁"].waitForExistence(timeout: 8))
     }

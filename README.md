@@ -12,7 +12,7 @@
 
 ## Highlights
 
-- **Fast entry on one page** — expense/income, four-column category grid, amount keypad with a Decimal expression calculator, wheel date picker, tags, merchant and note.
+- **Fast entry on one page** — income/expense, amount keypad with a Decimal expression calculator, a category-picker sheet, favourite/recent shortcuts, wheel date picker, tags, merchant and note.
 - **Ledger** — mixed income/expense timeline; year, quarter, month, week and custom ranges with width-adaptive horizontal span shortcuts and an overflow menu; day/week/month/quarter/year grouping.
 - **Analytics** — income and expense line-and-point trend, tap a bucket to focus totals/details, sortable detail list; full category statistics open from the always-visible top-right More menu in a dedicated sheet with type/level switches, legend, bar and pie views.
 - **Search** — keyword, type, category, tag and amount filters, saved filter state across navigation, and paginated results.
@@ -93,7 +93,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 
 ## Status and limitations
 
-- This repository corresponds to **1.7.1 (Build 11)**, database schema v7. V1.7.0 refined the bookkeeping-first Home and quick-entry flow; V1.7.1 makes quick entry a one-page workspace with a category picker sheet; V1.6.1 fixed a real-device Swift Charts crash in the analytics trend chart; see the [V1.6.1 real-device acceptance report](docs/v1.6.1-device-acceptance-report.md).
+- This repository corresponds to **1.7.2 (Build 12)**, database schema v7. V1.7.0 refined the bookkeeping-first Home and quick-entry flow; V1.7.1 makes quick entry a one-page workspace with a category picker sheet; V1.6.1 fixed a real-device Swift Charts crash in the analytics trend chart; see the [V1.6.1 real-device acceptance report](docs/v1.6.1-device-acceptance-report.md).
 - Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
 - Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
 - There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.

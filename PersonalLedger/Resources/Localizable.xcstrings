@@ -311,26 +311,6 @@
         }
       }
     },
-    "Personal Ledger": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personal Ledger"
-          }
-        }
-      }
-    },
-    "Personal Ledger 不会因此删除或重建你的原始数据库文件。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personal Ledger won’t delete or rebuild your original database file because of this."
-          }
-        }
-      }
-    },
     "¥": {
       "localizations": {
         "en": {
@@ -617,16 +597,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Entries: %arg"
-          }
-        }
-      }
-    },
-    "关于 Personal Ledger": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About Personal Ledger"
           }
         }
       }
@@ -7451,16 +7421,6 @@
         }
       }
     },
-    "Personal Ledger 已锁定": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personal Ledger is locked"
-          }
-        }
-      }
-    },
     "“选择的文件夹”通过系统“文件”选择器选择，可选择 iCloud Drive、Google Drive、OneDrive 等支持文件夹的云盘。首次授权后自动记住书签；书签失效时需要重新选择。": {
       "localizations": {
         "en": {
@@ -7881,16 +7841,6 @@
         }
       }
     },
-    "本机备份保存在 App 的文稿目录，可在“文件 → 我的 iPhone → Personal Ledger → AutoBackups”查看。删除 App 会同时删除本机备份；重要数据仍建议另存到 iCloud Drive 或其他云盘。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On-device backups are saved in the app’s Documents folder. Open Files → On My iPhone → Personal Ledger → AutoBackups to view them. Deleting the app also deletes these backups; for important data, also save a copy to iCloud Drive or another cloud folder."
-          }
-        }
-      }
-    },
     "正在备份…": {
       "localizations": {
         "en": {
@@ -8027,16 +7977,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unlock"
-          }
-        }
-      }
-    },
-    "解锁 Personal Ledger": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlock Personal Ledger"
           }
         }
       }
@@ -9027,6 +8967,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recent"
+          }
+        }
+      }
+    },
+    "账页": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger"
+          }
+        }
+      }
+    },
+    "账页不会因此删除或重建你的原始数据库文件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger won’t delete or rebuild your original database file because of this."
+          }
+        }
+      }
+    },
+    "关于账页": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Ledger"
+          }
+        }
+      }
+    },
+    "账页已锁定": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger is locked"
+          }
+        }
+      }
+    },
+    "本机备份保存在 App 的文稿目录，可在“文件 → 我的 iPhone → 账页 → AutoBackups”查看。删除 App 会同时删除本机备份；重要数据仍建议另存到 iCloud Drive 或其他云盘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-device backups are saved in the app’s Documents folder. Open Files → On My iPhone → Ledger → AutoBackups to view them. Deleting the app also deletes these backups; for important data, also save a copy to iCloud Drive or another cloud folder."
+          }
+        }
+      }
+    },
+    "解锁账页": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock Ledger"
           }
         }
       }

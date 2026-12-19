@@ -39,6 +39,7 @@
 		421F5C236526EBFBB815A7C4 /* import-valid.csv in Resources */ = {isa = PBXBuildFile; fileRef = 45437BD042FB7800C855D16C /* import-valid.csv */; };
 		43412C1FCE805EA02CD23B95 /* SettingsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F60CC040D1F2E13CFA8CCA0 /* SettingsRepository.swift */; };
 		44D69AAA02E8BDCE067D2472 /* StoreKitTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 935CE06C269E7AF7465E1DA8 /* StoreKitTest.framework */; };
+		46B623E2F44253ADE4A849E4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A77C7BC4A70539F3E4EEBB62 /* InfoPlist.strings */; };
 		4F80B05BE71EE6BA58D5E3A1 /* XLSXReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A94C5D83B4B0E95953F892F /* XLSXReader.swift */; };
 		52D89BF09E305B06A2DBF9C1 /* DateOnly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CA031B7BC43D70222AFDB2 /* DateOnly.swift */; };
 		54496C4CDC5C5601059E787C /* DatabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D601833F24684DB43B93C45 /* DatabaseManager.swift */; };
@@ -169,6 +170,7 @@
 		2F4918CABE35380E3F5C8570 /* UXV12Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UXV12Tests.swift; sourceTree = "<group>"; };
 		375572EE44C1998146AA5F01 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		3F50A9D7218180DE44BC4B72 /* PerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceTests.swift; sourceTree = "<group>"; };
+		41E7366BA7B1FCAB0282F543 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		45437BD042FB7800C855D16C /* import-valid.csv */ = {isa = PBXFileReference; path = "import-valid.csv"; sourceTree = "<group>"; };
 		4854B4C4018D537C91943785 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		49238730C624555885CDF9CD /* PersonalLedgerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalLedgerUITests.swift; sourceTree = "<group>"; };
@@ -195,6 +197,7 @@
 		7FC833FA79D3507BAFB42AF1 /* FavoriteCategoriesEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteCategoriesEditorView.swift; sourceTree = "<group>"; };
 		82183EBA25BFD043B6350DFC /* Money.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Money.swift; sourceTree = "<group>"; };
 		82E3EAD5E41DBB03126CAE1A /* TabularFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabularFile.swift; sourceTree = "<group>"; };
+		847B72E9B8C58B8FF3628BD6 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		854D3C303507E899F008FC5F /* TimeGrouping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeGrouping.swift; sourceTree = "<group>"; };
 		88034962BDED24B183990397 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		8957D208A4646D19103FFEAB /* TimeRangeControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeRangeControls.swift; sourceTree = "<group>"; };
@@ -487,6 +490,7 @@
 		C9E7BDE705EE2ADF335188A2 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				A77C7BC4A70539F3E4EEBB62 /* InfoPlist.strings */,
 				E53EBD6DD6531865293E3176 /* Assets.xcassets */,
 				5B019F80B0B8BA97A7DDFE02 /* Info.plist */,
 				60D9AEA42F844D275DDC3F37 /* Localizable.xcstrings */,
@@ -645,6 +649,7 @@
 			knownRegions = (
 				Base,
 				en,
+				"zh-Hans",
 			);
 			mainGroup = 84FEBA63BBAE49F001EA0BF6;
 			minimizedProjectReferenceProxies = 1;
@@ -679,6 +684,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				976D0329B710E45F339E6749 /* Assets.xcassets in Resources */,
+				46B623E2F44253ADE4A849E4 /* InfoPlist.strings in Resources */,
 				A603FA43BBB3D0585A6773B0 /* Localizable.xcstrings in Resources */,
 				32F6127E26DE629CC399F3C3 /* LocalizationFallback.json in Resources */,
 				CE71A5E24B92D8AE7B434C05 /* PrivacyInfo.xcprivacy in Resources */,
@@ -826,6 +832,18 @@
 		};
 /* End PBXTargetDependency section */
 
+/* Begin PBXVariantGroup section */
+		A77C7BC4A70539F3E4EEBB62 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				847B72E9B8C58B8FF3628BD6 /* en */,
+				41E7366BA7B1FCAB0282F543 /* zh-Hans */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin XCBuildConfiguration section */
 		07F76DD8382F4CCC39390E1D /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -869,7 +887,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -877,7 +895,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.1;
+				MARKETING_VERSION = 1.7.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;
@@ -996,7 +1014,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1004,7 +1022,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.1;
+				MARKETING_VERSION = 1.7.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;

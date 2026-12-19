@@ -12,7 +12,7 @@ struct EntryFlowView: View {
     @State private var recentCategories: [CategoryRecord] = []
     @State private var selectedRoot: CategoryRecord?
     @State private var selectedCategory: CategoryRecord?
-    @State private var isChoosingCategory = true
+    @State private var showCategoryPicker = false
 
     @State private var amountText = ""
     @State private var note = ""
@@ -111,12 +111,12 @@ struct EntryFlowView: View {
             }
         }
         .background(Color.ledgerCanvas.ignoresSafeArea())
-        .navigationDestination(isPresented: $showCategorySettings) {
-            CategoryListView()
-        }
         .task(id: app.dataVersion) { loadReferences() }
         .sheet(item: $activeSheet) { sheet in
             sheetContent(sheet)
+        }
+        .sheet(isPresented: $showCategoryPicker) {
+            categoryPickerSheet
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar {
@@ -133,12 +133,8 @@ struct EntryFlowView: View {
             topBar
             Divider()
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    if isChoosingCategory {
-                        categoryChooser
-                    } else {
-                        amountEditor
-                    }
+                LazyVStack(alignment: .leading, spacing: 14) {
+                    amountEditor
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
@@ -198,14 +194,6 @@ struct EntryFlowView: View {
 
     private var categoryChooser: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if selectedRoot == nil {
-                if !currentFavorites.isEmpty {
-                    favoritesSection
-                } else if !recentCategories.isEmpty {
-                    recentSection
-                }
-            }
-
             if let selectedRoot {
                 HStack(spacing: 8) {
                     Button {
@@ -225,9 +213,6 @@ struct EntryFlowView: View {
                 Text("选择「\(selectedRoot.name)」下的二级分类")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            } else {
-                Text("选择分类")
-                    .font(.headline)
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 16) {
@@ -247,6 +232,33 @@ struct EntryFlowView: View {
                     .padding(.vertical, 30)
             }
         }
+    }
+
+    private var categoryPickerSheet: some View {
+        NavigationStack {
+            ScrollView {
+                categoryChooser
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+            }
+            .background(Color.ledgerCanvas.ignoresSafeArea())
+            .navigationTitle("选择分类")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") {
+                        noteFocused = false
+                        showCategoryPicker = false
+                    }
+                    .accessibilityIdentifier("quickEntry.category.close")
+                }
+            }
+            .navigationDestination(isPresented: $showCategorySettings) {
+                CategoryListView()
+            }
+        }
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 
     private var favoritesSection: some View {
@@ -421,7 +433,7 @@ struct EntryFlowView: View {
     private func chooseCategory(_ category: CategoryRecord) {
         selectedCategory = category
         selectedRoot = nil
-        isChoosingCategory = false
+        showCategoryPicker = false
         errorMessage = nil
         noteFocused = false
     }
@@ -431,7 +443,7 @@ struct EntryFlowView: View {
         type = newType
         selectedCategory = nil
         selectedRoot = nil
-        isChoosingCategory = true
+        showCategoryPicker = false
         errorMessage = nil
         noteFocused = false
         justEvaluated = false
@@ -443,41 +455,56 @@ struct EntryFlowView: View {
 
     private var amountEditor: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let selectedCategory {
-                Button {
-                    isChoosingCategory = true
-                    noteFocused = false
-                    let parentId = selectedCategory.parentId
-                    selectedRoot = parentId.flatMap { allCategoryById[$0] }
-                } label: {
-                    HStack(spacing: 10) {
-                        CategoryIcon(category: selectedCategory, size: 40)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(categoryPath)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.primary)
-                            Text("点按更换分类")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("当前分类 \(categoryPath)，点按更换分类")
-                .accessibilityIdentifier("quickEntry.category")
+            if !currentFavorites.isEmpty {
+                favoritesSection
+            } else if !recentCategories.isEmpty {
+                recentSection
             }
-
+            categorySelector
             amountDisplay
             currencyEditor
             noteField
             secondaryTools
             keypad
         }
+    }
+
+    private var categorySelector: some View {
+        Button {
+            noteFocused = false
+            selectedRoot = selectedCategory?.parentId.flatMap { allCategoryById[$0] }
+            showCategoryPicker = true
+        } label: {
+            HStack(spacing: 10) {
+                if let selectedCategory {
+                    CategoryIcon(category: selectedCategory, size: 40)
+                } else {
+                    ZStack {
+                        Circle().fill(Color.accentColor.opacity(0.12))
+                        Image(systemName: "square.grid.2x2.fill")
+                            .font(.system(size: 18, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                    }
+                    .frame(width: 40, height: 44)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(selectedCategory == nil ? "选择分类" : categoryPath)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(selectedCategory == nil ? "点按选择分类" : "点按更换分类")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(selectedCategory == nil ? "选择分类" : "当前分类 \(categoryPath)，点按更换分类")
+        .accessibilityIdentifier("quickEntry.category")
     }
 
     private var currencyEditor: some View {
@@ -808,7 +835,7 @@ struct EntryFlowView: View {
         }
         guard let category = selectedCategory, category.type == type else {
             errorMessage = "请先选择当前收支类型下的具体分类。"
-            isChoosingCategory = true
+            showCategoryPicker = true
             return
         }
         let digits = CurrencyCatalog.fractionDigits(for: activeCurrency)

@@ -6,10 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
-## 1.6.1 — 2026-12-19
+## 1.7.1 — 2026-12-19
 
-- Fixed a real-device crash in the analytics trend chart. The scrollable chart used categorical string x-values and enabled chart scrolling even with a single bucket; Swift Charts could trap during a scroll-geometry update. The chart now plots a stable numeric bucket index, keeps the same labels/tap behavior, and only enables horizontal scrolling when there is more than one screenful of buckets.
-- No database schema, transaction, category, currency, backup or other business-data changes.
+- **One-page quick entry:** opening “记一笔” now stays on a live amount editor and keypad instead of a separate category-first screen. Favourite/recent category shortcuts sit above the amount; the current category is always a visible selector. Tapping it opens a large category sheet, and choosing a leaf returns directly to the same form with every field preserved.
+- Switching income/expense still clears the incompatible category, but keeps amount, date, note, tags and merchant, and no longer replaces the editor with a category grid. The four bottom tabs and back-to-origin behaviour are unchanged.
+- All affected UI flows were updated for the category sheet. No database schema or business-data changes.
+- Verification: 105 simulator unit tests + 43 UI tests passed. Release V1.7.1 installed and launched on the physical iPhone with an unchanged ledger; real-device V1.7.1 UI interaction remained blocked by the XCTest code-74 handshake/passcode timing gap.
 
 ## 1.7.0 — 2026-12-19
 
@@ -22,6 +24,11 @@ separately.
 - UX: search filters respond immediately (debounce only while typing a keyword); larger 44pt hit areas for compact controls; visible progress while creating/reading backups; custom icon decoding is cached; the analytics axis respects the active base currency.
 - Tests: added performance baselines for save/edit/backup and UI launch/scroll/search/resume metrics, plus async-equivalence, totals, tag-batch, grouping and icon-cache regression tests. See the V1.6 performance report.
 - Added a single-day analytics trend regression (week/month/year rendering, tap selection and horizontal swipes) and restored real-device XCUITest. The simulator suite is 105 unit + 43 UI tests; 11 targeted UI flows passed on the physical iPhone.
+
+## 1.6.1 — 2026-12-19
+
+- Fixed a real-device crash in the analytics trend chart. The scrollable chart used categorical string x-values and enabled chart scrolling even with a single bucket; Swift Charts could trap during a scroll-geometry update. The chart now plots a stable numeric bucket index, keeps the same labels/tap behavior, and only enables horizontal scrolling when there is more than one screenful of buckets.
+- No database schema, transaction, category, currency, backup or other business-data changes.
 
 ## 1.6.0 — 2026-12-18
 

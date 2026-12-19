@@ -68,6 +68,9 @@ final class PersonalLedgerUITests: XCTestCase {
     }
 
     private func chooseBreakfast(_ app: XCUIApplication) {
+        if !app.buttons["quickEntry.category.cat-expense-dining"].exists {
+            openCategoryPicker(app)
+        }
         let dining = app.buttons["quickEntry.category.cat-expense-dining"]
         XCTAssertTrue(dining.waitForExistence(timeout: 10))
         dining.tap()
@@ -76,6 +79,13 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(breakfast.waitForExistence(timeout: 5))
         breakfast.tap()
         XCTAssertTrue(app.buttons["quickEntry.key.1"].waitForExistence(timeout: 10))
+    }
+
+    private func openCategoryPicker(_ app: XCUIApplication) {
+        if app.buttons["quickEntry.category.close"].exists { return }
+        XCTAssertTrue(app.buttons["quickEntry.category"].waitForExistence(timeout: 10))
+        app.buttons["quickEntry.category"].tap()
+        XCTAssertTrue(app.buttons["quickEntry.category.close"].waitForExistence(timeout: 10))
     }
 
     private func tapAmount(_ text: String, app: XCUIApplication) {
@@ -152,11 +162,18 @@ final class PersonalLedgerUITests: XCTestCase {
         attach("05-manage")
 
         openEntry(app)
+        let categorySelector = app.buttons["quickEntry.category"]
+        XCTAssertTrue(categorySelector.waitForExistence(timeout: 10))
+        XCTAssertEqual(categorySelector.label, "选择分类")
+        attach("04a-entry-workspace")
+        openCategoryPicker(app)
         XCTAssertTrue(app.buttons["quickEntry.category.cat-expense-dining"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["quickEntry.categorySettings"].exists)
         XCTAssertFalse(app.buttons["quickEntry.template"].exists)
         XCTAssertFalse(app.buttons["quickEntry.category.system-category-expense-uncategorized"].exists)
         attach("04-entry-picker")
+        app.buttons["quickEntry.category.close"].tap()
+        XCTAssertTrue(app.buttons["quickEntry.back"].waitForExistence(timeout: 5))
         app.buttons["quickEntry.back"].tap()
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
     }
@@ -268,8 +285,9 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertNotEqual(app.buttons["quickEntry.key.date"].label, "今天")
 
         app.buttons["quickEntry.type.income"].tap()
+        XCTAssertTrue(app.buttons["quickEntry.category"].waitForExistence(timeout: 10))
+        openCategoryPicker(app)
         XCTAssertTrue(app.buttons["quickEntry.category.cat-income-salary"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons["quickEntry.amount"].exists)
         app.buttons["quickEntry.category.cat-income-salary"].tap()
         waitForLabel(app.staticTexts["quickEntry.amount"], "金额 12")
         XCTAssertEqual(app.textFields["quickEntry.note"].value as? String, "换类")
@@ -336,7 +354,10 @@ final class PersonalLedgerUITests: XCTestCase {
         openEntry(app)
         XCTAssertTrue(app.buttons["quickEntry.type.expense"].isSelected)
         app.buttons["quickEntry.type.income"].tap()
+        openCategoryPicker(app)
         XCTAssertTrue(app.buttons["quickEntry.category.cat-income-salary"].waitForExistence(timeout: 10))
+        app.buttons["quickEntry.category.close"].tap()
+        XCTAssertTrue(app.buttons["quickEntry.back"].waitForExistence(timeout: 5))
         app.buttons["quickEntry.back"].tap()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts["共 0 笔"].waitForExistence(timeout: 10))
@@ -651,6 +672,7 @@ final class PersonalLedgerUITests: XCTestCase {
         openTab("记一笔", app: app)
         XCTAssertTrue(app.buttons["quickEntry.type.expense"].waitForExistence(timeout: 10))
         app.buttons["quickEntry.type.income"].tap()
+        openCategoryPicker(app)
         let salary = app.buttons["quickEntry.category.cat-income-salary"]
         XCTAssertTrue(salary.waitForExistence(timeout: 10))
         salary.tap()

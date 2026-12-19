@@ -7,6 +7,7 @@
 - [Custom Backup and Merge Restore](custom-backup-and-merge-restore.md)
 - [V1.6 Performance & UX Optimization Report](performance-and-ux-report-v1.6.md)
 - [V1.6.1 Real-Device Acceptance Report](v1.6.1-device-acceptance-report.md)
+- [V1.7.0 Bookkeeping-first Home and Entry](v1.7.0-bookkeeping-first-ui.md)
 - [Architecture & maintainer map](../ARCHITECTURE.md)
 - [UX Interaction Specification V1.3](ux-interaction-spec-v1.3.md) — full interaction rules through v1.3; see the v1.4/v1.5 feature notes above
 - [UX Interaction Specification V1.2](ux-interaction-spec-v1.2.md) — previous version, kept for history

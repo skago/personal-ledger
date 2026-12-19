@@ -47,7 +47,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-当前 iOS 模拟器完整回归：**105 个单元测试 + 42 个 UI 测试**（37 个功能流程 + 5 个性能流程）全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。实测基线与待办真机验证见 [V1.6 性能与用户体验优化报告](docs/performance-and-ux-report-v1.6.zh-CN.md)。
+当前 iOS 模拟器完整回归：**105 个单元测试 + 43 个 UI 测试**（38 个功能流程 + 5 个性能流程）全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。实测基线与待办真机验证见 [V1.6 性能与用户体验优化报告](docs/performance-and-ux-report-v1.6.zh-CN.md)。
 
 ```bash
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
@@ -83,7 +83,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 ## 当前边界
 
-- 当前版本 **1.6.1 (Build 9)**，schema v7。V1.6.1 修复真实设备统计趋势图的 Swift Charts 崩溃，详见 [V1.6.1 真机验收报告](docs/v1.6.1-device-acceptance-report.zh-CN.md)。
+- 当前版本 **1.7.0 (Build 10)**，schema v7。V1.7.0 精修“记账优先”的首页与快捷记账流程；V1.6.1 修复真实设备统计趋势图的 Swift Charts 崩溃，详见 [V1.6.1 真机验收报告](docs/v1.6.1-device-acceptance-report.zh-CN.md)。
 - 汇率为**手动维护**，不自动联网取汇率；`Domain/CurrencyModels.swift` 里只预留了未来 provider 接口。
 - 旧 CSV/XLSX 导入与 CSV 导出代码及测试为兼容保留，当前没有用户入口。
 - 没有云同步或账号系统；自动备份是快照，不是多设备合并。文件夹备份依赖系统“文件”选择器（iCloud Drive 或第三方云盘），各家 provider 的兼容性需要在真机确认。

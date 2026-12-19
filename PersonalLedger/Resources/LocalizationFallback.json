@@ -60,7 +60,7 @@
   "全部收起": "Collapse all",
   "全部数据保存在这台设备的 App 沙盒中。删除 App 可能丢失本地数据，请定期主动备份。": "All data is stored in this app’s sandbox on this device. Deleting the app may erase local data, so back up regularly.",
   "全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。": "All stats and details are calculated in real time from local transactions. Net = income − expenses; it is not your account balance.",
-  "共 %arg 笔": "%arg transactions",
+  "共 %arg 笔": "Entries: %arg",
   "关于 Personal Ledger": "About Personal Ledger",
   "关闭后将把 %arg 条疑似重复也照常导入。疑似重复只作提示，不自动删除。": "If turned off, %arg possible duplicates will also be imported as usual. Possible duplicates are only a hint and are never deleted automatically.",
   "其余异常未展开。请修正源文件后再次导入。": "Other invalid records aren’t shown. Fix the source file and import again.",
@@ -900,5 +900,6 @@
   "更多，含分类统计": "More, including category statistics",
   "更多": "More",
   "正在生成备份…": "Creating backup…",
-  "正在读取备份…": "Reading backup…"
+  "正在读取备份…": "Reading backup…",
+  "最近使用": "Recent"
 }

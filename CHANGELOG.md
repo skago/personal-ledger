@@ -11,11 +11,17 @@ separately.
 - Fixed a real-device crash in the analytics trend chart. The scrollable chart used categorical string x-values and enabled chart scrolling even with a single bucket; Swift Charts could trap during a scroll-geometry update. The chart now plots a stable numeric bucket index, keeps the same labels/tap behavior, and only enables horizontal scrolling when there is more than one screenful of buckets.
 - No database schema, transaction, category, currency, backup or other business-data changes.
 
-## Unreleased
+## 1.7.0 — 2026-12-19
 
+- Bookkeeping-first Home: a warm paper canvas, compact inline title, a single summary surface, search/grouping controls in the navigation bar, a prominent accent “记一笔” action, one-line day totals that omit zero and redundant values, a shorter detail line, and no decorative row chevrons. Base-currency rows no longer repeat the currency symbol; foreign-currency rows keep their original currency label.
+- Faster quick entry: the ISO currency code sits beside a lighter amount display instead of inside it; keypad and helper typography are larger and easier to tap; redundant category instructions are removed. When no favourite categories are configured, up to five recently used categories appear as one-tap shortcuts.
+- English Home: the visible entry count now uses the localized runtime template (`Entries: N`) instead of interpolation falling back to Chinese.
+- Feedback: longer toast explanations now remain on screen for 3.5 seconds, so a message about a newly saved entry being outside the current filter stays readable after the tab transition.
+- Typography stays entirely on the system SF Pro / PingFang SC stack. No bundled, downloaded, or third-party fonts or design assets were added. No database schema, transaction, category, currency, backup, or other business-data changes.
 - Performance and stability: screen reads, statistics and JSON backup/restore work run off the main thread with cancellation; analytics caches its base/bucket/detail queries; the home grouping list renders recursively without a flattened copy; grouping/date parsing and the Me overview avoid repeated work. Database schema remains v7.
 - UX: search filters respond immediately (debounce only while typing a keyword); larger 44pt hit areas for compact controls; visible progress while creating/reading backups; custom icon decoding is cached; the analytics axis respects the active base currency.
 - Tests: added performance baselines for save/edit/backup and UI launch/scroll/search/resume metrics, plus async-equivalence, totals, tag-batch, grouping and icon-cache regression tests. See the V1.6 performance report.
+- Added a single-day analytics trend regression (week/month/year rendering, tap selection and horizontal swipes) and restored real-device XCUITest. The simulator suite is 105 unit + 43 UI tests; 11 targeted UI flows passed on the physical iPhone.
 
 ## 1.6.0 — 2026-12-18
 

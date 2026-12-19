@@ -89,7 +89,7 @@ final class LocalizationV13Tests: XCTestCase {
         defer { L10n.locale = previous }
         XCTAssertEqual(L10n.localized("明细"), "Transactions")
         XCTAssertEqual(L10n.localized("支出"), "Expense")
-        XCTAssertEqual(L10n.localized("共 16 笔"), "16 transactions")
+        XCTAssertEqual(L10n.localized("共 16 笔"), "Entries: 16")
         XCTAssertEqual(L10n.localized("已记录 ¥25.50，可在账单详情中继续修改"),
                        "Recorded ¥25.50. You can still edit it in the transaction details.")
         XCTAssertEqual(L10n.localized("还没有被翻译的文本"), "还没有被翻译的文本")

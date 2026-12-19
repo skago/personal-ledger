@@ -616,7 +616,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg transactions"
+            "value": "Entries: %arg"
           }
         }
       }
@@ -9017,6 +9017,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reading backup…"
+          }
+        }
+      }
+    },
+    "最近使用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent"
           }
         }
       }

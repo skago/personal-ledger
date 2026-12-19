@@ -734,6 +734,54 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["analytics.trend.chart"].exists)
     }
 
+    func testAnalyticsSingleBucketTrendChartOpensAndSelectsWithoutCrashing() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("图表", app: app)
+        XCTAssertTrue(app.buttons["analytics.periodTitle"].waitForExistence(timeout: 10))
+
+        // Narrow the trend to one day so the chart has the single-bucket shape
+        // that used to trap inside Swift Charts' scroll geometry update.
+        let components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let year = "\(components.year!)年"
+        let month = "\(components.month!)月"
+        let day = "\(components.day!)日"
+        app.buttons["analytics.periodTitle"].tap()
+        XCTAssertTrue(app.navigationBars["选择时间范围"].waitForExistence(timeout: 10))
+        app.buttons["timeRange.kind.custom"].tap()
+        for (buttonId, title) in [
+            ("timeRange.custom.start", "开始日期"),
+            ("timeRange.custom.end", "结束日期")
+        ] {
+            app.buttons[buttonId].tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10))
+            XCTAssertGreaterThanOrEqual(app.pickerWheels.count, 3)
+            app.pickerWheels.element(boundBy: 0).adjust(toPickerWheelValue: year)
+            app.pickerWheels.element(boundBy: 1).adjust(toPickerWheelValue: month)
+            app.pickerWheels.element(boundBy: 2).adjust(toPickerWheelValue: day)
+            app.buttons["\(buttonId).confirm"].tap()
+            XCTAssertTrue(app.navigationBars["选择时间范围"].waitForExistence(timeout: 10))
+        }
+        XCTAssertTrue(app.buttons["timeRange.apply"].isEnabled)
+        app.buttons["timeRange.apply"].tap()
+        XCTAssertTrue(app.buttons["analytics.periodTitle"].waitForExistence(timeout: 10))
+
+        let chart = app.descendants(matching: .any)["analytics.trend.chart"]
+        XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        for granularity in ["week", "month", "year"] {
+            app.buttons["analytics.trend.\(granularity)"].tap()
+            XCTAssertTrue(chart.waitForExistence(timeout: 5))
+        }
+        chart.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["analytics.trend.selection"]
+            .waitForExistence(timeout: 5))
+        app.buttons["analytics.trend.clearSelection"].tap()
+        chart.swipeLeft()
+        chart.swipeRight()
+        XCTAssertTrue(chart.exists)
+        attach("24-analytics-single-bucket")
+    }
+
     func testAnalyticsCategoryScopeAndChartToggle() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))

@@ -53,8 +53,24 @@ struct LedgerHomeView: View {
             }
         }
         .navigationTitle("明细")
-        .navigationBarTitleDisplayMode(.large)
-        .background(Color(uiColor: .systemBackground))
+        .navigationBarTitleDisplayMode(.inline)
+        .background(Color.ledgerCanvas.ignoresSafeArea())
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button {
+                    router.openSearch(range.searchFilter())
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                        .font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("搜索账单")
+                .accessibilityIdentifier("home.search")
+                groupingMenu
+            }
+        }
         .task(id: RefreshKey(range: range, version: app.dataVersion)) {
             await load()
         }
@@ -86,30 +102,17 @@ struct LedgerHomeView: View {
     private var billList: some View {
         List {
             Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 0) {
-                        TimeRangeBar(
-                            selection: $range,
-                            allStart: allDataStart,
-                            allEnd: allDataEnd,
-                            allowedKinds: HomeTimeRangePreference.allowedKinds,
-                            titleIdentifier: "home.monthPicker",
-                            previousIdentifier: "home.previousMonth",
-                            nextIdentifier: "home.nextMonth"
-                        )
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Button {
-                            router.openSearch(range.searchFilter())
-                        } label: {
-                            Image(systemName: "magnifyingglass")
-                                .font(.body.weight(.semibold))
-                                .frame(width: 44, height: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("搜索账单")
-                        .accessibilityIdentifier("home.search")
-                    }
+                VStack(alignment: .leading, spacing: 10) {
+                    TimeRangeBar(
+                        selection: $range,
+                        allStart: allDataStart,
+                        allEnd: allDataEnd,
+                        allowedKinds: HomeTimeRangePreference.allowedKinds,
+                        titleIdentifier: "home.monthPicker",
+                        previousIdentifier: "home.previousMonth",
+                        nextIdentifier: "home.nextMonth"
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     SummaryHeader(
                         incomeMinor: incomeMinor, expenseMinor: expenseMinor,
                         netMinor: incomeMinor - expenseMinor,
@@ -121,20 +124,39 @@ struct LedgerHomeView: View {
                         UnconvertedCurrencySummary(buckets: unconvertedBuckets)
                     }
                     typeFilterBar
-                    Divider()
-                    HStack(spacing: 8) {
-                        Text("账单明细")
-                            .font(.headline)
-                        Text("共 \(visibleDetails.count) 笔")
-                            .font(.caption)
+                    HStack(spacing: 10) {
+                        Text(L10n.localized("共 \(visibleDetails.count) 笔"))
+                            .font(.footnote.weight(.medium))
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("home.count")
-                        Spacer()
-                        groupingMenu
+                        Spacer(minLength: 8)
+                        Button {
+                            router.openNewEntry()
+                        } label: {
+                            Label("记一笔", systemImage: "plus")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 38)
+                                .background(Color.accentColor, in: Capsule())
+                                .frame(minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("home.addTransaction")
                     }
                 }
-                .padding(.top, 4)
-                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 4, trailing: 16))
+                .padding(.horizontal, 14)
+                .padding(.vertical, 12)
+                .background(
+                    Color.ledgerHeroSurface,
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous)
+                )
+                .overlay {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .stroke(Color.ledgerHeroBorder, lineWidth: 1)
+                }
+                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }
@@ -175,6 +197,7 @@ struct LedgerHomeView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .background(Color.ledgerCanvas)
         .listSectionSpacing(8)
         .refreshable { await load() }
     }
@@ -194,13 +217,10 @@ struct LedgerHomeView: View {
         } label: {
             Text(L10n.localized(title))
                 .font(.subheadline.weight(selected ? .semibold : .regular))
-                .foregroundStyle(selected ? Color.accentColor : Color.primary)
+                .foregroundStyle(selected ? Color.white : Color.primary)
                 .frame(maxWidth: .infinity, minHeight: 34)
-                .background(selected ? Color.accentColor.opacity(0.13) : Color(uiColor: .secondarySystemBackground),
+                .background(selected ? Color.accentColor : Color.ledgerFill,
                             in: Capsule())
-                .overlay {
-                    Capsule().stroke(selected ? Color.accentColor.opacity(0.32) : Color.clear, lineWidth: 1)
-                }
                 // Keep the compact capsule look while meeting the 44pt hit target.
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -377,6 +397,7 @@ private struct LedgerTransactionFlowRow: View {
             TransactionRowView(detail: detail)
         }
         .buttonStyle(.plain)
+        .navigationLinkIndicatorVisibility(.hidden)
         .listRowInsets(EdgeInsets(top: 7, leading: 16 + CGFloat(depth) * 12, bottom: 7, trailing: 16))
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)
@@ -422,39 +443,38 @@ private struct TimeGroupHeaderRow: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    if depth > 0 {
-                        RoundedRectangle(cornerRadius: 1)
-                            .fill(Color.secondary.opacity(0.25))
-                            .frame(width: 2, height: 14)
-                            .accessibilityHidden(true)
-                    }
-                    Text(node.title)
-                        .font(depth == 0 ? .subheadline.weight(.semibold) : .footnote.weight(.medium))
-                        .foregroundStyle(depth == 0 ? Color.primary : Color.secondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 4)
-                    Text("\(node.count) 笔")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+            HStack(alignment: .center, spacing: 8) {
+                if depth > 0 {
+                    RoundedRectangle(cornerRadius: 1)
+                        .fill(Color.secondary.opacity(0.25))
+                        .frame(width: 2, height: 14)
+                        .accessibilityHidden(true)
                 }
-                HStack(spacing: 10) {
-                    aggregate("收", amount: node.incomeMinor, sign: "+", tint: .ledgerIncome)
-                    aggregate("支", amount: node.expenseMinor, sign: "-", tint: .ledgerExpense)
-                    Spacer(minLength: 2)
-                    Text("净额 \(netText)")
-                        .font(.caption2)
-                        .foregroundStyle(.primary)
+                Text(node.title)
+                    .font(depth == 0 ? .subheadline.weight(.medium) : .footnote.weight(.medium))
+                    .foregroundStyle(depth == 0 ? Color.primary : Color.secondary)
+                    .lineLimit(1)
+                Spacer(minLength: 6)
+                if node.incomeMinor > 0 {
+                    Text("+\(Money.grouped(node.incomeMinor))")
+                        .font(.footnote.weight(.medium))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ledgerIncome)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.75)
                 }
+                if node.expenseMinor > 0 {
+                    Text("-\(Money.grouped(node.expenseMinor))")
+                        .font(.footnote.weight(.medium))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.ledgerExpense)
+                        .lineLimit(1)
+                }
+                Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.tertiary)
             }
             .padding(.leading, CGFloat(depth) * 12)
-            .padding(.vertical, 4)
+            .padding(.vertical, 7)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -463,26 +483,47 @@ private struct TimeGroupHeaderRow: View {
         .accessibilityHint("点按\(isCollapsed ? "展开" : "折叠")")
         .accessibilityIdentifier("home.group.\(node.id)")
     }
-
-    private func aggregate(_ title: String, amount: Int64, sign: String, tint: Color) -> some View {
-        Text("\(title) \(sign)\(Money.currency(amount))")
-            .font(.caption2)
-            .foregroundStyle(tint)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
-    }
 }
 
 struct TransactionRowView: View {
     let detail: TransactionDetails
 
-    private var subline: String {
-        var parts: [String] = []
+    private var subline: String? {
+        let merchant = detail.transaction.merchant?.nilIfBlank
+        let note = detail.transaction.note?.nilIfBlank
+        if let merchant, let note { return "\(merchant) · \(note)" }
+        if let note { return note }
+        if let merchant { return merchant }
+        if !detail.tags.isEmpty {
+            return detail.tags.map { "#\($0.name)" }.joined(separator: " ")
+        }
+        return nil
+    }
+
+    /// The visible row is deliberately short, but VoiceOver still gets every
+    /// field that used to be crammed into the visible caption.
+    private var fullAccessibilityLabel: String {
+        var parts = [detail.category.name]
         if let parent = detail.parentCategoryName { parts.append(parent) }
         if let merchant = detail.transaction.merchant?.nilIfBlank { parts.append(merchant) }
         if let note = detail.transaction.note?.nilIfBlank { parts.append(note) }
-        if !detail.tags.isEmpty { parts.append(detail.tags.map { "#\($0.name)" }.joined(separator: " ")) }
-        return parts.joined(separator: " · ")
+        if !detail.tags.isEmpty {
+            parts.append(detail.tags.map { "#\($0.name)" }.joined(separator: " "))
+        }
+        let amount = Money.signedCurrency(
+            detail.transaction.amountMinor,
+            type: detail.transaction.type,
+            currencyCode: detail.transaction.effectiveOriginalCurrency
+        )
+        parts.append("\(L10n.localized(detail.transaction.type.title)) \(amount)")
+        if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
+            if let base = detail.transaction.statisticalBaseMinor {
+                parts.append("≈ \(Money.currency(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
+            } else {
+                parts.append(L10n.localized("未换算"))
+            }
+        }
+        return parts.joined(separator: "，")
     }
 
     var body: some View {
@@ -492,9 +533,9 @@ struct TransactionRowView: View {
                 Text(detail.category.name)
                     .font(.body.weight(.medium))
                     .foregroundStyle(.primary)
-                if !subline.isEmpty {
+                if let subline {
                     Text(subline)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -502,18 +543,20 @@ struct TransactionRowView: View {
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
                 MoneyText(minor: detail.transaction.amountMinor,
-                          type: detail.transaction.type, style: .signedCurrency,
-                          font: .body, weight: .semibold,
+                          type: detail.transaction.type,
+                          style: detail.transaction.effectiveOriginalCurrency == detail.transaction.effectiveBaseCurrency
+                            ? .compact : .signedCurrency,
+                          font: .body, weight: .medium,
                           currencyCode: detail.transaction.effectiveOriginalCurrency)
                 if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
                     if let base = detail.transaction.statisticalBaseMinor {
                         Text("≈ \(Money.currency(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
-                            .font(.caption2)
+                            .font(.caption)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("transaction.baseAmount.\(detail.transaction.id)")
                     } else {
                         Text("未换算")
-                            .font(.caption2.weight(.medium))
+                            .font(.caption.weight(.medium))
                             .foregroundStyle(.orange)
                             .accessibilityIdentifier("transaction.unconverted.\(detail.transaction.id)")
                     }
@@ -522,6 +565,7 @@ struct TransactionRowView: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(fullAccessibilityLabel)
         .accessibilityIdentifier("transaction.row.\(detail.transaction.id)")
     }
 }

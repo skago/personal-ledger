@@ -9,6 +9,7 @@ struct EntryFlowView: View {
     @State private var type: TransactionType = .expense
     @State private var categories: [CategoryRecord] = []
     @State private var favorites: [CategoryRecord] = []
+    @State private var recentCategories: [CategoryRecord] = []
     @State private var selectedRoot: CategoryRecord?
     @State private var selectedCategory: CategoryRecord?
     @State private var isChoosingCategory = true
@@ -66,10 +67,9 @@ struct EntryFlowView: View {
         amountText.contains("+") || amountText.contains("-")
     }
 
-    private var displayAmount: String {
+    private var amountValueText: String {
         let digits = CurrencyCatalog.fractionDigits(for: activeCurrency)
-        let value = amountText.isEmpty ? Money.decimalString(0, fractionDigits: digits) : amountText
-        return "\(activeCurrency) \(value)"
+        return amountText.isEmpty ? Money.decimalString(0, fractionDigits: digits) : amountText
     }
 
     private var dateKeyTitle: String {
@@ -110,7 +110,7 @@ struct EntryFlowView: View {
                 content
             }
         }
-        .background(Color(uiColor: .systemBackground))
+        .background(Color.ledgerCanvas.ignoresSafeArea())
         .navigationDestination(isPresented: $showCategorySettings) {
             CategoryListView()
         }
@@ -141,7 +141,7 @@ struct EntryFlowView: View {
                     }
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 12)
+                .padding(.top, 8)
                 .padding(.bottom, 30)
             }
             .scrollDismissesKeyboard(.interactively)
@@ -191,15 +191,19 @@ struct EntryFlowView: View {
             }
         }
         .padding(3)
-        .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+        .background(Color.ledgerFill, in: Capsule())
     }
 
     // MARK: - Category chooser
 
     private var categoryChooser: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if selectedRoot == nil && !currentFavorites.isEmpty {
-                favoritesSection
+            if selectedRoot == nil {
+                if !currentFavorites.isEmpty {
+                    favoritesSection
+                } else if !recentCategories.isEmpty {
+                    recentSection
+                }
             }
 
             if let selectedRoot {
@@ -224,9 +228,6 @@ struct EntryFlowView: View {
             } else {
                 Text("选择分类")
                     .font(.headline)
-                Text(type == .expense ? "先选一级分类，再选具体二级分类；没有子类的可直接选择。" : "选择一个收入分类。")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 16) {
@@ -294,6 +295,46 @@ struct EntryFlowView: View {
         }
     }
 
+    private var recentSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("最近使用")
+                .font(.subheadline.weight(.semibold))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(recentCategories) { category in
+                        Button {
+                            chooseCategory(category)
+                        } label: {
+                            HStack(spacing: 5) {
+                                if let filename = category.customIcon,
+                                   let image = app.categoryIcons.image(named: filename) {
+                                    Image(uiImage: image)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: 18, height: 18)
+                                        .clipShape(Circle())
+                                } else {
+                                    Image(systemName: LedgerSymbols.validName(category.icon, fallback: "tag.fill"))
+                                        .font(.caption.weight(.semibold))
+                                }
+                                Text(category.name)
+                                    .font(.footnote.weight(.medium))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(Color(hex: category.color))
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 36)
+                            .background(Color(hex: category.color).opacity(0.12), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("最近使用 \(category.name)")
+                        .accessibilityIdentifier("quickEntry.recent.\(category.id)")
+                    }
+                }
+            }
+        }
+    }
+
     private var categorySettingsCell: some View {
         Button {
             noteFocused = false
@@ -301,7 +342,7 @@ struct EntryFlowView: View {
         } label: {
             VStack(spacing: 7) {
                 ZStack {
-                    Circle().fill(Color(uiColor: .tertiarySystemFill))
+                    Circle().fill(Color.ledgerFill)
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundStyle(.secondary)
@@ -333,7 +374,7 @@ struct EntryFlowView: View {
             VStack(spacing: 7) {
                 ZStack {
                     Circle()
-                        .fill(isSelected ? Color.accentColor : Color(uiColor: .secondarySystemBackground))
+                        .fill(isSelected ? Color.accentColor : Color.ledgerFill)
                     if let filename = category.customIcon, let image = app.categoryIcons.image(named: filename) {
                         Image(uiImage: image)
                             .resizable()
@@ -349,10 +390,10 @@ struct EntryFlowView: View {
                 .frame(width: 54, height: 54)
                 HStack(spacing: 2) {
                     Text(category.name)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.68)
+                        .minimumScaleFactor(0.82)
                     if !children.isEmpty {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 8, weight: .bold))
@@ -394,6 +435,7 @@ struct EntryFlowView: View {
         errorMessage = nil
         noteFocused = false
         justEvaluated = false
+        refreshRecentCategories()
         // Amount, date, note, tags and merchant deliberately stay in the form.
     }
 
@@ -415,7 +457,7 @@ struct EntryFlowView: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.primary)
                             Text("点按更换分类")
-                                .font(.caption2)
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -448,11 +490,11 @@ struct EntryFlowView: View {
                     HStack(spacing: 5) {
                         Image(systemName: "banknote")
                         Text(activeCurrency).font(.subheadline.weight(.semibold)).monospaced()
-                        Image(systemName: "chevron.down").font(.caption2)
+                        Image(systemName: "chevron.down").font(.caption)
                     }
                     .padding(.horizontal, 10)
                     .frame(minHeight: 36)
-                    .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+                    .background(Color.ledgerFill, in: Capsule())
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -481,12 +523,12 @@ struct EntryFlowView: View {
             }
             if activeCurrency != baseCurrency && exchangeRateText.trimmed.isEmpty {
                 Text("未设置汇率：将按未换算保存，不计入基准货币合计。")
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(.orange)
                     .accessibilityIdentifier("quickEntry.rateMissing")
             } else if activeCurrency != baseCurrency {
                 Text("汇率仅用于这笔账单；保存后会记住为此基准货币的常用汇率。")
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
@@ -521,14 +563,20 @@ struct EntryFlowView: View {
                 .frame(minWidth: 44, minHeight: 32)
                 .accessibilityIdentifier("quickEntry.key.clear")
             }
-            Text(displayAmount)
-                .font(.system(size: 43, weight: .semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.45)
-                .foregroundStyle(errorMessage == nil ? Color.primary : Color.red)
-                .accessibilityLabel("金额 \(amountText.isEmpty ? "0" : amountText)")
-                .accessibilityIdentifier("quickEntry.amount")
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(activeCurrency)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(amountValueText)
+                    .font(.system(size: 44, weight: .medium, design: .rounded))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .foregroundStyle(errorMessage == nil ? Color.primary : Color.red)
+                    .accessibilityLabel("金额 \(amountText.isEmpty ? "0" : amountText)")
+                    .accessibilityIdentifier("quickEntry.amount")
+            }
             if let errorMessage {
                 Text(L10n.localized(errorMessage))
                     .font(.caption)
@@ -537,11 +585,11 @@ struct EntryFlowView: View {
                     .accessibilityIdentifier("quickEntry.error")
             } else if isEnteringExpression {
                 Text("支持 + − 算式；点右下角「=」结算")
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(.tertiary)
             } else {
                 Text("输入金额或算式，点「完成」保存")
-                    .font(.caption2)
+                    .font(.caption)
                     .foregroundStyle(.tertiary)
             }
         }
@@ -560,7 +608,7 @@ struct EntryFlowView: View {
         }
         .padding(.horizontal, 12)
         .frame(minHeight: 44)
-        .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.ledgerFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
     private var secondaryTools: some View {
@@ -582,7 +630,7 @@ struct EntryFlowView: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: LedgerSymbols.validName(icon, fallback: "tag"))
-                    .font(.caption2)
+                    .font(.caption)
                 Text(L10n.localized(title))
                     .font(.caption.weight(.medium))
                     .lineLimit(1)
@@ -590,7 +638,7 @@ struct EntryFlowView: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, 9)
             .frame(minHeight: 34)
-            .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+            .background(Color.ledgerFill, in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(id)
@@ -659,16 +707,16 @@ struct EntryFlowView: View {
     }
 
     private func keycap(title: String, id: String, font: Font = .title3.weight(.medium),
-                        foreground: Color = .primary, background: Color = Color(uiColor: .secondarySystemBackground),
+                        foreground: Color = .primary, background: Color = Color.ledgerFill,
                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(L10n.localized(title))
                 .font(font)
                 .lineLimit(1)
-                .minimumScaleFactor(0.65)
+                .minimumScaleFactor(0.8)
                 .foregroundStyle(foreground)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(background, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -827,6 +875,7 @@ struct EntryFlowView: View {
             categories = try app.categories.fetchAll()
             allTags = try app.tags.fetchAll()
             favorites = try app.categories.fetchFavoriteCategories()
+            refreshRecentCategories()
             if currencyCode.isEmpty { currencyCode = baseCurrency }
             loadError = nil
             loading = false
@@ -842,6 +891,10 @@ struct EntryFlowView: View {
             if categories.isEmpty { loadError = error.localizedDescription }
             loading = false
         }
+    }
+
+    private func refreshRecentCategories() {
+        recentCategories = (try? app.transactions.recentCategories(type: type, limit: 5)) ?? []
     }
 
     @ViewBuilder

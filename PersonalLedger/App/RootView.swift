@@ -68,7 +68,9 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.2), value: app.toastToken)
         .task(id: app.toastToken) {
             guard let message = app.toastMessage else { return }
-            try? await Task.sleep(nanoseconds: 2_300_000_000)
+            // A filter explanation is longer than a two-word confirmation.
+            // Keep it readable after the tab transition has finished.
+            try? await Task.sleep(nanoseconds: 3_500_000_000)
             guard !Task.isCancelled, app.toastMessage == message else { return }
             app.toastMessage = nil
         }

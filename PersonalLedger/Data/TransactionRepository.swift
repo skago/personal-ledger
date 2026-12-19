@@ -12,18 +12,28 @@ struct TransactionRepository {
         try manager.read { db in try LedgerTransaction.fetchCount(db) }
     }
 
+    func totalCountAsync() async throws -> Int {
+        try await manager.read { db in try LedgerTransaction.fetchCount(db) }
+    }
+
     func dateRange() throws -> (first: DateOnly, last: DateOnly)? {
-        try manager.read { db in
-            guard let firstString = try String.fetchOne(
-                db, sql: "SELECT MIN(transaction_date) FROM transactions"
-            ),
-                  let lastString = try String.fetchOne(
-                db, sql: "SELECT MAX(transaction_date) FROM transactions"
-            ),
-                  let first = DateOnly(string: firstString),
-                  let last = DateOnly(string: lastString) else { return nil }
-            return (first, last)
-        }
+        try manager.read { db in try Self.dateRange(db) }
+    }
+
+    func dateRangeAsync() async throws -> (first: DateOnly, last: DateOnly)? {
+        try await manager.read { db in try Self.dateRange(db) }
+    }
+
+    private static func dateRange(_ db: Database) throws -> (first: DateOnly, last: DateOnly)? {
+        guard let firstString = try String.fetchOne(
+            db, sql: "SELECT MIN(transaction_date) FROM transactions"
+        ),
+              let lastString = try String.fetchOne(
+            db, sql: "SELECT MAX(transaction_date) FROM transactions"
+        ),
+              let first = DateOnly(string: firstString),
+              let last = DateOnly(string: lastString) else { return nil }
+        return (first, last)
     }
 
     func fetchAll(inMonthOf anchor: DateOnly) throws -> [TransactionDetails] {
@@ -210,61 +220,87 @@ struct TransactionRepository {
 
     func search(filter: SearchFilter, limit: Int = 80, offset: Int = 0) throws -> SearchResultPage {
         try manager.read { db in
-            let built = Self.whereClause(filter, db: db)
-            let aggregate = try Row.fetchOne(
-                db,
-                sql: """
-                    SELECT COUNT(*) AS count,
-                           COALESCE(SUM(CASE WHEN t.type = 'income' THEN \(Self.convertedBaseSQL) ELSE 0 END), 0) AS income,
-                           COALESCE(SUM(CASE WHEN t.type = 'expense' THEN \(Self.convertedBaseSQL) ELSE 0 END), 0) AS expense
-                    FROM transactions t
-                    WHERE \(built.sql)
-                    """,
-                arguments: StatementArguments(built.arguments)
-            )
-            let total = aggregate?["count"] as Int? ?? 0
-            let unconverted = try Self.unconvertedBuckets(db: db, whereSQL: built.sql,
-                                                            arguments: built.arguments)
-            guard total > 0 else {
-                return SearchResultPage(items: [], totalCount: 0, incomeMinor: 0,
-                                        expenseMinor: 0, hasMore: false, unconverted: unconverted)
-            }
-            var pageArguments = built.arguments
-            pageArguments.append(max(1, limit))
-            pageArguments.append(max(0, offset))
-            let ids = try String.fetchAll(
-                db,
-                sql: """
-                    SELECT t.id FROM transactions t
-                    WHERE \(built.sql)
-                    ORDER BY \(Self.orderClause(filter.sort))
-                    LIMIT ? OFFSET ?
-                    """,
-                arguments: StatementArguments(pageArguments)
-            )
-            let items = try Self.details(db, ids: ids)
-            return SearchResultPage(
-                items: items,
-                totalCount: total,
-                incomeMinor: aggregate?["income"] as Int64? ?? 0,
-                expenseMinor: aggregate?["expense"] as Int64? ?? 0,
-                hasMore: offset + items.count < total,
-                unconverted: unconverted
-            )
+            try Self.searchPage(db, filter: filter, limit: limit, offset: offset)
         }
+    }
+
+    func searchAsync(filter: SearchFilter, limit: Int = 80,
+                     offset: Int = 0) async throws -> SearchResultPage {
+        try await manager.read { db in
+            try Self.searchPage(db, filter: filter, limit: limit, offset: offset)
+        }
+    }
+
+    private static func searchPage(_ db: Database, filter: SearchFilter,
+                                   limit: Int, offset: Int) throws -> SearchResultPage {
+        let built = whereClause(filter, db: db)
+        let aggregate = try Row.fetchOne(
+            db,
+            sql: """
+                SELECT COUNT(*) AS count,
+                       COALESCE(SUM(CASE WHEN t.type = 'income' THEN \(convertedBaseSQL) ELSE 0 END), 0) AS income,
+                       COALESCE(SUM(CASE WHEN t.type = 'expense' THEN \(convertedBaseSQL) ELSE 0 END), 0) AS expense
+                FROM transactions t
+                WHERE \(built.sql)
+                """,
+            arguments: StatementArguments(built.arguments)
+        )
+        let total = aggregate?["count"] as Int? ?? 0
+        let unconverted = try unconvertedBuckets(db: db, whereSQL: built.sql,
+                                                  arguments: built.arguments)
+        guard total > 0 else {
+            return SearchResultPage(items: [], totalCount: 0, incomeMinor: 0,
+                                    expenseMinor: 0, hasMore: false, unconverted: unconverted)
+        }
+        var pageArguments = built.arguments
+        pageArguments.append(max(1, limit))
+        pageArguments.append(max(0, offset))
+        let ids = try String.fetchAll(
+            db,
+            sql: """
+                SELECT t.id FROM transactions t
+                WHERE \(built.sql)
+                ORDER BY \(orderClause(filter.sort))
+                LIMIT ? OFFSET ?
+                """,
+            arguments: StatementArguments(pageArguments)
+        )
+        let items = try details(db, ids: ids)
+        return SearchResultPage(
+            items: items,
+            totalCount: total,
+            incomeMinor: aggregate?["income"] as Int64? ?? 0,
+            expenseMinor: aggregate?["expense"] as Int64? ?? 0,
+            hasMore: offset + items.count < total,
+            unconverted: unconverted
+        )
     }
 
     /// Unpaginated details for CSV export of the current search result.
     func allDetails(matching filter: SearchFilter) throws -> [TransactionDetails] {
-        try manager.read { db in
-            let built = Self.whereClause(filter, db: db)
-            let ids = try String.fetchAll(
-                db,
-                sql: "SELECT t.id FROM transactions t WHERE \(built.sql) ORDER BY \(Self.orderClause(filter.sort))",
-                arguments: StatementArguments(built.arguments)
-            )
-            return try Self.details(db, ids: ids)
-        }
+        try manager.read { db in try Self.allDetails(db, matching: filter) }
+    }
+
+    func allDetailsAsync(matching filter: SearchFilter) async throws -> [TransactionDetails] {
+        try await manager.read { db in try Self.allDetails(db, matching: filter) }
+    }
+
+    private static func allDetails(_ db: Database, matching filter: SearchFilter) throws -> [TransactionDetails] {
+        let built = whereClause(filter, db: db)
+        // Fetch the ordered transaction rows directly instead of fetching every
+        // id and then asking SQLite for those same rows by a huge IN list. This
+        // removes one full query and avoids the SQLite variable limit on a
+        // multi-year ledger.
+        let transactions = try LedgerTransaction.fetchAll(
+            db,
+            sql: """
+                SELECT t.* FROM transactions t
+                WHERE \(built.sql)
+                ORDER BY \(orderClause(filter.sort))
+                """,
+            arguments: StatementArguments(built.arguments)
+        )
+        return try details(db, transactions: transactions)
     }
 
     // MARK: - Shared presentation queries
@@ -287,22 +323,30 @@ struct TransactionRepository {
         let categories = try CategoryRecord.fetchAll(db)
         let categoryById = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
         let ids = transactions.map(\.id)
-        let placeholders = Array(repeating: "?", count: ids.count).joined(separator: ",")
         var tagsByTransaction: [String: [TagRecord]] = [:]
-        let tagRows = try Row.fetchAll(
-            db,
-            sql: """
-                SELECT tt.transaction_id, g.*
-                FROM transaction_tags tt JOIN tags g ON g.id = tt.tag_id
-                WHERE tt.transaction_id IN (\(placeholders))
-                ORDER BY g.sort_order ASC, g.name ASC
-                """,
-            arguments: StatementArguments(ids)
-        )
-        for row in tagRows {
-            let transactionId: String = row["transaction_id"]
-            let tag = try TagRecord(row: row)
-            tagsByTransaction[transactionId, default: []].append(tag)
+        // Keep each IN list below SQLite's variable limit. An all-time detail
+        // result can contain tens of thousands of rows; putting every id in one
+        // statement would eventually fail with "too many SQL variables".
+        let batchSize = 2_000
+        for offset in stride(from: 0, to: ids.count, by: batchSize) {
+            let end = min(offset + batchSize, ids.count)
+            let chunk = Array(ids[offset..<end])
+            let placeholders = Array(repeating: "?", count: chunk.count).joined(separator: ",")
+            let tagRows = try Row.fetchAll(
+                db,
+                sql: """
+                    SELECT tt.transaction_id, g.*
+                    FROM transaction_tags tt JOIN tags g ON g.id = tt.tag_id
+                    WHERE tt.transaction_id IN (\(placeholders))
+                    ORDER BY g.sort_order ASC, g.name ASC
+                    """,
+                arguments: StatementArguments(chunk)
+            )
+            for row in tagRows {
+                let transactionId: String = row["transaction_id"]
+                let tag = try TagRecord(row: row)
+                tagsByTransaction[transactionId, default: []].append(tag)
+            }
         }
         return transactions.compactMap { transaction in
             guard let category = categoryById[transaction.categoryId] else { return nil }

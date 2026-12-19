@@ -9000,6 +9000,26 @@
           }
         }
       }
+    },
+    "正在生成备份…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creating backup…"
+          }
+        }
+      }
+    },
+    "正在读取备份…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reading backup…"
+          }
+        }
+      }
     }
   },
   "version": "1.3"

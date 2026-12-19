@@ -259,10 +259,14 @@ struct RestoreConfirmSheet: View {
         guard !isRestoring else { return }
         isRestoring = true
         errorMessage = nil
+        let manager = app.manager
+        let payload = data
         Task { @MainActor in
             await Task.yield()
             do {
-                let restored = try BackupService.restore(data: data, manager: app.manager)
+                let restored = try await Task.detached(priority: .userInitiated) {
+                    try BackupService.restore(data: payload, manager: manager)
+                }.value
                 app.dataDidChange()
                 result = restored
                 app.showToast("恢复完成")

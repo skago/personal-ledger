@@ -6,11 +6,21 @@ struct MerchantPresetRepository {
     let manager: DatabaseManager
 
     func fetchAll() throws -> [MerchantPresetRecord] {
-        try manager.read { db in
-            try MerchantPresetRecord.fetchAll(
-                db, sql: "SELECT * FROM merchant_presets ORDER BY sort_order ASC, name ASC"
-            )
-        }
+        try manager.read { db in try Self.loadAll(db) }
+    }
+
+    func fetchAllAsync() async throws -> [MerchantPresetRecord] {
+        try await manager.read { db in try Self.loadAll(db) }
+    }
+
+    func countAsync() async throws -> Int {
+        try await manager.read { db in try MerchantPresetRecord.fetchCount(db) }
+    }
+
+    private static func loadAll(_ db: Database) throws -> [MerchantPresetRecord] {
+        try MerchantPresetRecord.fetchAll(
+            db, sql: "SELECT * FROM merchant_presets ORDER BY sort_order ASC, name ASC"
+        )
     }
 
     @discardableResult

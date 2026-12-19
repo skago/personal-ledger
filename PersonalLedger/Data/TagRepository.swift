@@ -5,9 +5,19 @@ struct TagRepository {
     let manager: DatabaseManager
 
     func fetchAll() throws -> [TagRecord] {
-        try manager.read { db in
-            try TagRecord.fetchAll(db, sql: "SELECT * FROM tags ORDER BY sort_order ASC, name ASC")
-        }
+        try manager.read { db in try Self.loadAll(db) }
+    }
+
+    func fetchAllAsync() async throws -> [TagRecord] {
+        try await manager.read { db in try Self.loadAll(db) }
+    }
+
+    private static func loadAll(_ db: Database) throws -> [TagRecord] {
+        try TagRecord.fetchAll(db, sql: "SELECT * FROM tags ORDER BY sort_order ASC, name ASC")
+    }
+
+    func countAsync() async throws -> Int {
+        try await manager.read { db in try TagRecord.fetchCount(db) }
     }
 
     func fetchAllWithUsage() throws -> [TagUsage] {

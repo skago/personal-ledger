@@ -47,7 +47,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-1.6.0 在 iOS 模拟器的完整回归：**100 个单元测试 + 37 个 UI 测试**全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。
+当前 iOS 模拟器完整回归：**105 个单元测试 + 42 个 UI 测试**（37 个功能流程 + 5 个性能流程）全部通过。UI 测试通过 `-uiTesting` 启动参数使用独立临时数据库，不碰真实账本；自动备份与应用锁的偏好也使用独立测试 suite。实测基线与待办真机验证见 [V1.6 性能与用户体验优化报告](docs/performance-and-ux-report-v1.6.zh-CN.md)。
 
 ```bash
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \

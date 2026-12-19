@@ -36,12 +36,13 @@ final class AppModel {
          autoBackupLocalDirectory: URL? = nil,
          appLockAuthenticator: DeviceAuthenticating = LocalDeviceAuthenticator()) {
         self.manager = manager
+        let settingsRepository = SettingsRepository(manager: manager)
         self.transactions = TransactionRepository(manager: manager)
         self.categories = CategoryRepository(manager: manager)
         self.tags = TagRepository(manager: manager)
         self.merchants = MerchantPresetRepository(manager: manager)
         self.categoryIcons = CategoryIconStore(manager: manager)
-        self.settings = SettingsRepository(manager: manager)
+        self.settings = settingsRepository
         self.analytics = AnalyticsRepository(manager: manager)
         self.exchangeRates = ExchangeRateRepository(manager: manager)
         self.currencyMigration = CurrencyMigrationService(manager: manager)
@@ -50,7 +51,7 @@ final class AppModel {
                                                 localDirectory: autoBackupLocalDirectory)
         self.appLock = AppLockController(defaults: preferencesDefaults,
                                          authenticator: appLockAuthenticator)
-        self.appSettings = (try? SettingsRepository(manager: manager).fetch())
+        self.appSettings = (try? settingsRepository.fetch())
             ?? AppSettingsRecord(id: 1, currency: "CNY", appearance: "system",
                                  defaultType: .expense, backupReminderDays: 30,
                                  createdAt: LedgerDateFormat.now(), updatedAt: LedgerDateFormat.now())
@@ -107,7 +108,7 @@ final class AppModel {
 
     enum LaunchMode {
         case production
-        case uiTest(reset: Bool, seedDemo: Bool, seedEmpty: Bool)
+        case uiTest(reset: Bool, seedDemo: Bool, seedEmpty: Bool, seedPerformance: Bool)
     }
 
     static func makeForLaunch() -> AppModel {
@@ -117,8 +118,10 @@ final class AppModel {
         let reset = defaults.bool(forKey: "resetStore")
         let seedDemo = defaults.bool(forKey: "seedDemo")
         let seedEmpty = defaults.bool(forKey: "seedEmpty")
+        let seedPerformance = defaults.bool(forKey: "seedPerformance")
         if uiTesting {
-            return makeUITestModel(reset: reset, seedDemo: seedDemo, seedEmpty: seedEmpty)
+            return makeUITestModel(reset: reset, seedDemo: seedDemo, seedEmpty: seedEmpty,
+                                   seedPerformance: seedPerformance)
         }
 #endif
         do {
@@ -145,7 +148,8 @@ final class AppModel {
         }
     }
 
-    private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool) -> AppModel {
+    private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool,
+                                        seedPerformance: Bool) -> AppModel {
         do {
             let directory = FileManager.default.temporaryDirectory
                 .appendingPathComponent("PersonalLedgerUITest", isDirectory: true)
@@ -163,6 +167,7 @@ final class AppModel {
             let url = directory.appendingPathComponent("ledger.sqlite")
             let manager = try DatabaseManager(url: url)
             if seedDemo { try DemoDataSeeder.seedIfEmpty(manager: manager) }
+            if seedPerformance { try PerformanceFixtureSeeder.seedIfNeeded(manager: manager) }
             if seedEmpty {
                 try manager.write { db in
                     try db.execute(sql: "DELETE FROM transaction_tags")

@@ -2,25 +2,30 @@ import Foundation
 
 /// A timezone-independent calendar day. The persisted representation is always
 /// `YYYY-MM-DD`; Date is only used for calendar arithmetic and DatePicker display.
-struct DateOnly: Hashable, Comparable, Codable, CustomStringConvertible {
+struct DateOnly: Hashable, Comparable, Codable, CustomStringConvertible, Sendable {
     let year: Int
     let month: Int
     let day: Int
 
     init?(year: Int, month: Int, day: Int) {
-        guard (1...9999).contains(year), (1...12).contains(month), (1...31).contains(day) else {
-            return nil
-        }
-        let calendar = Calendar.ledger
-        guard let date = calendar.date(from: DateComponents(year: year, month: month, day: day)),
-              calendar.component(.year, from: date) == year,
-              calendar.component(.month, from: date) == month,
-              calendar.component(.day, from: date) == day else {
+        guard (1...9999).contains(year), (1...12).contains(month),
+              day >= 1, day <= Self.daysInMonth(year: year, month: month) else {
             return nil
         }
         self.year = year
         self.month = month
         self.day = day
+    }
+
+    private static func daysInMonth(year: Int, month: Int) -> Int {
+        switch month {
+        case 1, 3, 5, 7, 8, 10, 12: return 31
+        case 4, 6, 9, 11: return 30
+        case 2:
+            let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+            return leap ? 29 : 28
+        default: return 0
+        }
     }
 
     init(date: Date, calendar: Calendar = .ledger) {
@@ -33,7 +38,25 @@ struct DateOnly: Hashable, Comparable, Codable, CustomStringConvertible {
     /// Accepts the strict stored format plus the common human/export formats used
     /// by Chinese ledger apps. Hours on timestamp-like values are ignored.
     init?(string raw: String) {
-        var value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Hot path: every persisted transaction date and every grouping bucket
+        // uses the strict stored format. Parsing it without DateComponents or
+        // Calendar avoids thousands of Foundation allocations in a long list.
+        if trimmed.utf8.count == 10 {
+            let bytes = Array(trimmed.utf8)
+            if bytes[4] == 45, bytes[7] == 45,
+               bytes[0...3].allSatisfy({ $0 >= 48 && $0 <= 57 }),
+               bytes[5...6].allSatisfy({ $0 >= 48 && $0 <= 57 }),
+               bytes[8...9].allSatisfy({ $0 >= 48 && $0 <= 57 }) {
+                let year = Int(bytes[0] - 48) * 1000 + Int(bytes[1] - 48) * 100
+                    + Int(bytes[2] - 48) * 10 + Int(bytes[3] - 48)
+                let month = Int(bytes[5] - 48) * 10 + Int(bytes[6] - 48)
+                let day = Int(bytes[8] - 48) * 10 + Int(bytes[9] - 48)
+                self.init(year: year, month: month, day: day)
+                return
+            }
+        }
+        var value = trimmed
         if let space = value.firstIndex(where: { $0 == " " || $0 == "T" }) {
             let timePart = value[value.index(after: space)...]
             // Only treat it as a timestamp when a 4-digit year starts the value.

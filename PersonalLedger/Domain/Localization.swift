@@ -6,7 +6,24 @@ import Foundation
 enum L10n {
     /// Updated by AppModel when the language preference changes. Defaults to
     /// Simplified Chinese so pure-domain unit tests keep deterministic text.
-    static var locale = Locale(identifier: "zh-Hans")
+    /// A lock is required now that pure statistics reads run on GRDB's
+    /// background queue: label formatting reads this while the main actor may
+    /// switch language in AppModel.dataDidChange().
+    private static let localeLock = NSLock()
+    private static var storedLocale = Locale(identifier: "zh-Hans")
+
+    static var locale: Locale {
+        get {
+            localeLock.lock()
+            defer { localeLock.unlock() }
+            return storedLocale
+        }
+        set {
+            localeLock.lock()
+            storedLocale = newValue
+            localeLock.unlock()
+        }
+    }
 
     private static var cachedEnglishBundle: Bundle?
     private static var englishTable: [String: String]?

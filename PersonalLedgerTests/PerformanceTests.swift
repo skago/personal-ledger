@@ -7,53 +7,16 @@ final class PerformanceTests: XCTestCase {
     private var repository: TransactionRepository!
     private var analytics: AnalyticsRepository!
 
-    private let expenseLeaves = [
-        "cat-expense-breakfast", "cat-expense-lunch", "cat-expense-dinner", "cat-expense-snack",
-        "cat-expense-bus", "cat-expense-metro", "cat-expense-taxi", "cat-expense-daily",
-        "cat-expense-clothes", "cat-expense-digital", "cat-expense-rent", "cat-expense-utilities",
-        "cat-expense-fun", "cat-expense-health", "cat-expense-education", "cat-expense-other"
-    ]
-    private let notes = ["午餐", "地铁通勤", "咖啡", "周末聚餐", "家庭日用品", "房租", "工资入账", "电影", "买书", "打车回家"]
-    private let merchants = ["公司食堂", "地铁", "咖啡店", "餐馆", "超市", "房东", "公司", "电影院", "书店", "出租车"]
-
     override func setUpWithError() throws {
         manager = try DatabaseManager(inMemory: true)
         repository = TransactionRepository(manager: manager)
         analytics = AnalyticsRepository(manager: manager)
-        let start = DateOnly(string: "2024-01-01")!
-        let expenseLeaves = self.expenseLeaves
-        let merchants = self.merchants
-        let notes = self.notes
         // Bulk fixture in a single SQLite transaction; this measures queries,
         // not ten thousand individual UI save interactions.
         try manager.write { db in
-            for index in 0..<10_000 {
-                let income = index % 17 == 0
-                let category = income ? "cat-income-salary" : expenseLeaves[index % expenseLeaves.count]
-                let date = start.adding(days: index % 1096).string
-                let amount: Int64 = income ? Int64(500_000 + (index % 9) * 50_000)
-                    : Int64(500 + (index * 37 % 50_000))
-                let transaction = LedgerTransaction(
-                    id: "bench-\(String(format: "%05d", index))",
-                    type: income ? .income : .expense,
-                    amountMinor: amount,
-                    transactionDate: date,
-                    categoryId: category,
-                    merchant: income ? "公司" : merchants[index % merchants.count],
-                    note: income ? "月度工资" : notes[index % notes.count],
-                    createdAt: "2026-01-01T00:00:00.000Z",
-                    updatedAt: "2026-01-01T00:00:00.000Z",
-                    importBatchId: nil,
-                    sourceRecordId: nil
-                )
-                try transaction.insert(db)
-                if index % 6 == 0 {
-                    try TransactionTagRecord(
-                        transactionId: transaction.id,
-                        tagId: index % 12 == 0 ? "tag-family" : "tag-work"
-                    ).insert(db)
-                }
-            }
+            try PerformanceFixtureSeeder.insertFixture(
+                into: db, start: DateOnly(string: "2024-01-01")!
+            )
         }
         XCTAssertEqual(try repository.totalCount(), 10_000)
     }
@@ -67,6 +30,12 @@ final class PerformanceTests: XCTestCase {
         guard !sorted.isEmpty else { return 0 }
         let index = min(sorted.count - 1, Int(ceil(Double(sorted.count) * 0.95)) - 1)
         return sorted[max(0, index)]
+    }
+
+    private func p50(_ values: [Double]) -> Double {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else { return 0 }
+        return sorted[sorted.count / 2]
     }
 
     func testTenThousandRowSearchAndAnalyticsLatency() throws {
@@ -145,5 +114,74 @@ final class PerformanceTests: XCTestCase {
         XCTAssertLessThanOrEqual(searchP95, 300, "Search P95 target is 300ms at 10,000 rows")
         XCTAssertLessThanOrEqual(statsP95, 500, "Analytics P95 target is 500ms at 10,000 rows")
         XCTAssertLessThanOrEqual(listP95, 1000, "List grouping P95 target is 1000ms at 10,000 rows")
+
+        // Keep the end-to-end list timer above for continuity, and isolate the
+        // pure grouping cost so a query optimization cannot hide a regression
+        // in the hierarchy builder.
+        let groupingInput = try repository.allDetails(matching: SearchFilter(type: .expense))
+        var groupingTimings: [Double] = []
+        for _ in 0..<20 {
+            let start = CACurrentMediaTime()
+            let groups = TimeGroupingBuilder.build(details: groupingInput, grouping: .day)
+            groupingTimings.append((CACurrentMediaTime() - start) * 1000)
+            XCTAssertEqual(groups.reduce(Int64(0)) { $0 + $1.expenseMinor },
+                           groupingInput.reduce(Int64(0)) { $0 + $1.transaction.amountMinor })
+        }
+        let groupingP95 = p95(groupingTimings)
+        print(String(format: "[Benchmark] 10,000 rows — pure day grouping P95 %.2f ms; P50 %.2f ms",
+                     groupingP95, p50(groupingTimings)))
+        XCTAssertLessThanOrEqual(groupingP95, 500, "Pure grouping P95 target is 500ms at 10,000 rows")
+
+        // Saving and exporting are measured last because they intentionally add
+        // rows to the fixture. Drafts use the normal repository write path.
+        var saveTimings: [Double] = []
+        var savedIDs: [String] = []
+        for index in 0..<20 {
+            let draft = TransactionDraft(
+                type: .expense, amountMinor: Int64(10_000 + index),
+                transactionDate: "2026-03-11", categoryId: "cat-expense-breakfast",
+                tagIds: ["tag-work"], merchant: "性能测试商户", note: "保存性能测试"
+            )
+            let start = CACurrentMediaTime()
+            let saved = try repository.save(draft: draft)
+            saveTimings.append((CACurrentMediaTime() - start) * 1000)
+            savedIDs.append(saved.id)
+        }
+        var editTimings: [Double] = []
+        for (index, id) in savedIDs.enumerated() {
+            var draft = TransactionDraft(
+                type: .expense, amountMinor: Int64(20_000 + index),
+                transactionDate: "2026-03-12", categoryId: "cat-expense-lunch",
+                tagIds: ["tag-family"], merchant: "性能测试商户", note: "编辑性能测试"
+            )
+            draft.amountMinor = Int64(20_000 + index)
+            let start = CACurrentMediaTime()
+            _ = try repository.save(draft: draft, editing: id)
+            editTimings.append((CACurrentMediaTime() - start) * 1000)
+        }
+        let saveP95 = p95(saveTimings)
+        let editP95 = p95(editTimings)
+
+        var backupTimings: [Double] = []
+        var validateTimings: [Double] = []
+        var encodedSize = 0
+        for _ in 0..<3 {
+            let start = CACurrentMediaTime()
+            let backup = try BackupService.makeBackup(manager: manager)
+            let data = try BackupService.encode(backup)
+            backupTimings.append((CACurrentMediaTime() - start) * 1000)
+            encodedSize = data.count
+            let validateStart = CACurrentMediaTime()
+            _ = try BackupService.validate(data: data)
+            validateTimings.append((CACurrentMediaTime() - validateStart) * 1000)
+        }
+        let backupP95 = p95(backupTimings)
+        let validateP95 = p95(validateTimings)
+        print(String(format: "[Benchmark] 10k rows — save P95 %.2f ms; edit P95 %.2f ms; backup+JSON encode P95 %.2f ms (%d bytes); JSON validate P95 %.2f ms",
+                     saveP95, editP95, backupP95, encodedSize, validateP95))
+        XCTAssertLessThanOrEqual(saveP95, 250, "Save P95 target is 250ms at 10,000 rows")
+        XCTAssertLessThanOrEqual(editP95, 250, "Edit P95 target is 250ms at 10,000 rows")
+        XCTAssertLessThanOrEqual(backupP95, 5_000, "Backup P95 target is 5s at 10,000 rows")
+        XCTAssertLessThanOrEqual(validateP95, 5_000, "Backup validation P95 target is 5s at 10,000 rows")
     }
 }

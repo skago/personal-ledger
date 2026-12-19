@@ -12,16 +12,32 @@ struct CategoryRepository {
     let manager: DatabaseManager
 
     func fetchAll() throws -> [CategoryRecord] {
-        try manager.read { db in
-            try CategoryRecord.fetchAll(db, sql: """
-                SELECT * FROM categories
-                ORDER BY type ASC, parent_id IS NOT NULL ASC, sort_order ASC, name ASC
-                """)
-        }
+        try manager.read { db in try Self.loadAll(db) }
+    }
+
+    func fetchAllAsync() async throws -> [CategoryRecord] {
+        try await manager.read { db in try Self.loadAll(db) }
+    }
+
+    private static func loadAll(_ db: Database) throws -> [CategoryRecord] {
+        try CategoryRecord.fetchAll(db, sql: """
+            SELECT * FROM categories
+            ORDER BY type ASC, parent_id IS NOT NULL ASC, sort_order ASC, name ASC
+            """)
+    }
+
+    func count() throws -> Int {
+        try manager.read { db in try CategoryRecord.fetchCount(db) }
+    }
+
+    func countAsync() async throws -> Int {
+        try await manager.read { db in try CategoryRecord.fetchCount(db) }
     }
 
     func fetch(id: String) throws -> CategoryRecord? {
-        try manager.read { db in try CategoryRecord.fetchOne(db, key: id) }
+        try manager.read { db in
+            try CategoryRecord.fetchOne(db, key: id)
+        }
     }
 
     func referenceCounts(id: String) throws -> CategoryReferenceCounts {

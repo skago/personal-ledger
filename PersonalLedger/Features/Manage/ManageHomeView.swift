@@ -153,7 +153,7 @@ struct ManageHomeView: View {
         .sheet(isPresented: $showMetricEditor) {
             NavigationStack { ManageMetricsEditor() }
         }
-        .task(id: app.dataVersion) { loadCounts() }
+        .task(id: app.dataVersion) { await loadCounts() }
     }
 
     private func metricButton(_ metric: ManageMetric) -> some View {
@@ -252,22 +252,27 @@ struct ManageHomeView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func loadCounts() {
-        categoryCount = (try? app.categories.fetchAll().count) ?? 0
-        tagCount = (try? app.tags.fetchAll().count) ?? 0
-        merchantCount = (try? app.merchants.fetchAll().count) ?? 0
-        transactionCount = (try? app.transactions.totalCount()) ?? 0
-        metricSelection = ManageMetric.decode(app.appSettings.metricsConfig)
-        totalIncomeMinor = 0
-        totalExpenseMinor = 0
-        if let bounds = try? app.transactions.dateRange() {
+    private func loadCounts() async {
+        let requestedVersion = app.dataVersion
+        let categories = try? await app.categories.countAsync()
+        let tags = try? await app.tags.countAsync()
+        let merchants = try? await app.merchants.countAsync()
+        let transactions = try? await app.transactions.totalCountAsync()
+        let selection = ManageMetric.decode(app.appSettings.metricsConfig)
+        var totals: AnalyticsTotals?
+        if let bounds = try? await app.transactions.dateRangeAsync() {
             let period = AnalyticsPeriod.make(kind: .all, anchor: .today(),
                                               customStart: bounds.first, customEnd: bounds.last)
-            if let snapshot = try? app.analytics.snapshot(for: period, trendGranularity: .year) {
-                totalIncomeMinor = snapshot.incomeMinor
-                totalExpenseMinor = snapshot.expenseMinor
-            }
+            totals = try? await app.analytics.totalsAsync(for: period)
         }
+        guard !Task.isCancelled, app.dataVersion == requestedVersion else { return }
+        if let categories { categoryCount = categories }
+        if let tags { tagCount = tags }
+        if let merchants { merchantCount = merchants }
+        if let transactions { transactionCount = transactions }
+        metricSelection = selection
+        totalIncomeMinor = totals?.incomeMinor ?? 0
+        totalExpenseMinor = totals?.expenseMinor ?? 0
     }
 }
 

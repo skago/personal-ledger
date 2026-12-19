@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-enum TransactionType: String, Codable, CaseIterable, Identifiable, Hashable {
+enum TransactionType: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
     case expense
     case income
 
@@ -11,7 +11,7 @@ enum TransactionType: String, Codable, CaseIterable, Identifiable, Hashable {
     var opposite: TransactionType { self == .expense ? .income : .expense }
 }
 
-struct LedgerTransaction: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable {
+struct LedgerTransaction: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable, Sendable {
     static let databaseTableName = "transactions"
 
     var id: String
@@ -56,7 +56,7 @@ struct LedgerTransaction: Codable, FetchableRecord, PersistableRecord, Identifia
     }
 }
 
-struct CategoryRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable {
+struct CategoryRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable, Sendable {
     static let databaseTableName = "categories"
 
     var id: String
@@ -86,7 +86,7 @@ struct CategoryRecord: Codable, FetchableRecord, PersistableRecord, Identifiable
     }
 }
 
-struct TagRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable {
+struct TagRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable, Sendable {
     static let databaseTableName = "tags"
 
     var id: String
@@ -324,7 +324,7 @@ struct TransactionDraft: Equatable {
     }
 }
 
-struct TransactionDetails: Identifiable, Hashable {
+struct TransactionDetails: Identifiable, Hashable, Sendable {
     var transaction: LedgerTransaction
     var category: CategoryRecord
     var parentCategoryName: String?
@@ -343,7 +343,7 @@ struct CategoryDraft: Equatable {
     var customIcon: String? = nil
 }
 
-struct CategoryBreakdown: Identifiable, Hashable {
+struct CategoryBreakdown: Identifiable, Hashable, Sendable {
     var id: String
     var name: String
     var icon: String
@@ -355,7 +355,7 @@ struct CategoryBreakdown: Identifiable, Hashable {
     var children: [CategoryBreakdown]
 }
 
-struct TrendBucket: Identifiable, Hashable {
+struct TrendBucket: Identifiable, Hashable, Sendable {
     var id: String
     var label: String
     var startDate: String
@@ -364,7 +364,7 @@ struct TrendBucket: Identifiable, Hashable {
     var expenseMinor: Int64
 }
 
-struct AnalyticsSnapshot: Equatable {
+struct AnalyticsSnapshot: Equatable, Sendable {
     var incomeMinor: Int64
     var expenseMinor: Int64
     var transactionCount: Int
@@ -382,7 +382,7 @@ struct AnalyticsSnapshot: Equatable {
     )
 }
 
-struct TagUsage: Identifiable, Hashable {
+struct TagUsage: Identifiable, Hashable, Sendable {
     var tag: TagRecord
     var transactionCount: Int
     var id: String { tag.id }

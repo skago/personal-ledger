@@ -47,9 +47,16 @@ enum TrendGranularity: Equatable {
     case year
 }
 
+/// A lightweight aggregate for screens that only need headline totals.
+struct AnalyticsTotals: Equatable, Sendable {
+    var incomeMinor: Int64
+    var expenseMinor: Int64
+    var netMinor: Int64 { incomeMinor - expenseMinor }
+}
+
 /// Resolved inclusive date range for analytics. `anchor` is the date under the
 /// current period (always a real day; custom mode uses its start date).
-struct AnalyticsPeriod: Equatable {
+struct AnalyticsPeriod: Equatable, Sendable {
     var kind: StatisticsPeriodKind
     var anchor: DateOnly
     var start: DateOnly

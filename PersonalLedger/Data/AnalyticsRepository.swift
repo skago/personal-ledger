@@ -7,19 +7,61 @@ struct AnalyticsRepository {
     func snapshot(for period: AnalyticsPeriod,
                   trendGranularity: TrendBucketGranularity = .week) throws -> AnalyticsSnapshot {
         try manager.read { db in
-            let transactions = try LedgerTransaction.fetchAll(
-                db,
-                sql: """
-                    SELECT * FROM transactions
-                    WHERE transaction_date >= ? AND transaction_date <= ?
-                    ORDER BY transaction_date ASC, created_at ASC
-                    """,
-                arguments: [period.start.string, period.end.string]
-            )
-            let categories = try CategoryRecord.fetchAll(db)
-            return Self.makeSnapshot(period: period, transactions: transactions,
-                                     categories: categories, trendGranularity: trendGranularity)
+            try Self.loadSnapshot(db, period: period, trendGranularity: trendGranularity)
         }
+    }
+
+    func snapshotAsync(for period: AnalyticsPeriod,
+                       trendGranularity: TrendBucketGranularity = .week) async throws -> AnalyticsSnapshot {
+        try await manager.read { db in
+            try Self.loadSnapshot(db, period: period, trendGranularity: trendGranularity)
+        }
+    }
+
+    private static func loadSnapshot(_ db: Database, period: AnalyticsPeriod,
+                                     trendGranularity: TrendBucketGranularity) throws -> AnalyticsSnapshot {
+        let transactions = try LedgerTransaction.fetchAll(
+            db,
+            sql: """
+                SELECT * FROM transactions
+                WHERE transaction_date >= ? AND transaction_date <= ?
+                ORDER BY transaction_date ASC, created_at ASC
+                """,
+            arguments: [period.start.string, period.end.string]
+        )
+        let categories = try CategoryRecord.fetchAll(db)
+        return makeSnapshot(period: period, transactions: transactions,
+                            categories: categories, trendGranularity: trendGranularity)
+    }
+
+    /// Headline totals without loading all transactions, trend buckets or
+    /// category breakdowns into Swift. Used by the Me overview, which only
+    /// needs two sums. The SQL uses the same converted/unconverted rule as
+    /// `statisticalBaseMinor`.
+    func totals(for period: AnalyticsPeriod) throws -> AnalyticsTotals {
+        try manager.read { db in try Self.loadTotals(db, period: period) }
+    }
+
+    func totalsAsync(for period: AnalyticsPeriod) async throws -> AnalyticsTotals {
+        try await manager.read { db in try Self.loadTotals(db, period: period) }
+    }
+
+    private static func loadTotals(_ db: Database, period: AnalyticsPeriod) throws -> AnalyticsTotals {
+        let converted = TransactionRepository.convertedBaseSQL
+        let row = try Row.fetchOne(
+            db,
+            sql: """
+                SELECT COALESCE(SUM(CASE WHEN t.type = 'income' THEN \(converted) ELSE 0 END), 0) AS income,
+                       COALESCE(SUM(CASE WHEN t.type = 'expense' THEN \(converted) ELSE 0 END), 0) AS expense
+                FROM transactions t
+                WHERE t.transaction_date >= ? AND t.transaction_date <= ?
+                """,
+            arguments: [period.start.string, period.end.string]
+        )
+        return AnalyticsTotals(
+            incomeMinor: row?["income"] as Int64? ?? 0,
+            expenseMinor: row?["expense"] as Int64? ?? 0
+        )
     }
 
     static func makeSnapshot(period: AnalyticsPeriod,

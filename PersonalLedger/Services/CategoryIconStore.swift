@@ -6,6 +6,18 @@ import UIKit
 final class CategoryIconStore {
     let directory: URL
 
+    /// One bounded, process-wide cache. Restore builds a fresh store instance,
+    /// so sharing by directory+filename lets it invalidate what the live
+    /// CategoryIcon views already decoded. Category icons are tiny (<=256px
+    /// JPEGs) and there is no reason to touch disk and decode on every list
+    /// relayout/scroll.
+    private static let imageCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.name = "com.personalledger.categoryIcons"
+        cache.totalCostLimit = 8 * 1024 * 1024
+        return cache
+    }()
+
     init(manager: DatabaseManager) {
         if let databaseURL = manager.url {
             directory = databaseURL.deletingLastPathComponent()
@@ -31,8 +43,15 @@ final class CategoryIconStore {
     }
 
     func image(named filename: String?) -> UIImage? {
-        guard let filename, let data = data(for: filename) else { return nil }
-        return UIImage(data: data)
+        guard let filename else { return nil }
+        let key = cacheKey(filename)
+        if let cached = Self.imageCache.object(forKey: key) { return cached }
+        guard let data = data(for: filename), let decoded = UIImage(data: data) else { return nil }
+        // Decode once on this lookup rather than leaving lazy image backing
+        // data to be re-decoded during scrolling/layout.
+        let image = decoded.preparingForDisplay() ?? decoded
+        Self.imageCache.setObject(image, forKey: key, cost: data.count)
+        return image
     }
 
     /// Saves already-normalised square JPEG bytes and returns a fresh filename.
@@ -42,12 +61,18 @@ final class CategoryIconStore {
         let name = filename ?? UUID().uuidString.lowercased() + ".jpg"
         guard let url = url(for: name) else { throw LedgerError.validation("图标文件名无效。") }
         try data.write(to: url, options: .atomic)
+        Self.imageCache.removeObject(forKey: cacheKey(name))
         return name
     }
 
     func delete(filename: String) {
         guard let url = url(for: filename) else { return }
         try? FileManager.default.removeItem(at: url)
+        Self.imageCache.removeObject(forKey: cacheKey(filename))
+    }
+
+    private func cacheKey(_ filename: String) -> NSString {
+        "\(directory.path)|\(filename)" as NSString
     }
 
     static func isSafeFilename(_ filename: String) -> Bool {

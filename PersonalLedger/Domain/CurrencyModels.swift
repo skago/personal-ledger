@@ -140,7 +140,21 @@ enum CurrencyMath {
 /// The runtime presentation currency for aggregates. AppModel keeps this in
 /// sync with app_settings.currency on launch and after any settings update.
 enum CurrencyDisplay {
-    static var baseCurrency = CurrencyCatalog.fallbackCode
+    private static let baseCurrencyLock = NSLock()
+    private static var storedBaseCurrency = CurrencyCatalog.fallbackCode
+
+    static var baseCurrency: String {
+        get {
+            baseCurrencyLock.lock()
+            defer { baseCurrencyLock.unlock() }
+            return storedBaseCurrency
+        }
+        set {
+            baseCurrencyLock.lock()
+            storedBaseCurrency = newValue
+            baseCurrencyLock.unlock()
+        }
+    }
 
     static func money(minor: Int64, currencyCode: String? = nil, locale: Locale? = nil) -> String {
         let code = CurrencyCatalog.normalizedCode(currencyCode ?? baseCurrency)
@@ -186,7 +200,7 @@ private extension CurrencyMath {
     }
 }
 
-struct UnconvertedCurrencyBucket: Identifiable, Hashable {
+struct UnconvertedCurrencyBucket: Identifiable, Hashable, Sendable {
     let currencyCode: String
     let type: TransactionType
     let count: Int

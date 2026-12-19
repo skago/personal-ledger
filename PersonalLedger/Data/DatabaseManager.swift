@@ -14,8 +14,25 @@ enum DatabaseManagerError: LocalizedError {
 /// Owns the single GRDB queue. UI and services never open SQLite directly.
 final class DatabaseManager {
     let url: URL?
-    private(set) var queue: DatabaseQueue
+    private let queueLock = NSLock()
+    private var queueStorage: DatabaseQueue
     private let configuration: Configuration
+
+    /// Reads and queue replacement can happen on different threads (for
+    /// example an automatic backup vs. a full restore). Reference replacement
+    /// is guarded; DatabaseQueue itself serializes the database operations.
+    private var queue: DatabaseQueue {
+        get {
+            queueLock.lock()
+            defer { queueLock.unlock() }
+            return queueStorage
+        }
+        set {
+            queueLock.lock()
+            queueStorage = newValue
+            queueLock.unlock()
+        }
+    }
 
     init(url: URL) throws {
         self.url = url
@@ -24,8 +41,9 @@ final class DatabaseManager {
             try db.execute(sql: "PRAGMA foreign_keys = ON")
         }
         self.configuration = configuration
-        self.queue = try DatabaseQueue(path: url.path, configuration: configuration)
-        try Self.prepare(self.queue)
+        let queue = try DatabaseQueue(path: url.path, configuration: configuration)
+        self.queueStorage = queue
+        try Self.prepare(queue)
     }
 
     /// In-memory queue used by tests and as a safe placeholder during a file
@@ -37,8 +55,9 @@ final class DatabaseManager {
             try db.execute(sql: "PRAGMA foreign_keys = ON")
         }
         self.configuration = configuration
-        self.queue = try DatabaseQueue(configuration: configuration)
-        try Self.prepare(self.queue)
+        let queue = try DatabaseQueue(configuration: configuration)
+        self.queueStorage = queue
+        try Self.prepare(queue)
     }
 
     private static func prepare(_ queue: DatabaseQueue) throws {
@@ -52,6 +71,13 @@ final class DatabaseManager {
         try queue.read(block)
     }
 
+    /// Cancellation-aware read that executes on GRDB's serial database queue,
+    /// never on the caller's actor. Use this from SwiftUI tasks so SQLite and
+    /// model decoding do not block the main thread.
+    func read<T: Sendable>(_ block: @escaping @Sendable (Database) throws -> T) async throws -> T {
+        try await queue.read(block)
+    }
+
     func write<T>(_ block: @escaping (Database) throws -> T) throws -> T {
         try queue.write(block)
     }
@@ -61,13 +87,15 @@ final class DatabaseManager {
     /// replacement into place. Used only inside BackupService's restore path.
     func suspendFileConnection() throws {
         guard url != nil else { throw DatabaseManagerError.fileDatabaseRequired }
-        queue = try DatabaseQueue(configuration: configuration)
+        let replacement = try DatabaseQueue(configuration: configuration)
+        queue = replacement
     }
 
     func reopenFileConnection() throws {
         guard let url else { throw DatabaseManagerError.fileDatabaseRequired }
-        queue = try DatabaseQueue(path: url.path, configuration: configuration)
-        try Migrations.migrator.migrate(queue)
+        let replacement = try DatabaseQueue(path: url.path, configuration: configuration)
+        try Migrations.migrator.migrate(replacement)
+        queue = replacement
     }
 
     /// Used after a successfully validated replacement has been moved onto `url`.

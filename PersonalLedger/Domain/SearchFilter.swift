@@ -1,6 +1,6 @@
 import Foundation
 
-enum SearchSort: String, CaseIterable, Identifiable, Codable {
+enum SearchSort: String, CaseIterable, Identifiable, Codable, Sendable {
     case dateDesc
     case dateAsc
     case amountDesc
@@ -19,7 +19,7 @@ enum SearchSort: String, CaseIterable, Identifiable, Codable {
 
 /// The single filter model shared by home, analytics and search. A nil/empty
 /// dimension does not restrict the result. Distinct dimensions are ANDed.
-struct SearchFilter: Equatable, Hashable, Codable {
+struct SearchFilter: Equatable, Hashable, Codable, Sendable {
     var type: TransactionType?
     var startDate: DateOnly?
     var endDate: DateOnly?
@@ -103,7 +103,7 @@ struct SearchFilter: Equatable, Hashable, Codable {
     }
 }
 
-struct SearchResultPage: Equatable {
+struct SearchResultPage: Equatable, Sendable {
     var items: [TransactionDetails]
     var totalCount: Int
     var incomeMinor: Int64

@@ -5,6 +5,7 @@
 - [Feature tour GIF](screenshots/feature-tour.gif)
 - [Automatic Backup and App Lock](auto-backup-and-app-lock.md)
 - [Custom Backup and Merge Restore](custom-backup-and-merge-restore.md)
+- [V1.6 Performance & UX Optimization Report](performance-and-ux-report-v1.6.md)
 - [Architecture & maintainer map](../ARCHITECTURE.md)
 - [UX Interaction Specification V1.3](ux-interaction-spec-v1.3.md) — full interaction rules through v1.3; see the v1.4/v1.5 feature notes above
 - [UX Interaction Specification V1.2](ux-interaction-spec-v1.2.md) — previous version, kept for history

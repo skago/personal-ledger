@@ -25,6 +25,7 @@ struct SearchView: View {
     @State private var tags: [TagRecord] = []
     @State private var showFilterSheet = false
     @State private var pendingDelete: TransactionDetails?
+    @State private var lastLoadedFilter: SearchFilter?
 
     private struct RefreshKey: Hashable {
         let filter: SearchFilter
@@ -43,7 +44,7 @@ struct SearchView: View {
             if isLoading && results.isEmpty {
                 LoadingStateView(label: "正在搜索本地账单…")
             } else if let errorMessage, results.isEmpty {
-                ErrorStateView(message: errorMessage) { reloadFirst() }
+                ErrorStateView(message: errorMessage) { Task { await handleFilterChange() } }
             } else {
                 searchList
             }
@@ -67,18 +68,10 @@ struct SearchView: View {
             }
         }
         .task(id: RefreshKey(filter: filter, version: app.dataVersion)) {
-            if didInitialLoad {
-                isReloading = true
-                try? await Task.sleep(nanoseconds: 180_000_000)
-                guard !Task.isCancelled else { return }
-            }
-            reloadFirst()
-            didInitialLoad = true
-            isLoading = false
-            isReloading = false
+            await handleFilterChange()
         }
         .task(id: app.dataVersion) {
-            loadLookups()
+            await loadLookups()
         }
         .onChange(of: range) { _, newRange in
             let resolved = newRange.searchFilter()
@@ -215,7 +208,7 @@ struct SearchView: View {
                         .padding(.vertical, 8)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
-                        .onAppear { loadMore() }
+                        .onAppear { Task { await loadMore() } }
                         .id("search.loadMore.\(results.count)")
                     }
                 }
@@ -224,7 +217,7 @@ struct SearchView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .refreshable { reloadFirst() }
+        .refreshable { await reloadFirst() }
     }
 
     private var quickFilterBar: some View {
@@ -256,6 +249,8 @@ struct SearchView: View {
                 .overlay {
                     Capsule().stroke(selected ? Color.accentColor.opacity(0.35) : Color.clear, lineWidth: 1)
                 }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -280,6 +275,8 @@ struct SearchView: View {
                 }
                 .font(.subheadline.weight(.medium))
                 .padding(.vertical, 6)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("search.filterButton")
@@ -306,6 +303,8 @@ struct SearchView: View {
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .accessibilityIdentifier("search.sortMenu")
         }
@@ -421,9 +420,38 @@ struct SearchView: View {
         Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
     }
 
-    private func reloadFirst() {
+    private func filterIgnoringKeyword(_ value: SearchFilter) -> SearchFilter {
+        var copy = value
+        copy.keyword = ""
+        return copy
+    }
+
+    private func handleFilterChange() async {
+        // Typing should settle before querying; changing a chip, range or sort
+        // is an explicit command and must not inherit an artificial 180ms wait.
+        if didInitialLoad, let previous = lastLoadedFilter,
+           previous.keyword != filter.keyword,
+           filterIgnoringKeyword(previous) == filterIgnoringKeyword(filter),
+           !filter.trimmedKeyword.isEmpty {
+            isReloading = true
+            try? await Task.sleep(nanoseconds: 180_000_000)
+            guard !Task.isCancelled else { return }
+        } else if didInitialLoad {
+            isReloading = true
+        }
+        await reloadFirst()
+        guard !Task.isCancelled else { return }
+        lastLoadedFilter = filter
+        didInitialLoad = true
+        isLoading = false
+        isReloading = false
+    }
+
+    private func reloadFirst() async {
+        let requestedFilter = filter
         do {
-            let page = try app.transactions.search(filter: filter, limit: 80, offset: 0)
+            let page = try await app.transactions.searchAsync(filter: requestedFilter, limit: 80, offset: 0)
+            guard !Task.isCancelled, requestedFilter == filter else { return }
             results = page.items
             totalCount = page.totalCount
             incomeMinor = page.incomeMinor
@@ -432,6 +460,7 @@ struct SearchView: View {
             hasMore = page.hasMore
             errorMessage = nil
         } catch {
+            guard !Task.isCancelled else { return }
             if results.isEmpty {
                 errorMessage = error.localizedDescription
             } else {
@@ -440,12 +469,17 @@ struct SearchView: View {
         }
     }
 
-    private func loadMore() {
+    private func loadMore() async {
         guard hasMore, !isLoadingMore else { return }
         isLoadingMore = true
         defer { isLoadingMore = false }
+        let requestedFilter = filter
+        let offset = results.count
         do {
-            let page = try app.transactions.search(filter: filter, limit: 80, offset: results.count)
+            let page = try await app.transactions.searchAsync(
+                filter: requestedFilter, limit: 80, offset: offset
+            )
+            guard !Task.isCancelled, requestedFilter == filter else { return }
             if page.totalCount == totalCount {
                 let existing = Set(results.map(\.id))
                 results.append(contentsOf: page.items.filter { !existing.contains($0.id) })
@@ -454,17 +488,23 @@ struct SearchView: View {
                 incomeMinor = page.incomeMinor
                 expenseMinor = page.expenseMinor
             } else {
-                reloadFirst()
+                await reloadFirst()
             }
         } catch {
+            guard !Task.isCancelled else { return }
             app.showToast("加载更多失败：\(error.localizedDescription)")
         }
     }
 
-    private func loadLookups() {
-        categories = (try? app.categories.fetchAll()) ?? categories
-        tags = (try? app.tags.fetchAll()) ?? tags
-        if let bounds = try? app.transactions.dateRange() {
+    private func loadLookups() async {
+        if let loaded = try? await app.categories.fetchAllAsync() {
+            categories = loaded
+        }
+        if let loaded = try? await app.tags.fetchAllAsync() {
+            tags = loaded
+        }
+        if let bounds = try? await app.transactions.dateRangeAsync() {
+            guard !Task.isCancelled else { return }
             allDataStart = bounds.first
             allDataEnd = bounds.last
         }

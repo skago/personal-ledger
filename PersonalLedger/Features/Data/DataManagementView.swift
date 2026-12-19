@@ -19,6 +19,8 @@ struct DataManagementView: View {
     @State private var showBackupExporter = false
     @State private var errorMessage: String?
     @State private var loading = true
+    @State private var isExportingBackup = false
+    @State private var isReadingBackup = false
 
     var body: some View {
         List {
@@ -107,7 +109,7 @@ struct DataManagementView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("数据管理")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: app.dataVersion) { load() }
+        .task(id: app.dataVersion) { await load() }
         .fileImporter(isPresented: $showRestorePicker, allowedContentTypes: [.json, BackupFileCodec.compressedContentType]) { result in
             switch result {
             case .success(let url): loadRestoreFile(url)
@@ -135,11 +137,18 @@ struct DataManagementView: View {
             Text(L10n.localized(errorMessage ?? ""))
         }
         .overlay {
-            if loading && transactionCount == 0 {
-                LoadingStateView(label: "正在读取数据概况…")
+            if let label = busyOverlayLabel {
+                LoadingStateView(label: label)
                     .background(Color(uiColor: .systemBackground))
             }
         }
+    }
+
+    private var busyOverlayLabel: String? {
+        if isExportingBackup { return "正在生成备份…" }
+        if isReadingBackup { return "正在读取备份…" }
+        if loading && transactionCount == 0 { return "正在读取数据概况…" }
+        return nil
     }
 
     private func dataActionRow(icon: String, color: Color, title: String, subtitle: String) -> some View {
@@ -177,45 +186,69 @@ struct DataManagementView: View {
         return L10n.localized("已开启 · \(place) · 可查看上次成功时间")
     }
 
-    private func load() {
+    private func load() async {
         do {
-            transactionCount = try app.transactions.totalCount()
-            if let range = try app.transactions.dateRange() {
+            let transactions = try await app.transactions.totalCountAsync()
+            let range = try await app.transactions.dateRangeAsync()
+            let categories = try await app.categories.countAsync()
+            let tags = try await app.tags.countAsync()
+            let merchants = try await app.merchants.countAsync()
+            guard !Task.isCancelled else { return }
+            transactionCount = transactions
+            if let range {
                 dateRangeText = "\(range.first.string) – \(range.last.string)"
             } else {
                 dateRangeText = "还没有账单"
             }
-            categoryCount = try app.categories.fetchAll().count
-            tagCount = try app.tags.fetchAll().count
-            merchantCount = try app.merchants.fetchAll().count
+            categoryCount = categories
+            tagCount = tags
+            merchantCount = merchants
             loading = false
         } catch {
+            guard !Task.isCancelled else { return }
             errorMessage = error.localizedDescription
             loading = false
         }
     }
 
     private func loadRestoreFile(_ url: URL) {
-        let accessed = url.startAccessingSecurityScopedResource()
-        defer { if accessed { url.stopAccessingSecurityScopedResource() } }
-        do {
-            let data = try Data(contentsOf: url)
-            let decoded = try BackupFileCodec.decode(data)
-            restoreSource = RestoreBackupSource(backup: decoded.backup, data: decoded.raw)
-        } catch {
-            errorMessage = error.localizedDescription
+        guard !isReadingBackup else { return }
+        isReadingBackup = true
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                let decoded = try await Task.detached(priority: .userInitiated) {
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    let data = try Data(contentsOf: url)
+                    return try BackupFileCodec.decode(data)
+                }.value
+                restoreSource = RestoreBackupSource(backup: decoded.backup, data: decoded.raw)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isReadingBackup = false
         }
     }
 
     private func createBackup() {
-        do {
-            let backup = try BackupService.makeBackup(manager: app.manager)
-            let data = try BackupService.encode(backup)
-            backupDocument = JSONBackupDocument(data: data)
-            backupFileName = CSVExportService.backupFileName()
-            showBackupExporter = true
-        } catch {
-            errorMessage = "生成备份失败：\(error.localizedDescription)"
+        guard !isExportingBackup else { return }
+        isExportingBackup = true
+        let manager = app.manager
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                let data = try await Task.detached(priority: .userInitiated) {
+                    let backup = try BackupService.makeBackup(manager: manager)
+                    return try BackupService.encode(backup)
+                }.value
+                backupDocument = JSONBackupDocument(data: data)
+                backupFileName = CSVExportService.backupFileName()
+                showBackupExporter = true
+            } catch {
+                errorMessage = "生成备份失败：\(error.localizedDescription)"
+            }
+            isExportingBackup = false
         }
     }
 }

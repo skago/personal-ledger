@@ -88,6 +88,8 @@ PersonalLedgerApp
 
 不要把写事务拆到多个 `manager.write` 调用里；需要原子性的操作（保存 + tag、恢复、基准切换）必须在一个写事务内。
 
+页面的查询与重解码应走异步 `DatabaseManager.read`（以及 Repository 的 `…Async` 辅助方法）。GRDB 在串行数据库队列执行并支持任务取消，结果仍回到主 actor 更新状态。`allDetails` 不再构造巨型 `IN` 列表，标签查询分批执行。手动 JSON 导出、备份文件解码和完整替换恢复使用 `Task.detached`；必须保留现有的验证、安全备份、原子替换顺序。
+
 ### 3.2 自动备份与应用锁生命周期
 
 - `PersonalLedgerApp.init()` 创建 `AppModel` 并调用 `model.autoBackup.registerBackgroundTask()`，为 `com.personalledger.ios.autobackup.refresh` 注册 `BGTaskScheduler`；Info.plist 有 `fetch` 后台模式与 allowed identifier。
@@ -185,14 +187,14 @@ PersonalLedgerApp
 
 | 命令 | 作用 |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 100 个单元测试（含 5 个 StoreKit Testing、性能基准、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。模拟器全过。 |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 37 个 UI 流程（时跨/图表/记账/搜索/语言/货币/重置、自动备份设置、应用锁设置/后台锁定、自定义导出筛选/预览等）。模拟器全过。 |
-| `xcodebuild test ...` | 全量 137 项。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 105 个单元测试（含 5 个 StoreKit Testing、性能基准、可靠性/性能回归、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 42 个 UI 测试：37 个功能流程 + 5 个性能指标流程（启动、首屏、热恢复、搜索快速筛选、滚动内存/CPU）。 |
+| `xcodebuild test ...` | 全量 147 项。 |
 | `xcodebuild build ... -configuration Release` | 模拟器 Release 体积检查。 |
 
-10k 行性能基线（Debug 模拟器，`PerformanceTests`）：搜索 P95 2.26ms/80 查询、统计 P95 58.95ms/40 查询、allDetails + 按日分组 P95 178.73ms/20 次。每次改查询都要重跑并记录。详见报告 16。
+10k 行性能基线（Debug 模拟器，`PerformanceTests`）：搜索 P95 2.49ms/80 查询、统计 P95 43.83ms/40 查询、allDetails + 按日分组 P95 131.15ms/20 次（V1.6 优化后的最终运行）。每次改查询都要重跑并记录。修改前后对比、阈值与模拟器限制见 [V1.6 报告](docs/performance-and-ux-report-v1.6.zh-CN.md)。
 
-备份探测（10k 行，Debug 模拟器）：`makeBackup + encode` 83–95ms，JSON 3.52MB，压缩 `.plbackup` 141KB。修改备份 DTO 后要重测。自动备份在后台线程执行；不要在 `dataDidChange` 里加同步备份。
+备份探测（10k 行，Debug 模拟器）：`makeBackup + encode` 85–101ms，JSON 约 3.55MB。修改备份 DTO 后要重测。手动备份导出/读取与完整替换恢复也在后台线程执行；不要在 `dataDidChange` 里加同步备份。
 
 **UI 测试约定**：均通过 `launch(seedDemo:reset:)` → `-uiTesting YES` → `tmp/PersonalLedgerUITest/ledger.sqlite`，不碰真实账本；自动备份/应用锁偏好使用独立的 `com.personalledger.ios.uitestPreferences` suite 和临时 `AutoBackups` 目录。`HomeTimeRangePreference` 仍在标准 `UserDefaults`，真机跑测试会改它（真机小心，或跑完恢复）。图标题 id 等可访问性标识是对测试的契约。
 

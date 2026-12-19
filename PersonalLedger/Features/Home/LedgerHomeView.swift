@@ -8,6 +8,11 @@ struct LedgerHomeView: View {
     @State private var typeFilter: TransactionType?
     @State private var grouping: LedgerTimeGrouping = .day
     @State private var details: [TransactionDetails] = []
+    @State private var visibleDetails: [TransactionDetails] = []
+    @State private var groups: [TimeGroupNode] = []
+    @State private var incomeMinor: Int64 = 0
+    @State private var expenseMinor: Int64 = 0
+    @State private var unconvertedBuckets: [UnconvertedCurrencyBucket] = []
     @State private var allDataStart: DateOnly?
     @State private var allDataEnd: DateOnly?
     @State private var loading = true
@@ -21,29 +26,6 @@ struct LedgerHomeView: View {
         let version: Int
     }
 
-    private enum FlowItem: Identifiable {
-        case group(TimeGroupNode, depth: Int)
-        case transaction(TransactionDetails, depth: Int)
-
-        var id: String {
-            switch self {
-            case .group(let node, _): "group:\(node.id)"
-            case .transaction(let detail, _): "tx:\(detail.id)"
-            }
-        }
-    }
-
-    private var incomeMinor: Int64 {
-        details.filter { $0.transaction.type == .income }
-            .compactMap { $0.transaction.statisticalBaseMinor }.reduce(0, +)
-    }
-    private var expenseMinor: Int64 {
-        details.filter { $0.transaction.type == .expense }
-            .compactMap { $0.transaction.statisticalBaseMinor }.reduce(0, +)
-    }
-    private var unconvertedBuckets: [UnconvertedCurrencyBucket] {
-        UnconvertedCurrencyAggregation.buckets(from: details.map(\.transaction))
-    }
     private func applyDisplayPreferencesReset() {
         seenResetVersion = app.preferencesResetVersion
         range = HomeTimeRangePreference.load()
@@ -52,16 +34,6 @@ struct LedgerHomeView: View {
         collapsedGroupIds = []
     }
 
-    private var visibleDetails: [TransactionDetails] {
-        guard let typeFilter else { return details }
-        return details.filter { $0.transaction.type == typeFilter }
-    }
-    private var groups: [TimeGroupNode] {
-        TimeGroupingBuilder.build(details: visibleDetails, grouping: grouping)
-    }
-    private var flowItems: [FlowItem] {
-        flatten(groups, depth: 0)
-    }
     private var emptyTitle: String {
         if range.kind == .month, range.anchor.year == DateOnly.today().year,
            range.anchor.month == DateOnly.today().month {
@@ -75,7 +47,7 @@ struct LedgerHomeView: View {
             if loading && details.isEmpty {
                 LoadingStateView(label: "正在读取账单…")
             } else if let errorMessage, details.isEmpty {
-                ErrorStateView(message: errorMessage) { load() }
+                ErrorStateView(message: errorMessage) { Task { await load() } }
             } else {
                 billList
             }
@@ -84,13 +56,19 @@ struct LedgerHomeView: View {
         .navigationBarTitleDisplayMode(.large)
         .background(Color(uiColor: .systemBackground))
         .task(id: RefreshKey(range: range, version: app.dataVersion)) {
-            load()
+            await load()
         }
         .onChange(of: range) { _, newRange in
             collapsedGroupIds = []
             HomeTimeRangePreference.save(newRange)
         }
-        .onChange(of: grouping) { _, _ in collapsedGroupIds = [] }
+        .onChange(of: grouping) { _, _ in
+            collapsedGroupIds = []
+            rebuildPresentation()
+        }
+        .onChange(of: typeFilter) { _, _ in
+            rebuildPresentation()
+        }
         .onChange(of: app.preferencesResetVersion) { _, _ in
             applyDisplayPreferencesReset()
         }
@@ -189,69 +167,16 @@ struct LedgerHomeView: View {
                 }
             } else {
                 Section {
-                    ForEach(flowItems) { item in
-                        flowRow(item)
-                    }
+                    LedgerFlowRows(nodes: groups, depth: 0,
+                                   collapsedGroupIds: $collapsedGroupIds,
+                                   onDelete: { pendingDelete = $0 })
                 }
             }
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .listSectionSpacing(8)
-        .refreshable { load() }
-    }
-
-    @ViewBuilder
-    private func flowRow(_ item: FlowItem) -> some View {
-        switch item {
-        case .group(let node, let depth):
-            TimeGroupHeaderRow(node: node, depth: depth, isCollapsed: collapsedGroupIds.contains(node.id)) {
-                withAnimation(.easeInOut(duration: 0.18)) {
-                    if collapsedGroupIds.contains(node.id) {
-                        collapsedGroupIds.remove(node.id)
-                    } else {
-                        collapsedGroupIds.insert(node.id)
-                    }
-                }
-            }
-            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 2, trailing: 16))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-
-        case .transaction(let detail, let depth):
-            NavigationLink(value: BillsRoute.detail(detail.transaction.id)) {
-                TransactionRowView(detail: detail)
-            }
-            .buttonStyle(.plain)
-            .listRowInsets(EdgeInsets(top: 7, leading: 16 + CGFloat(depth) * 12, bottom: 7, trailing: 16))
-            .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
-            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                Button(role: .destructive) {
-                    pendingDelete = detail
-                } label: {
-                    Label("删除", systemImage: "trash")
-                }
-                Button {
-                    router.pushInCurrentTab(.edit(detail.transaction.id))
-                } label: {
-                    Label("编辑", systemImage: "pencil")
-                }
-                .tint(.accentColor)
-            }
-            .contextMenu {
-                Button {
-                    router.pushInCurrentTab(.edit(detail.transaction.id))
-                } label: {
-                    Label("编辑", systemImage: "pencil")
-                }
-                Button(role: .destructive) {
-                    pendingDelete = detail
-                } label: {
-                    Label("删除", systemImage: "trash")
-                }
-            }
-        }
+        .refreshable { await load() }
     }
 
     private var typeFilterBar: some View {
@@ -276,6 +201,9 @@ struct LedgerHomeView: View {
                 .overlay {
                     Capsule().stroke(selected ? Color.accentColor.opacity(0.32) : Color.clear, lineWidth: 1)
                 }
+                // Keep the compact capsule look while meeting the 44pt hit target.
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -297,7 +225,9 @@ struct LedgerHomeView: View {
                 .accessibilityIdentifier("home.grouping.\(option.rawValue)")
             }
             Divider()
-            Button("全部展开") { collapsedGroupIds = [] }
+            Button("全部展开") {
+                collapsedGroupIds = []
+            }
                 .accessibilityIdentifier("home.grouping.expandAll")
             Button("全部收起") {
                 collapsedGroupIds = Set(groups.flatMap(\.allGroupIDs))
@@ -312,51 +242,61 @@ struct LedgerHomeView: View {
             }
             .font(.caption.weight(.medium))
             .foregroundStyle(.secondary)
-            .frame(minHeight: 34)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .accessibilityLabel("时间分组，当前\(grouping.title)")
         .accessibilityIdentifier("home.groupingMenu")
     }
 
-    private func flatten(_ nodes: [TimeGroupNode], depth: Int) -> [FlowItem] {
-        var result: [FlowItem] = []
-        for node in nodes {
-            result.append(.group(node, depth: depth))
-            guard !collapsedGroupIds.contains(node.id) else { continue }
-            if !node.children.isEmpty {
-                result.append(contentsOf: flatten(node.children, depth: depth + 1))
-            } else {
-                for detail in node.transactions {
-                    result.append(.transaction(detail, depth: depth + 1))
-                }
-            }
-        }
-        return result
-    }
-
     private var deleteAlertBinding: Binding<Bool> {
         Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
     }
 
-    private func load() {
+    private func rebuildPresentation() {
+        if let typeFilter {
+            visibleDetails = details.filter { $0.transaction.type == typeFilter }
+        } else {
+            visibleDetails = details
+        }
+        groups = TimeGroupingBuilder.build(details: visibleDetails, grouping: grouping,
+                                           presorted: true)
+        var income: Int64 = 0
+        var expense: Int64 = 0
+        for detail in details {
+            guard let amount = detail.transaction.statisticalBaseMinor else { continue }
+            if detail.transaction.type == .income {
+                income += amount
+            } else {
+                expense += amount
+            }
+        }
+        incomeMinor = income
+        expenseMinor = expense
+        unconvertedBuckets = UnconvertedCurrencyAggregation.buckets(from: details.map(\.transaction))
+    }
+
+    private func load() async {
         do {
-            let bounds = try app.transactions.dateRange()
+            let bounds = try await app.transactions.dateRangeAsync()
+            guard !Task.isCancelled else { return }
+            let filter = range.searchFilter()
+            let loaded = try await app.transactions.allDetailsAsync(matching: filter)
+            guard !Task.isCancelled else { return }
             allDataStart = bounds?.first
             allDataEnd = bounds?.last
-            let filter = range.searchFilter()
-            let loaded = try app.transactions.allDetails(matching: filter)
             details = loaded
+            rebuildPresentation()
             if let pendingId = app.pendingCreatedTransactionId {
                 app.pendingCreatedTransactionId = nil
-                let visible = typeFilter == nil ? loaded : loaded.filter { $0.transaction.type == typeFilter }
-                if !visible.contains(where: { $0.id == pendingId }) {
+                if !visibleDetails.contains(where: { $0.id == pendingId }) {
                     app.showToast("已记录，但当前收支类型或时间范围不包含这笔账单；筛选条件未改变。")
                 }
             }
             errorMessage = nil
             loading = false
         } catch {
+            guard !Task.isCancelled else { return }
             if details.isEmpty {
                 errorMessage = error.localizedDescription
             } else {
@@ -374,6 +314,96 @@ struct LedgerHomeView: View {
             app.showToast("已删除账单")
         } catch {
             app.showToast("删除失败：\(error.localizedDescription)")
+        }
+    }
+}
+
+/// Renders the grouped ledger directly from the prepared tree. Keeping this
+/// recursive avoids materialising a second flat row array (and a copy of every
+/// visible transaction) for multi-year ledgers. Collapsing a group only hides
+/// its subtree; no regrouping or flattening pass is needed.
+private struct LedgerFlowRows: View {
+    let nodes: [TimeGroupNode]
+    let depth: Int
+    @Binding var collapsedGroupIds: Set<String>
+    let onDelete: (TransactionDetails) -> Void
+
+    var body: some View {
+        ForEach(nodes) { node in
+            TimeGroupHeaderRow(
+                node: node, depth: depth,
+                isCollapsed: collapsedGroupIds.contains(node.id)
+            ) {
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    toggle(node.id)
+                }
+            }
+            .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 2, trailing: 16))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+
+            if !collapsedGroupIds.contains(node.id) {
+                if node.children.isEmpty {
+                    ForEach(node.transactions) { detail in
+                        LedgerTransactionFlowRow(detail: detail, depth: depth + 1,
+                                                 onDelete: onDelete)
+                    }
+                } else {
+                    LedgerFlowRows(nodes: node.children, depth: depth + 1,
+                                   collapsedGroupIds: $collapsedGroupIds,
+                                   onDelete: onDelete)
+                }
+            }
+        }
+    }
+
+    private func toggle(_ id: String) {
+        if collapsedGroupIds.contains(id) {
+            collapsedGroupIds.remove(id)
+        } else {
+            collapsedGroupIds.insert(id)
+        }
+    }
+}
+
+private struct LedgerTransactionFlowRow: View {
+    @Environment(AppRouter.self) private var router
+    let detail: TransactionDetails
+    let depth: Int
+    let onDelete: (TransactionDetails) -> Void
+
+    var body: some View {
+        NavigationLink(value: BillsRoute.detail(detail.transaction.id)) {
+            TransactionRowView(detail: detail)
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 7, leading: 16 + CGFloat(depth) * 12, bottom: 7, trailing: 16))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Color.clear)
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button(role: .destructive) {
+                onDelete(detail)
+            } label: {
+                Label("删除", systemImage: "trash")
+            }
+            Button {
+                router.pushInCurrentTab(.edit(detail.transaction.id))
+            } label: {
+                Label("编辑", systemImage: "pencil")
+            }
+            .tint(.accentColor)
+        }
+        .contextMenu {
+            Button {
+                router.pushInCurrentTab(.edit(detail.transaction.id))
+            } label: {
+                Label("编辑", systemImage: "pencil")
+            }
+            Button(role: .destructive) {
+                onDelete(detail)
+            } label: {
+                Label("删除", systemImage: "trash")
+            }
         }
     }
 }

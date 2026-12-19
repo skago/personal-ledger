@@ -26,12 +26,33 @@ struct AnalyticsView: View {
     @State private var expandedChart: CategoryChartStyle?
     @State private var selectedPieValue: Double?
     @State private var showCategoryStats = false
+    @State private var loadedBaseKey: BaseKey?
+    @State private var loadedSnapshotKey: SnapshotKey?
+    @State private var loadedDetailKey: DetailKey?
 
     private struct RefreshKey: Hashable {
         let range: TimeRangeSelection
         let granularity: TrendBucketGranularity
         let bucketStart: String?
         let bucketEnd: String?
+        let sort: SearchSort
+        let version: Int
+    }
+
+    private struct BaseKey: Equatable {
+        let range: TimeRangeSelection
+        let granularity: TrendBucketGranularity
+        let version: Int
+    }
+
+    private struct SnapshotKey: Equatable {
+        let period: AnalyticsPeriod
+        let granularity: TrendBucketGranularity
+        let version: Int
+    }
+
+    private struct DetailKey: Equatable {
+        let period: AnalyticsPeriod
         let sort: SearchSort
         let version: Int
     }
@@ -66,7 +87,7 @@ struct AnalyticsView: View {
             if loading && snapshot == .empty && baseSnapshot == .empty {
                 LoadingStateView(label: "正在计算收支统计…")
             } else if let loadError, snapshot == .empty && baseSnapshot == .empty {
-                ErrorStateView(message: loadError) { load() }
+                ErrorStateView(message: loadError) { Task { await load() } }
             } else {
                 analyticsContent
             }
@@ -92,7 +113,7 @@ struct AnalyticsView: View {
         }
         .sheet(isPresented: $showCategoryStats) { categoryStatsSheet }
         .background(Color(uiColor: .systemBackground))
-        .task(id: refreshKey) { load() }
+        .task(id: refreshKey) { await load() }
         .onChange(of: range) { _, _ in clearTrendSelection() }
         .onChange(of: trendGranularity) { _, _ in clearTrendSelection() }
     }
@@ -141,7 +162,12 @@ struct AnalyticsView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
         }
-        .refreshable { load() }
+        .refreshable {
+            loadedBaseKey = nil
+            loadedSnapshotKey = nil
+            loadedDetailKey = nil
+            await load()
+        }
         .scrollDismissesKeyboard(.interactively)
     }
 
@@ -229,32 +255,35 @@ struct AnalyticsView: View {
     private var trendChart: some View {
         let buckets = baseSnapshot.trend
         let visibleCount = min(max(1, buckets.count), 7)
+        let minorUnitScale = pow(10, Double(
+            CurrencyCatalog.fractionDigits(for: CurrencyDisplay.baseCurrency)
+        ))
         return Chart {
             ForEach(buckets) { bucket in
                 LineMark(
                     x: .value("时间", bucket.id),
-                    y: .value("金额", Double(bucket.incomeMinor) / 100.0)
+                    y: .value("金额", Double(bucket.incomeMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "收入"))
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
                     x: .value("时间", bucket.id),
-                    y: .value("金额", Double(bucket.incomeMinor) / 100.0)
+                    y: .value("金额", Double(bucket.incomeMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "收入"))
                 .symbolSize(34)
 
                 LineMark(
                     x: .value("时间", bucket.id),
-                    y: .value("金额", Double(bucket.expenseMinor) / 100.0)
+                    y: .value("金额", Double(bucket.expenseMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "支出"))
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
                     x: .value("时间", bucket.id),
-                    y: .value("金额", Double(bucket.expenseMinor) / 100.0)
+                    y: .value("金额", Double(bucket.expenseMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "支出"))
                 .symbolSize(34)
@@ -279,7 +308,8 @@ struct AnalyticsView: View {
                 AxisGridLine().foregroundStyle(Color.secondary.opacity(0.12))
                 AxisValueLabel {
                     if let amount = value.as(Double.self) {
-                        Text(amount == 0 ? "0" : "¥\(Int(amount.rounded()))")
+                        let minor = Int64((amount * minorUnitScale).rounded())
+                        Text(amount == 0 ? "0" : Money.currency(minor))
                             .font(.caption2)
                     }
                 }
@@ -756,42 +786,87 @@ struct AnalyticsView: View {
 
     // MARK: - Loading
 
-    private func load() {
+    private func load() async {
         loading = true
+        let requestedRange = range
+        let requestedGranularity = trendGranularity
+        let requestedBucket = selectedBucket
+        let requestedSort = detailSort
+        let requestedVersion = app.dataVersion
+        let baseKey = BaseKey(range: requestedRange, granularity: requestedGranularity,
+                              version: requestedVersion)
         do {
-            let bounds = try app.transactions.dateRange()
-            allDataStart = bounds?.first
-            allDataEnd = bounds?.last
-            if range.kind == .all && bounds == nil {
-                baseSnapshot = .empty
-                snapshot = .empty
-                details = []
-                loadError = nil
-                loading = false
-                return
+            // The base snapshot only depends on the range, granularity and data
+            // version. Selecting a bucket or changing detail sort used to
+            // recompute it (and all category breakdowns) every time.
+            if loadedBaseKey != baseKey {
+                let bounds = try await app.transactions.dateRangeAsync()
+                guard !Task.isCancelled else { return }
+                allDataStart = bounds?.first
+                allDataEnd = bounds?.last
+                if requestedRange.kind == .all && bounds == nil {
+                    baseSnapshot = .empty
+                    snapshot = .empty
+                    details = []
+                    loadedBaseKey = baseKey
+                    loadedSnapshotKey = nil
+                    loadedDetailKey = nil
+                    loadError = nil
+                    loading = false
+                    return
+                }
+                let resolvedBase = requestedRange.period(allStart: bounds?.first,
+                                                         allEnd: bounds?.last)
+                let base = try await app.analytics.snapshotAsync(
+                    for: resolvedBase, trendGranularity: requestedGranularity
+                )
+                guard !Task.isCancelled else { return }
+                baseSnapshot = base
+                loadedBaseKey = baseKey
             }
-            let resolvedBase = range.period(allStart: bounds?.first, allEnd: bounds?.last)
-            let base = try app.analytics.snapshot(for: resolvedBase, trendGranularity: trendGranularity)
-            baseSnapshot = base
+
+            let resolvedBase = requestedRange.period(allStart: allDataStart, allEnd: allDataEnd)
             let resolvedActive: AnalyticsPeriod
-            if let bucket = selectedBucket,
+            if let bucket = requestedBucket,
                let start = DateOnly(string: bucket.startDate),
                let end = DateOnly(string: bucket.endDate) {
                 resolvedActive = AnalyticsPeriod.make(kind: .custom, anchor: start,
                                                        customStart: start, customEnd: end)
-                snapshot = try app.analytics.snapshot(for: resolvedActive,
-                                                       trendGranularity: trendGranularity)
+                let key = SnapshotKey(period: resolvedActive,
+                                      granularity: requestedGranularity,
+                                      version: requestedVersion)
+                if loadedSnapshotKey != key {
+                    let active = try await app.analytics.snapshotAsync(
+                        for: resolvedActive, trendGranularity: requestedGranularity
+                    )
+                    guard !Task.isCancelled else { return }
+                    snapshot = active
+                    loadedSnapshotKey = key
+                }
             } else {
                 resolvedActive = resolvedBase
-                snapshot = base
+                snapshot = baseSnapshot
+                loadedSnapshotKey = nil
             }
-            details = try app.transactions.allDetails(
-                matching: SearchFilter(startDate: resolvedActive.start,
-                                       endDate: resolvedActive.end, sort: detailSort)
-            )
+
+            // Details have their own cache key: sorting or filtering one bucket
+            // does not need another analytics snapshot, and changing trend
+            // granularity does not need to re-read the detail rows.
+            let detailKey = DetailKey(period: resolvedActive, sort: requestedSort,
+                                      version: requestedVersion)
+            if loadedDetailKey != detailKey {
+                let loaded = try await app.transactions.allDetailsAsync(
+                    matching: SearchFilter(startDate: resolvedActive.start,
+                                           endDate: resolvedActive.end, sort: requestedSort)
+                )
+                guard !Task.isCancelled else { return }
+                details = loaded
+                loadedDetailKey = detailKey
+            }
             loadError = nil
             loading = false
         } catch {
+            guard !Task.isCancelled else { return }
             if snapshot == .empty && baseSnapshot == .empty {
                 loadError = error.localizedDescription
             } else {

@@ -6,6 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## Unreleased
+
+- Performance and stability: screen reads, statistics and JSON backup/restore work run off the main thread with cancellation; analytics caches its base/bucket/detail queries; the home grouping list renders recursively without a flattened copy; grouping/date parsing and the Me overview avoid repeated work. Database schema remains v7.
+- UX: search filters respond immediately (debounce only while typing a keyword); larger 44pt hit areas for compact controls; visible progress while creating/reading backups; custom icon decoding is cached; the analytics axis respects the active base currency.
+- Tests: added performance baselines for save/edit/backup and UI launch/scroll/search/resume metrics, plus async-equivalence, totals, tag-batch, grouping and icon-cache regression tests. See the V1.6 performance report.
+
 ## 1.6.0 — 2026-12-18
 
 - Analytics: category statistics now live in a dedicated sheet opened from the always-visible top-right More menu, instead of below the detail list. Long ledgers can no longer bury the entry. The sheet keeps the type/level switches, share note, legend, bar/pie charts and category rows; tapping a category closes the sheet and opens the filtered search with the analytics state preserved.

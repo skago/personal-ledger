@@ -898,5 +898,7 @@
   "全部统计与明细均由本地账单实时计算；净额 = 收入 − 支出，不代表账户资产余额。分类统计在右上角菜单中查看。": "All stats and details are calculated locally from the ledger in real time; net = income − expenses and is not an account balance. Category statistics are available from the top-right menu.",
   "更多时间跨度，当前%arg": "More time spans, current %arg",
   "更多，含分类统计": "More, including category statistics",
-  "更多": "More"
+  "更多": "More",
+  "正在生成备份…": "Creating backup…",
+  "正在读取备份…": "Reading backup…"
 }

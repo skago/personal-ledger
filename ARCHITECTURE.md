@@ -90,6 +90,8 @@ PersonalLedgerApp
 
 Do not split a write transaction across multiple `manager.write` calls; operations that need atomicity (save + tag, restore, base-currency switching) must happen in one write transaction.
 
+Screens should use the async `DatabaseManager.read` path (and repository `…Async` helpers) for queries and expensive decoding. GRDB runs the block on its serial database queue and supports task cancellation; state is still assigned back on the main actor. `allDetails` streams no giant `IN` list; tag lookups are batched. Manual JSON export/file decoding and full replace restore run in `Task.detached`; keep their existing validate/safety-backup/atomic-replace order.
+
 ### 3.2 Automatic Backup and App Lock Lifecycle
 
 - `PersonalLedgerApp.init()` creates `AppModel` and calls `model.autoBackup.registerBackgroundTask()` for `com.personalledger.ios.autobackup.refresh` (registered with `BGTaskScheduler`; Info.plist has `fetch` background mode and the permitted identifier).
@@ -187,14 +189,14 @@ Migrations are registered in `Data/Migrations.swift`; the order (must be append-
 
 | Command | Purpose |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 100 unit tests (including 5 StoreKit Testing tests, performance baselines, legacy import fixtures, migrations/backups, automatic backup/app lock, `BackupScopeV15Tests`). All pass on the simulator. |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 37 UI flows (time spans/charts/entry/search/language/currency/reset, automatic-backup settings, app-lock settings/background lock, custom-export filters/preview, etc.). All pass on the simulator. |
-| `xcodebuild test ...` | Full suite: 137 tests. |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 105 unit tests (including 5 StoreKit Testing tests, performance baselines, reliability/performance regression tests, legacy import fixtures, migrations/backups, automatic backup/app lock, `BackupScopeV15Tests`). |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 42 UI tests: 37 functional flows plus 5 performance metrics flows (launch, first list, warm resume, search quick filters, scroll memory/CPU). |
+| `xcodebuild test ...` | Full suite: 147 tests. |
 | `xcodebuild build ... -configuration Release` | Simulator Release size check. |
 
-10k-row performance baseline (Debug simulator, `PerformanceTests`): search P95 2.26ms/80 queries, analytics P95 58.95ms/40 queries, allDetails + daily grouping P95 178.73ms/20 runs. Re-run and record it after every query change. See report 16 for details.
+10k-row performance baseline (Debug simulator, `PerformanceTests`): search P95 2.49ms/80 queries, analytics P95 43.83ms/40 queries, allDetails + daily grouping P95 131.15ms/20 runs after the V1.6 optimization pass. Re-run and record it after every query change. See [the V1.6 report](docs/performance-and-ux-report-v1.6.md) for before/after tables, thresholds and simulator limitations.
 
-Backup probe (10k rows, Debug simulator): `makeBackup + encode` 83–95ms, JSON 3.52 MB, compressed `.plbackup` 141 KB. Re-measure after changing the backup DTO. Automatic backup work runs off the main thread; do not add synchronous backups to `dataDidChange`.
+Backup probe (10k rows, Debug simulator): `makeBackup + encode` 85–101ms, JSON about 3.55 MB. Re-measure after changing the backup DTO. Manual backup export/reading and full replace restore also run off the main thread; do not add synchronous backups to `dataDidChange`.
 
 **UI test convention**: all tests go through `launch(seedDemo:reset:)` → `-uiTesting YES` → `tmp/PersonalLedgerUITest/ledger.sqlite` and do not touch the real ledger; automatic-backup/app-lock preferences use the isolated `com.personalledger.ios.uitestPreferences` suite and the temp `AutoBackups` directory. `HomeTimeRangePreference` still lives in standard `UserDefaults`, so running tests on a real device will change it (be careful on a device, or restore it afterwards). Accessibility identifiers such as chart title ids are a contract with tests.
 

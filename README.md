@@ -55,7 +55,7 @@ For a real iPhone, select your own Development Team in Xcode (or pass `DEVELOPME
 
 ## Tests
 
-As of 1.6.0, the iOS Simulator suite passes **100 unit tests + 37 UI tests**. The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite.
+The current iOS Simulator suite passes **105 unit tests + 42 UI tests** (37 functional flows and 5 performance flows). The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite. See the [V1.6 Performance & UX report](docs/performance-and-ux-report-v1.6.md) for measured baselines and remaining device work.
 
 ```bash
 # Unit tests (includes StoreKit Testing, performance baseline and migration/backup tests)

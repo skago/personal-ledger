@@ -2,7 +2,7 @@
 
 > **English** · [简体中文](ARCHITECTURE.zh-CN.md)
 
-> Applies to V1.6.0 (Build 8), database schema v7, iOS 17+.
+> Applies to V1.6.1 (Build 9), database schema v7, iOS 17+.
 > Intended for developers maintaining this repository. This document covers only **how the current code actually works** and does not repeat the product spec; for interaction rules, see [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md).
 
 ## 1. At a Glance

@@ -93,7 +93,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 
 ## Status and limitations
 
-- This repository corresponds to **1.6.0 (Build 8)**, database schema v7.
+- This repository corresponds to **1.6.1 (Build 9)**, database schema v7. V1.6.1 fixes a real-device Swift Charts crash in the analytics trend chart; see the [V1.6.1 real-device acceptance report](docs/v1.6.1-device-acceptance-report.md).
 - Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
 - Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
 - There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.

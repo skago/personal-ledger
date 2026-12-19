@@ -259,30 +259,32 @@ struct AnalyticsView: View {
             CurrencyCatalog.fractionDigits(for: CurrencyDisplay.baseCurrency)
         ))
         return Chart {
-            ForEach(buckets) { bucket in
+            ForEach(Array(buckets.enumerated()), id: \.element.id) { item in
+                let index = item.offset
+                let bucket = item.element
                 LineMark(
-                    x: .value("时间", bucket.id),
+                    x: .value("时间", index),
                     y: .value("金额", Double(bucket.incomeMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "收入"))
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
-                    x: .value("时间", bucket.id),
+                    x: .value("时间", index),
                     y: .value("金额", Double(bucket.incomeMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "收入"))
                 .symbolSize(34)
 
                 LineMark(
-                    x: .value("时间", bucket.id),
+                    x: .value("时间", index),
                     y: .value("金额", Double(bucket.expenseMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "支出"))
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
-                    x: .value("时间", bucket.id),
+                    x: .value("时间", index),
                     y: .value("金额", Double(bucket.expenseMinor) / minorUnitScale)
                 )
                 .foregroundStyle(by: .value("类型", "支出"))
@@ -295,9 +297,8 @@ struct AnalyticsView: View {
             AxisMarks(values: .automatic(desiredCount: 5)) { value in
                 AxisTick()
                 AxisValueLabel {
-                    if let id = value.as(String.self),
-                       let bucket = buckets.first(where: { $0.id == id }) {
-                        Text(bucket.label)
+                    if let index = value.as(Int.self), buckets.indices.contains(index) {
+                        Text(buckets[index].label)
                             .font(.caption2)
                     }
                 }
@@ -315,7 +316,11 @@ struct AnalyticsView: View {
                 }
             }
         }
-        .chartScrollableAxes(.horizontal)
+        // Swift Charts' scrollable categorical axis can assert during geometry
+        // updates (especially when the bucket count is one). Use the stable
+        // numeric index for x and only enable scrolling when there is actually
+        // more than one screenful of buckets to reveal.
+        .chartScrollableAxes(buckets.count > visibleCount ? .horizontal : Axis.Set())
         .chartXVisibleDomain(length: visibleCount)
         .chartOverlay { proxy in
             GeometryReader { geometry in
@@ -327,8 +332,9 @@ struct AnalyticsView: View {
                             guard let plotFrame = proxy.plotFrame else { return }
                             let frame = geometry[plotFrame]
                             let x = value.location.x - frame.origin.x
-                            if let id: String = proxy.value(atX: x),
-                               let bucket = buckets.first(where: { $0.id == id }) {
+                            if let index: Int = proxy.value(atX: x),
+                               buckets.indices.contains(index) {
+                                let bucket = buckets[index]
                                 if selectedBucket?.startDate == bucket.startDate,
                                    selectedBucket?.endDate == bucket.endDate {
                                     selectedBucket = nil

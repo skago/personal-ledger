@@ -83,7 +83,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 
 ## 当前边界
 
-- 当前版本 **1.6.0 (Build 8)**，schema v7。
+- 当前版本 **1.6.1 (Build 9)**，schema v7。V1.6.1 修复真实设备统计趋势图的 Swift Charts 崩溃，详见 [V1.6.1 真机验收报告](docs/v1.6.1-device-acceptance-report.zh-CN.md)。
 - 汇率为**手动维护**，不自动联网取汇率；`Domain/CurrencyModels.swift` 里只预留了未来 provider 接口。
 - 旧 CSV/XLSX 导入与 CSV 导出代码及测试为兼容保留，当前没有用户入口。
 - 没有云同步或账号系统；自动备份是快照，不是多设备合并。文件夹备份依赖系统“文件”选择器（iCloud Drive 或第三方云盘），各家 provider 的兼容性需要在真机确认。

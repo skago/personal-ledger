@@ -6,6 +6,11 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.6.1 — 2026-12-19
+
+- Fixed a real-device crash in the analytics trend chart. The scrollable chart used categorical string x-values and enabled chart scrolling even with a single bucket; Swift Charts could trap during a scroll-geometry update. The chart now plots a stable numeric bucket index, keeps the same labels/tap behavior, and only enables horizontal scrolling when there is more than one screenful of buckets.
+- No database schema, transaction, category, currency, backup or other business-data changes.
+
 ## Unreleased
 
 - Performance and stability: screen reads, statistics and JSON backup/restore work run off the main thread with cancellation; analytics caches its base/bucket/detail queries; the home grouping list renders recursively without a flattened copy; grouping/date parsing and the Me overview avoid repeated work. Database schema remains v7.

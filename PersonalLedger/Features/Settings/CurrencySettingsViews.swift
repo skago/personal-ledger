@@ -64,6 +64,7 @@ struct CurrencyPickerView: View {
 
 struct CurrencySettingsView: View {
     @Environment(AppModel.self) private var app
+    @AppStorage(EntryCurrencyPreference.key) private var showEntryCurrency = false
 
     @State private var rates: [ExchangeRateRecord] = []
     @State private var showBaseFlow = false
@@ -74,6 +75,15 @@ struct CurrencySettingsView: View {
 
     var body: some View {
         List {
+            Section {
+                Toggle("记一笔时显示交易货币", isOn: $showEntryCurrency)
+                    .accessibilityIdentifier("currency.entry.showField")
+            } header: {
+                Text("交易货币输入")
+            } footer: {
+                Text("默认关闭：记一笔只使用基准货币，不显示币种和汇率输入。开启后可在记一笔选择其它币种并填写汇率；编辑已有外币账单不受影响。")
+            }
+
             Section {
                 Button {
                     showBaseFlow = true

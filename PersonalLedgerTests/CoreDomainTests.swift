@@ -19,6 +19,15 @@ final class CoreDomainTests: XCTestCase {
         XCTAssertEqual(Money.currency(850000), "¥8,500.00")
         XCTAssertEqual(Money.signedCompact(3556, type: .expense), "-35.56")
         XCTAssertEqual(Money.signedCurrency(20000, type: .income), "+¥200.00")
+        let previousCurrency = CurrencyDisplay.baseCurrency
+        defer { CurrencyDisplay.baseCurrency = previousCurrency }
+        CurrencyDisplay.baseCurrency = "CNY"
+        XCTAssertEqual(Money.plain(850000, type: .income), "8,500.00")
+        XCTAssertEqual(Money.plain(352730, type: .expense), "-3,527.30")
+        XCTAssertEqual(Money.plain(617270), "6,172.70")
+        XCTAssertEqual(Money.plain(-505978), "-5,059.78")
+        XCTAssertEqual(Money.plain(0, type: .expense), "0.00")
+        XCTAssertEqual(Money.plain(5000, type: .expense, currencyCode: "USD"), "-50.00 USD")
         XCTAssertEqual(Money.parse("9999999999.99"), Money.maxMinor)
         XCTAssertNil(Money.parse("10000000000.00"))
         XCTAssertTrue(Money.exceedsMaximum("10000000000.00"))

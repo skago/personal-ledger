@@ -111,6 +111,26 @@ enum Money {
         "\(type.sign)\(grouped(minor, currencyCode: currencyCode))"
     }
 
+    /// Presentation used in the ledger and analytics surfaces: no currency
+    /// symbol and no leading plus. Expense (or a negative net) gets a plain
+    /// leading minus as the only sign; income stays unsigned. A foreign
+    /// transaction keeps its ISO code as a quiet suffix so multi-currency
+    /// records stay unambiguous without putting a symbol in front.
+    static func plain(_ minor: Int64, type: TransactionType? = nil,
+                      currencyCode: String? = nil) -> String {
+        let code = CurrencyCatalog.normalizedCode(currencyCode ?? CurrencyDisplay.baseCurrency)
+        let magnitude = grouped(abs(minor), currencyCode: code)
+        let isNegative: Bool
+        if let type {
+            isNegative = type == .expense && minor != 0
+        } else {
+            isNegative = minor < 0
+        }
+        let sign = isNegative ? "-" : ""
+        let suffix = code == CurrencyDisplay.baseCurrency ? "" : " \(code)"
+        return "\(sign)\(magnitude)\(suffix)"
+    }
+
     static func percentage(_ value: Double) -> String {
         if value == 0 { return "0%" }
         if value < 0.001 { return "<0.1%" }

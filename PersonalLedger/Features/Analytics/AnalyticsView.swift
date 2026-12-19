@@ -23,7 +23,9 @@ struct AnalyticsView: View {
 
     @State private var categoryScope: TransactionType?
     @State private var categoryLevel: CategoryDisplayLevel = .primary
-    @State private var expandedChart: CategoryChartStyle?
+    @State private var categoryChartStyle: CategoryChartStyle = .pie
+    @State private var trendShowsFullRange = false
+    @State private var reopenCategoryStatsOnReturn = false
     @State private var selectedPieValue: Double?
     @State private var showCategoryStats = false
     @State private var loadedBaseKey: BaseKey?
@@ -96,26 +98,33 @@ struct AnalyticsView: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        showCategoryStats = true
-                    } label: {
-                        Label("分类统计", systemImage: "chart.pie.fill")
-                    }
-                    .accessibilityIdentifier("analytics.categoryStats.open")
+                Button {
+                    showCategoryStats = true
                 } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.body.weight(.medium))
+                    Image(systemName: "chart.pie.fill")
+                        .font(.body.weight(.semibold))
                 }
-                .accessibilityLabel("更多，含分类统计")
-                .accessibilityIdentifier("analytics.moreMenu")
+                .accessibilityLabel("分类统计")
+                .accessibilityIdentifier("analytics.categoryStats.open")
             }
         }
         .sheet(isPresented: $showCategoryStats) { categoryStatsSheet }
         .background(Color(uiColor: .systemBackground))
         .task(id: refreshKey) { await load() }
-        .onChange(of: range) { _, _ in clearTrendSelection() }
-        .onChange(of: trendGranularity) { _, _ in clearTrendSelection() }
+        .onChange(of: range) { _, _ in
+            trendShowsFullRange = false
+            clearTrendSelection()
+        }
+        .onChange(of: trendGranularity) { _, _ in
+            trendShowsFullRange = false
+            clearTrendSelection()
+        }
+        .onChange(of: router.analyticsPath) { _, path in
+            if path.isEmpty, reopenCategoryStatsOnReturn {
+                reopenCategoryStatsOnReturn = false
+                showCategoryStats = true
+            }
+        }
     }
 
     private var refreshKey: RefreshKey {
@@ -208,7 +217,8 @@ struct AnalyticsView: View {
     // MARK: - Trend
 
     private var trendSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let bucketCount = baseSnapshot.trend.count
+        return VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("收支趋势")
                     .font(.headline)
@@ -222,9 +232,28 @@ struct AnalyticsView: View {
                     .padding(.vertical, 14)
             } else {
                 trendChart
-                Text("按\(trendGranularity.title)展示，每周从周一开始；左右滑动查看更早/更晚区间，点按数据点筛选下方明细。")
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                if bucketCount > 7 {
+                    HStack(spacing: 8) {
+                        Text(L10n.localized("共 \(bucketCount) 个区间"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 4)
+                        Button(trendShowsFullRange ? "收起全部" : "查看全部") {
+                            trendShowsFullRange.toggle()
+                        }
+                        .font(.caption.weight(.semibold))
+                        .accessibilityIdentifier("analytics.trend.showAll")
+                    }
+                }
+                if trendShowsFullRange {
+                    Text("已显示全部区间；点按数据点筛选下方明细。")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                } else {
+                    Text("按\(trendGranularity.title)展示，每周从周一开始；左右滑动查看更早/更晚区间，点按数据点筛选下方明细。")
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
         }
     }
@@ -254,7 +283,7 @@ struct AnalyticsView: View {
 
     private var trendChart: some View {
         let buckets = baseSnapshot.trend
-        let visibleCount = min(max(1, buckets.count), 7)
+        let visibleCount = trendShowsFullRange ? max(1, buckets.count) : min(max(1, buckets.count), 7)
         let minorUnitScale = pow(10, Double(
             CurrencyCatalog.fractionDigits(for: CurrencyDisplay.baseCurrency)
         ))
@@ -310,7 +339,7 @@ struct AnalyticsView: View {
                 AxisValueLabel {
                     if let amount = value.as(Double.self) {
                         let minor = Int64((amount * minorUnitScale).rounded())
-                        Text(amount == 0 ? "0" : Money.currency(minor))
+                        Text(amount == 0 ? "0" : Money.plain(minor))
                             .font(.caption2)
                     }
                 }
@@ -348,7 +377,7 @@ struct AnalyticsView: View {
         }
         .frame(height: 236)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("收支趋势折线图，\(trendGranularity.title)，共 \(buckets.count) 个时间段。收入合计 \(Money.currency(baseSnapshot.incomeMinor))，支出合计 \(Money.currency(baseSnapshot.expenseMinor))。")
+        .accessibilityLabel("收支趋势折线图，\(trendGranularity.title)，共 \(buckets.count) 个时间段。收入合计 \(Money.plain(baseSnapshot.incomeMinor))，支出合计 \(Money.plain(baseSnapshot.expenseMinor, type: .expense))。")
         .accessibilityHint("点按数据点筛选下方明细；图表可左右滑动。")
         .accessibilityIdentifier("analytics.trend.chart")
     }
@@ -503,9 +532,7 @@ struct AnalyticsView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 24)
             } else {
-                if expandedChart != nil {
-                    categoryChart
-                }
+                categoryChart
                 VStack(spacing: 0) {
                     ForEach(categoryStats) { stat in
                         categoryRow(stat)
@@ -606,36 +633,37 @@ struct AnalyticsView: View {
     }
 
     private func chartStyleButton(_ title: String, icon: String, style: CategoryChartStyle) -> some View {
-        let selected = expandedChart == style
+        let selected = categoryChartStyle == style
         return Button {
-            expandedChart = selected ? nil : style
+            categoryChartStyle = style
             selectedPieValue = nil
         } label: {
             Label(title, systemImage: icon)
-                .labelStyle(.iconOnly)
                 .font(.caption.weight(selected ? .semibold : .regular))
                 .foregroundStyle(selected ? Color.accentColor : Color.secondary)
-                .frame(width: 34, height: 30)
+                .padding(.horizontal, 9)
+                .frame(minHeight: 32)
                 .background(selected ? Color.accentColor.opacity(0.13) : Color.clear, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(L10n.localized(expandedChart == style ? "收起\(title)" : "展开\(title)"))
+        .accessibilityLabel(L10n.localized(title))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("analytics.chart.\(style.rawValue)")
     }
 
-    @ViewBuilder
     private var categoryChart: some View {
-        if let expandedChart {
-            if expandedChart == .bar {
-                categoryBarChart
-            } else {
-                categoryPieChart
+        Group {
+            switch categoryChartStyle {
+            case .bar: categoryBarChart
+            case .pie: categoryPieChart
             }
         }
     }
 
     private func chartColor(_ stat: AnalyticsCategoryStat) -> Color {
+        // The all-scope legend is income/expense, so match its two semantic
+        // colours there. Inside a single-type scope, each category keeps its
+        // own hue so adjacent slices and bars remain distinguishable.
         categoryScope == nil ? stat.type.tint : Color(hex: stat.breakdown.color)
     }
 
@@ -683,7 +711,7 @@ struct AnalyticsView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("分类条形图，\(categoryStats.count) 个分类，合计 \(Money.currency(categoryTotalForChart))")
+        .accessibilityLabel("分类条形图，\(categoryStats.count) 个分类，合计 \(Money.plain(categoryTotalForChart))")
         .accessibilityHint("点按条形图或下方分类可查看相关账单")
         .accessibilityIdentifier("analytics.chart.barView")
     }
@@ -704,7 +732,7 @@ struct AnalyticsView: View {
                 Text(categoryScope == nil ? "总发生额" : "总\(categoryScope!.title)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                Text(Money.currency(categoryTotalForChart))
+                Text(Money.plain(categoryTotalForChart, type: categoryScope))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
             }
@@ -715,7 +743,7 @@ struct AnalyticsView: View {
             handlePieSelection(value)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("分类饼图，\(categoryStats.count) 个分类，合计 \(Money.currency(categoryTotalForChart))")
+        .accessibilityLabel("分类饼图，\(categoryStats.count) 个分类，合计 \(Money.plain(categoryTotalForChart))")
         .accessibilityHint("点按扇区或下方分类可查看相关账单")
         .accessibilityIdentifier("analytics.chart.pieView")
     }
@@ -765,9 +793,9 @@ struct AnalyticsView: View {
                 }
                 Spacer(minLength: 6)
                 MoneyText(minor: category.amountMinor,
-                          type: categoryScope == nil ? stat.type : nil,
-                          style: categoryScope == nil ? .signedCurrency : .currency,
-                          font: .subheadline, weight: .semibold)
+                          type: stat.type,
+                          style: .plain,
+                          font: .body, weight: .medium)
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
@@ -776,7 +804,7 @@ struct AnalyticsView: View {
             .padding(.vertical, 10)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(stat.type.title)分类 \(category.name)，\(category.count) 笔，\(Money.currency(category.amountMinor))，占比 \(Money.percentage(stat.share))")
+        .accessibilityLabel("\(stat.type.title)分类 \(category.name)，\(category.count) 笔，\(Money.plain(category.amountMinor, type: stat.type))，占比 \(Money.percentage(stat.share))")
         .accessibilityHint("点按查看相关账单")
         .accessibilityIdentifier("analytics.category.\(category.id)")
     }
@@ -784,9 +812,14 @@ struct AnalyticsView: View {
     private func drill(_ stat: AnalyticsCategoryStat) {
         var filter = activePeriod.searchFilter(type: stat.type)
         filter.categoryIds = [stat.breakdown.id]
-        // This is normally called from the category-stats sheet. Dismiss it
-        // and push the search page behind it in the same action.
-        if showCategoryStats { showCategoryStats = false }
+        // Dismiss the category sheet to push its search page, then restore the
+        // sheet when that search stack pops back to this tab's root. Without
+        // this, Back dropped the user on the analytics root and lost the
+        // category scope, hierarchy level and chart mode.
+        if showCategoryStats {
+            reopenCategoryStatsOnReturn = true
+            showCategoryStats = false
+        }
         openSearch(filter)
     }
 

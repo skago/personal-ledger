@@ -86,6 +86,15 @@ struct CategoryRecord: Codable, FetchableRecord, PersistableRecord, Identifiable
     }
 }
 
+extension CategoryRecord {
+    /// Categories shipped by the initial seed use stable `cat-` identifiers;
+    /// user-created categories use UUIDs. This is presentation metadata only,
+    /// so it does not need a database migration or a backup field.
+    var isBuiltInCategory: Bool {
+        id.hasPrefix("cat-expense-") || id.hasPrefix("cat-income-") || isSystem
+    }
+}
+
 struct TagRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Hashable, Sendable {
     static let databaseTableName = "tags"
 

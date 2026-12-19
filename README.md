@@ -55,7 +55,7 @@ For a real iPhone, select your own Development Team in Xcode (or pass `DEVELOPME
 
 ## Tests
 
-The current iOS Simulator suite passes **105 unit tests + 43 UI tests** (38 functional flows and 5 performance flows). The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite. See the [V1.6 Performance & UX report](docs/performance-and-ux-report-v1.6.md) for measured baselines and remaining device work.
+The current iOS Simulator suite passes **105 unit tests + 45 UI tests** (40 functional flows and 5 performance flows). The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite. See the [V1.6 Performance & UX report](docs/performance-and-ux-report-v1.6.md) for measured baselines and remaining device work.
 
 ```bash
 # Unit tests (includes StoreKit Testing, performance baseline and migration/backup tests)
@@ -93,7 +93,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 
 ## Status and limitations
 
-- This repository corresponds to **1.7.2 (Build 12)**, database schema v7. V1.7.0 refined the bookkeeping-first Home and quick-entry flow; V1.7.1 makes quick entry a one-page workspace with a category picker sheet; V1.6.1 fixed a real-device Swift Charts crash in the analytics trend chart; see the [V1.6.1 real-device acceptance report](docs/v1.6.1-device-acceptance-report.md).
+- This repository corresponds to **1.8.0 (Build 13)**, database schema v7. V1.8.0 unifies amount/date presentation, restores category-statistics drilldown return state, adds long-range trend expansion, badges built-in categories, makes the entry currency field opt-in, and splits top-metric options into shown/not shown. V1.7.0 refined the bookkeeping-first Home and V1.7.1 made quick entry a one-page workspace; V1.6.1 fixed a real-device Swift Charts crash; see the [V1.6.1 real-device acceptance report](docs/v1.6.1-device-acceptance-report.md) and the [development/testing conventions](docs/development-testing-conventions.md).
 - Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
 - Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
 - There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.

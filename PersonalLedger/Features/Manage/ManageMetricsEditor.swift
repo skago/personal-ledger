@@ -64,33 +64,34 @@ struct ManageMetricsEditor: View {
             }
 
             Section {
-                if selection.count >= ManageMetric.maximumSelectionCount {
-                    Text("最多显示 4 项；先移除一项再添加其他指标。")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(available) { metric in
-                        Button {
-                            add(metric)
-                        } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: metric.icon)
-                                    .foregroundStyle(Color.accentColor)
-                                    .frame(width: 24)
-                                Text(metric.title)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: "plus.circle.fill")
-                                    .foregroundStyle(Color.accentColor)
-                            }
-                            .contentShape(Rectangle())
+                ForEach(available) { metric in
+                    Button {
+                        add(metric)
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: metric.icon)
+                                .foregroundStyle(Color.accentColor)
+                                .frame(width: 24)
+                            Text(metric.title)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "plus.circle.fill")
+                                .foregroundStyle(Color.accentColor)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("metricEditor.add.\(metric.rawValue)")
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .disabled(selection.count >= ManageMetric.maximumSelectionCount)
+                    .accessibilityIdentifier("metricEditor.add.\(metric.rawValue)")
                 }
             } header: {
-                Text("可添加的指标")
+                Text("未展示")
+            } footer: {
+                if selection.count >= ManageMetric.maximumSelectionCount {
+                    Text("最多显示 4 项；先在“已显示”中移除一项，再从“未展示”添加。")
+                } else {
+                    Text("最多显示 4 项。点按未展示的指标即可添加到顶部概览。")
+                }
             }
         }
         .navigationTitle("顶部统计")

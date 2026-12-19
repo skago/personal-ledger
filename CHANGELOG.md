@@ -6,6 +6,14 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.0 — 2026-12-19
+
+- Amount presentation is now one convention across Ledger, Analytics, Search, transaction detail and the My headline metrics: black tabular digits, no currency symbol and no leading plus; income is unsigned, expense uses a leading minus, a negative net keeps its minus. Day/week/month group totals use a smaller caption size and gray. Foreign-currency rows use an ISO suffix only.
+- Analytics: replaced the ellipsis-style menu with a direct pie-chart category statistics button. Category statistics always show a chart with a visible 条形图 / 饼图 switch (pie default), colored slices, center total and row-level tap drilldown. Longer trend windows expose 查看全部 / 收起全部 in addition to horizontal drag. Returning from search or transaction detail after a category drilldown restores the category statistics panel with its scope, level, chart style and range.
+- Quick entry: built-in categories show a 默认 badge and user-added categories 新增. Transaction currency input is opt-in under 货币与汇率 (off by default): off hides the currency selector, rate field and amount currency code and keeps new entries in the base currency; on exposes the multi-currency inputs. Existing foreign transactions are not rewritten.
+- My → 顶部统计 now always lists every available metric in 已显示 and 未展示 groups. At four shown, the remaining metrics stay visible but cannot be added until one is removed.
+- Added the shared development/testing conventions for amount display, date controls, drilldown return state, category/currency behavior, metrics editing and test parity. No schema or business-data changes; system fonts only.
+
 ## 1.7.2 — 2026-12-19
 
 - Short app name: the Home-screen label is now **账页** in Simplified Chinese and **Ledger** in English, replacing the longer “Personal Ledger”. The visible about, lock-screen, privacy and backup-location copy follows the same short name.

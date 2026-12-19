@@ -202,11 +202,11 @@ struct ManageHomeView: View {
         case .categories: return "\(categoryCount)"
         case .tags: return "\(tagCount)"
         case .merchants: return "\(merchantCount)"
-        case .income: return Money.currency(totalIncomeMinor)
-        case .expense: return Money.currency(totalExpenseMinor)
+        case .income: return Money.plain(totalIncomeMinor, type: .income)
+        case .expense: return Money.plain(totalExpenseMinor, type: .expense)
         case .net:
             let net = totalIncomeMinor - totalExpenseMinor
-            return net < 0 ? "-" + Money.currency(-net) : Money.currency(net)
+            return Money.plain(net)
         }
     }
 

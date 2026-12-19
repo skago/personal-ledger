@@ -13,6 +13,7 @@ struct EntryFlowView: View {
     @State private var selectedRoot: CategoryRecord?
     @State private var selectedCategory: CategoryRecord?
     @State private var showCategoryPicker = false
+    @AppStorage(EntryCurrencyPreference.key) private var showCurrencyField = false
 
     @State private var amountText = ""
     @State private var note = ""
@@ -117,6 +118,12 @@ struct EntryFlowView: View {
         }
         .sheet(isPresented: $showCategoryPicker) {
             categoryPickerSheet
+        }
+        .onChange(of: showCurrencyField) { _, visible in
+            guard !visible else { return }
+            noteFocused = false
+            currencyCode = baseCurrency
+            exchangeRateText = ""
         }
         .toolbar(.hidden, for: .navigationBar)
         .toolbar {
@@ -406,6 +413,15 @@ struct EntryFlowView: View {
                         .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.82)
+                    Text(L10n.localized(category.isBuiltInCategory ? "默认" : "新增"))
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(category.isBuiltInCategory ? Color.secondary : Color.accentColor)
+                        .padding(.horizontal, 3)
+                        .padding(.vertical, 1)
+                        .background(
+                            category.isBuiltInCategory ? Color.ledgerFill : Color.accentColor.opacity(0.12),
+                            in: Capsule()
+                        )
                     if !children.isEmpty {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 8, weight: .bold))
@@ -417,7 +433,7 @@ struct EntryFlowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(category.name)，\(children.isEmpty ? (isSelected ? "已选" : "可直接选择") : "\(children.count) 个二级分类")")
+        .accessibilityLabel("\(category.name)，\(category.isBuiltInCategory ? "默认分类" : "新增分类")，\(children.isEmpty ? (isSelected ? "已选" : "可直接选择") : "\(children.count) 个二级分类")")
         .accessibilityIdentifier("quickEntry.category.\(category.id)")
     }
 
@@ -462,7 +478,9 @@ struct EntryFlowView: View {
             }
             categorySelector
             amountDisplay
-            currencyEditor
+            if showCurrencyField {
+                currencyEditor
+            }
             noteField
             secondaryTools
             keypad
@@ -591,10 +609,12 @@ struct EntryFlowView: View {
                 .accessibilityIdentifier("quickEntry.key.clear")
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(activeCurrency)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
+                if showCurrencyField {
+                    Text(activeCurrency)
+                        .font(.title3.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
                 Text(amountValueText)
                     .font(.system(size: 44, weight: .medium, design: .rounded))
                     .monospacedDigit()
@@ -878,7 +898,7 @@ struct EntryFlowView: View {
             if router.returnTab == .bills {
                 app.pendingCreatedTransactionId = saved.id
             }
-            var savedMessage = "已记录 \(Money.currency(amount, currencyCode: activeCurrency))，可在账单详情中继续修改"
+            var savedMessage = "已记录 \(Money.plain(amount, currencyCode: activeCurrency))，可在账单详情中继续修改"
             if activeCurrency != baseCurrency, let normalizedRate {
                 do {
                     _ = try app.exchangeRates.upsert(baseCurrency: baseCurrency,
@@ -903,7 +923,12 @@ struct EntryFlowView: View {
             allTags = try app.tags.fetchAll()
             favorites = try app.categories.fetchFavoriteCategories()
             refreshRecentCategories()
-            if currencyCode.isEmpty { currencyCode = baseCurrency }
+            if !showCurrencyField {
+                currencyCode = baseCurrency
+                exchangeRateText = ""
+            } else if currencyCode.isEmpty {
+                currencyCode = baseCurrency
+            }
             loadError = nil
             loading = false
 

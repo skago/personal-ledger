@@ -129,11 +129,11 @@ final class PersonalLedgerUITests: XCTestCase {
         // changes at midnight. Check the live summary labels, not a past day's
         // hard-coded amount.
         XCTAssertTrue(app.staticTexts.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "收入 +¥")
+            NSPredicate(format: "label BEGINSWITH %@", "收入 ")
         ).firstMatch.waitForExistence(timeout: 10),
         "income labels: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
         XCTAssertTrue(app.staticTexts.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "支出 -¥")
+            NSPredicate(format: "label BEGINSWITH %@", "支出 -")
         ).firstMatch.waitForExistence(timeout: 10),
         "expense labels: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
         XCTAssertTrue(app.staticTexts["净额"].exists)
@@ -148,7 +148,8 @@ final class PersonalLedgerUITests: XCTestCase {
         attach("03-analytics")
         openAnalyticsCategoryStats(app)
         XCTAssertTrue(app.buttons["analytics.categoryType.all"].exists)
-        XCTAssertFalse(app.buttons["analytics.chart.pieView"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["analytics.chart.pieView"]
+            .waitForExistence(timeout: 5))
         closeAnalyticsCategoryStats(app)
 
         openTab("我的", app: app)
@@ -168,6 +169,7 @@ final class PersonalLedgerUITests: XCTestCase {
         attach("04a-entry-workspace")
         openCategoryPicker(app)
         XCTAssertTrue(app.buttons["quickEntry.category.cat-expense-dining"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["quickEntry.category.cat-expense-dining"].label.contains("默认分类"))
         XCTAssertTrue(app.buttons["quickEntry.categorySettings"].exists)
         XCTAssertFalse(app.buttons["quickEntry.template"].exists)
         XCTAssertFalse(app.buttons["quickEntry.category.system-category-expense-uncategorized"].exists)
@@ -730,7 +732,7 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["analytics.trend.week"].isSelected)
         XCTAssertFalse(app.buttons["analytics.trend.day"].exists)
         let incomeTotal = app.staticTexts.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "收入 +¥")
+            NSPredicate(format: "label BEGINSWITH %@", "收入 ")
         ).firstMatch
         XCTAssertTrue(incomeTotal.waitForExistence(timeout: 10))
         let originalIncomeLabel = incomeTotal.label
@@ -754,6 +756,28 @@ final class PersonalLedgerUITests: XCTestCase {
         app.buttons["analytics.trend.year"].tap()
         XCTAssertTrue(app.buttons["analytics.trend.year"].isSelected)
         XCTAssertTrue(app.descendants(matching: .any)["analytics.trend.chart"].exists)
+    }
+
+    func testAnalyticsLongSpanTrendCanShowEveryBucket() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("图表", app: app)
+        XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        chooseQuickSpan("year", app: app)
+        let chart = app.descendants(matching: .any)["analytics.trend.chart"]
+        XCTAssertTrue(chart.waitForExistence(timeout: 10))
+        let showAll = app.buttons["analytics.trend.showAll"]
+        XCTAssertTrue(showAll.waitForExistence(timeout: 5))
+        XCTAssertEqual(showAll.label, "查看全部")
+        scrollToHittable(showAll, app: app)
+        showAll.tap()
+        waitForLabel(showAll, "收起全部")
+        XCTAssertTrue(chart.exists)
+        chart.swipeLeft()
+        chart.swipeRight()
+        XCTAssertTrue(chart.exists)
+        showAll.tap()
+        waitForLabel(showAll, "查看全部")
     }
 
     func testAnalyticsSingleBucketTrendChartOpensAndSelectsWithoutCrashing() {
@@ -811,7 +835,7 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["analytics.categoryType.all"].exists)
         for _ in 0..<4 { app.swipeUp() }
-        XCTAssertTrue(app.buttons["analytics.moreMenu"].exists,
+        XCTAssertTrue(app.buttons["analytics.categoryStats.open"].exists,
                       "category stats menu must stay reachable after scrolling the detail list")
         openAnalyticsCategoryStats(app)
         attach("23-category-stats-sheet")
@@ -822,22 +846,17 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["analytics.category.legend"].exists)
         XCTAssertTrue(app.buttons["analytics.chart.pie"].exists)
         XCTAssertTrue(app.buttons["analytics.chart.bar"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["analytics.chart.pieView"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["analytics.chart.barView"].exists)
 
         let pie = app.buttons["analytics.chart.pie"]
         let bar = app.buttons["analytics.chart.bar"]
-        pie.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["analytics.chart.pieView"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.descendants(matching: .any)["analytics.chart.barView"].exists)
         bar.tap()
         XCTAssertTrue(app.descendants(matching: .any)["analytics.chart.barView"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.descendants(matching: .any)["analytics.chart.pieView"].exists)
-        bar.tap()
-        let barGone = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "exists == false"),
-            object: app.descendants(matching: .any)["analytics.chart.barView"]
-        )
-        XCTAssertEqual(XCTWaiter().wait(for: [barGone], timeout: 5), .completed)
+        pie.tap()
+        XCTAssertTrue(app.descendants(matching: .any)["analytics.chart.pieView"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.descendants(matching: .any)["analytics.chart.barView"].exists)
 
         app.buttons["analytics.categoryType.income"].tap()
         XCTAssertTrue(app.staticTexts["analytics.category.shareNote"].label.contains("总收入"))
@@ -868,12 +887,12 @@ final class PersonalLedgerUITests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["analytics.trend.month"].isSelected)
-        openAnalyticsCategoryStats(app)
+        XCTAssertTrue(app.navigationBars["分类统计"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["analytics.level.secondary"].isSelected)
         XCTAssertTrue(app.buttons["analytics.categoryType.all"].isSelected)
         closeAnalyticsCategoryStats(app)
+        XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["analytics.trend.month"].isSelected)
     }
 
     func testMyMetricsNavigateAndAboutIsConcise() {
@@ -1027,8 +1046,11 @@ final class PersonalLedgerUITests: XCTestCase {
     func testAnalyticsRangeUsesTheSameFiveSpansAndQuickMenu() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        let homeRangeLabel = app.buttons["home.monthPicker"].label
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        XCTAssertEqual(app.buttons["analytics.periodTitle"].label, homeRangeLabel,
+                       "明细 and 图表 must show the same shared time-range title")
         XCTAssertTrue(app.buttons["timeRange.quick.year"].exists ||
                       app.buttons["timeRange.quickMenu"].exists)
         app.buttons["analytics.periodTitle"].tap()
@@ -1075,7 +1097,13 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["manage.metrics.customize"].exists)
         app.buttons["manage.metrics.customize"].tap()
         XCTAssertTrue(app.navigationBars["顶部统计"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["已显示（4/4）"].exists)
+        XCTAssertTrue(app.staticTexts["未展示"].exists)
+        for metric in ["income", "expense", "net"] {
+            XCTAssertTrue(app.buttons["metricEditor.add.\(metric)"].exists)
+        }
         app.buttons["metricEditor.remove.merchants"].tap()
+        XCTAssertTrue(app.buttons["metricEditor.add.merchants"].exists)
         app.buttons["metricEditor.add.income"].tap()
         app.buttons["metricEditor.up.income"].tap()
         app.buttons["metricEditor.save"].tap()
@@ -1140,9 +1168,49 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["quickEntry.currency"].waitForExistence(timeout: 10))
     }
 
+    private func setEntryCurrencyVisibility(_ visible: Bool, app: XCUIApplication) {
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let currencyLink = app.buttons["manage.currency"]
+        scrollToHittable(currencyLink, app: app)
+        currencyLink.tap()
+        XCTAssertTrue(app.navigationBars["货币与汇率"].waitForExistence(timeout: 10))
+        let toggle = app.switches["currency.entry.showField"]
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5))
+        let target = visible ? "1" : "0"
+        if toggle.value as? String != target {
+            let switchControl = toggle.switches.firstMatch
+            if switchControl.waitForExistence(timeout: 2) {
+                switchControl.tap()
+            } else {
+                toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            }
+        }
+        XCTAssertEqual(toggle.value as? String, target)
+        openTab("明细", app: app)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 10))
+    }
+
+    func testEntryCurrencyFieldIsOptInByDefault() {
+        let app = launch(seedDemo: false)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openEntry(app)
+        XCTAssertTrue(app.buttons["quickEntry.type.expense"].isSelected)
+        XCTAssertFalse(app.buttons["quickEntry.currency"].exists)
+        XCTAssertFalse(app.textFields["quickEntry.rate"].exists)
+        app.buttons["quickEntry.back"].tap()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 10))
+
+        setEntryCurrencyVisibility(true, app: app)
+        openEntry(app)
+        XCTAssertTrue(app.buttons["quickEntry.currency"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["quickEntry.currency"].label.contains("CNY"))
+    }
+
     func testForeignCurrencyEntryUsesRateSnapshotInBaseTotals() {
         let app = launch(seedDemo: false)
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        setEntryCurrencyVisibility(true, app: app)
         openEntry(app)
         chooseBreakfast(app)
         tapAmount("50", app: app)
@@ -1160,9 +1228,9 @@ final class PersonalLedgerUITests: XCTestCase {
         app.buttons["quickEntry.key.done"].tap()
 
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["支出 -¥360.00"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["支出 -360.00"].waitForExistence(timeout: 10))
         waitForLabel(app.staticTexts["home.count"], "共 1 笔")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "US$50.00")).firstMatch.exists)
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "USD", "50.00")).firstMatch.exists)
         let converted = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "≈")).firstMatch
         XCTAssertTrue(converted.exists)
     }
@@ -1170,6 +1238,7 @@ final class PersonalLedgerUITests: XCTestCase {
     func testUnconvertedForeignTransactionIsShownSeparatelyAndExcludedFromTotals() {
         let app = launch(seedDemo: false)
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        setEntryCurrencyVisibility(true, app: app)
         openEntry(app)
         chooseBreakfast(app)
         tapAmount("1000", app: app)
@@ -1182,7 +1251,7 @@ final class PersonalLedgerUITests: XCTestCase {
         app.buttons["quickEntry.key.done"].tap()
 
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
-        XCTAssertTrue(app.staticTexts["支出 -¥0.00"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["支出 0.00"].waitForExistence(timeout: 10))
         waitForLabel(app.staticTexts["home.count"], "共 1 笔")
         XCTAssertTrue(app.descendants(matching: .any)["unconverted.summary"].exists)
         let jpyLine = app.staticTexts.matching(NSPredicate(
@@ -1238,7 +1307,7 @@ final class PersonalLedgerUITests: XCTestCase {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         XCTAssertTrue(app.staticTexts.matching(
-            NSPredicate(format: "label BEGINSWITH %@", "收入 +¥")
+            NSPredicate(format: "label BEGINSWITH %@", "收入 ")
         ).firstMatch.waitForExistence(timeout: 10))
         openTab("我的", app: app)
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
@@ -1374,11 +1443,8 @@ extension PersonalLedgerUITests {
 
 extension PersonalLedgerUITests {
     private func openAnalyticsCategoryStats(_ app: XCUIApplication) {
-        let more = app.buttons["analytics.moreMenu"]
-        XCTAssertTrue(more.waitForExistence(timeout: 10), "analytics more menu should be visible")
-        more.tap()
         let open = app.buttons["analytics.categoryStats.open"]
-        XCTAssertTrue(open.waitForExistence(timeout: 5), "category statistics menu item should be visible")
+        XCTAssertTrue(open.waitForExistence(timeout: 10), "category statistics button should be visible")
         open.tap()
         XCTAssertTrue(app.navigationBars["分类统计"].waitForExistence(timeout: 10))
     }

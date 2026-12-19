@@ -118,13 +118,13 @@ struct AppearanceSettingsView: View {
             } header: {
                 Text("恢复默认设置")
             } footer: {
-                Text("只重置语言、外观、默认记账类型、顶部统计和时间跨度等显示偏好。不会删除账单、分类、标签、商户、常用分类、自定义图标、基准货币、汇率或任何历史数据。")
+                Text("只重置语言、外观、默认记账类型、顶部统计、时间跨度、记一笔币种输入等显示偏好。不会删除账单、分类、标签、商户、常用分类、自定义图标、基准货币、汇率或任何历史数据。")
             }
 
             Section("显示与可访问性") {
                 Label("支持系统动态字体", systemImage: "textformat.size")
                 Label("支持旁白（VoiceOver）与语义色", systemImage: "accessibility")
-                Label("金额始终带 +/- 符号与收支文字，不只依赖颜色", systemImage: "plusminus")
+                Label("金额用黑色数字，支出以负号区分，不只依赖颜色", systemImage: "plusminus")
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)

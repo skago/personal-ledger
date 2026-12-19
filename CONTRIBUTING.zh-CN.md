@@ -7,6 +7,7 @@
 ## 开始之前
 
 - 先读 [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)，了解分层、数据不变量和常见修改配方。
+- 修改界面行为、金额/日期展示或钻取导航前，先读 [开发与测试公共规范](docs/development-testing-conventions.zh-CN.md)。
 - 小 bug 修复与文档改进可以直接提 PR。较大的功能或数据模型变更请先开 Issue 讨论范围与迁移影响。
 - 提交贡献即表示你同意其按项目的 [MIT 许可证](LICENSE) 提供。无需签署 CLA。
 
@@ -24,13 +25,13 @@ open PersonalLedger.xcodeproj
 ## 测试
 
 ```bash
-# 单元测试（v1.3.0 共 83 项；包含 StoreKit Testing 与万行性能基线）
+# 单元测试（v1.8.0 共 105 项；包含 StoreKit Testing 与万行性能基线）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI 测试（v1.3.0 共 33 项；通过 -uiTesting 使用隔离数据目录）
+# UI 测试（v1.8.0 共 45 项；通过 -uiTesting 使用隔离数据目录）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \

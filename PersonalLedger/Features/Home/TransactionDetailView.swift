@@ -58,7 +58,7 @@ struct TransactionDetailView: View {
                     MoneyText(
                         minor: detail.transaction.amountMinor,
                         type: detail.transaction.type,
-                        style: .signedCurrency,
+                        style: .plain,
                         font: .largeTitle,
                         weight: .bold,
                         currencyCode: detail.transaction.effectiveOriginalCurrency
@@ -66,7 +66,7 @@ struct TransactionDetailView: View {
                     .padding(.top, 4)
                     if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
                         if let base = detail.transaction.statisticalBaseMinor {
-                            Text("≈ \(Money.currency(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
+                            Text("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .accessibilityIdentifier("detail.baseAmount")
@@ -102,7 +102,7 @@ struct TransactionDetailView: View {
                         Divider().padding(.leading, 40)
                         detailRow(icon: "arrow.left.arrow.right", title: "换算金额") {
                             if let base = detail.transaction.statisticalBaseMinor {
-                                Text(Money.currency(base, currencyCode: detail.transaction.effectiveBaseCurrency))
+                                Text(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))
                             } else {
                                 Text("未换算").foregroundStyle(.orange)
                             }

@@ -97,6 +97,7 @@ final class AppModel {
         // updated.currency is intentionally preserved.
         _ = try settings.update(updated)
         HomeTimeRangePreference.reset()
+        EntryCurrencyPreference.reset()
         preferencesResetVersion &+= 1
         dataDidChange()
     }
@@ -156,7 +157,10 @@ final class AppModel {
             if reset {
                 try? FileManager.default.removeItem(at: directory)
             }
-            if reset { HomeTimeRangePreference.reset() }
+            if reset {
+                HomeTimeRangePreference.reset()
+                EntryCurrencyPreference.reset()
+            }
             // Keep automatic-backup settings and app-lock state out of the
             // real app preferences when running UI tests. A relaunch with
             // reset=false still sees the same test suite (useful for state).

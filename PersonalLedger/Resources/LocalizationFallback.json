@@ -510,7 +510,7 @@
   "当前时间范围没有%arg": "No %arg",
   ")账单。": ")) transactions in this time range.",
   "可以切回全部，或选择其他时间范围查看。": "Switch back to All or choose another time range to see them.",
-  "查看全部": "View all",
+  "查看全部": "Show all",
   "已记录，但当前收支类型或时间范围不包含这笔账单；筛选条件未改变。": "Recorded, but the current type or time range doesn’t include this transaction. Filters weren’t changed.",
   "加载失败：%arg": "Couldn’t load: %arg",
   "已删除账单": "Transaction deleted",
@@ -901,5 +901,18 @@
   "关于账页": "About Ledger",
   "账页已锁定": "Ledger is locked",
   "本机备份保存在 App 的文稿目录，可在“文件 → 我的 iPhone → 账页 → AutoBackups”查看。删除 App 会同时删除本机备份；重要数据仍建议另存到 iCloud Drive 或其他云盘。": "On-device backups are saved in the app’s Documents folder. Open Files → On My iPhone → Ledger → AutoBackups to view them. Deleting the app also deletes these backups; for important data, also save a copy to iCloud Drive or another cloud folder.",
-  "解锁账页": "Unlock Ledger"
+  "解锁账页": "Unlock Ledger",
+  "默认": "Default",
+  "新增": "New",
+  "交易货币输入": "Transaction currency input",
+  "记一笔时显示交易货币": "Show transaction currency in Add",
+  "默认关闭：记一笔只使用基准货币，不显示币种和汇率输入。开启后可在记一笔选择其它币种并填写汇率；编辑已有外币账单不受影响。": "Off by default: new entries use only the base currency and hide the currency and rate inputs. Turn on to choose another currency and enter a rate; existing foreign-currency transactions stay editable.",
+  "收起全部": "Show less",
+  "共 %arg 个区间": "%arg intervals",
+  "已显示全部区间；点按数据点筛选下方明细。": "All intervals are shown. Tap a point to filter the details below.",
+  "未展示": "Not shown",
+  "最多显示 4 项；先在“已显示”中移除一项，再从“未展示”添加。": "Up to 4 metrics. Remove one from Shown, then add from Not shown.",
+  "最多显示 4 项。点按未展示的指标即可添加到顶部概览。": "Up to 4 metrics. Tap a metric in Not shown to add it to the top overview.",
+  "只重置语言、外观、默认记账类型、顶部统计、时间跨度、记一笔币种输入等显示偏好。不会删除账单、分类、标签、商户、常用分类、自定义图标、基准货币、汇率或任何历史数据。": "Resets only display preferences: language, appearance, default entry type, top metrics, time spans and the entry currency-field preference. It does not delete transactions, categories, tags, merchants, favorite categories, custom icons, the base currency, rates or any history.",
+  "金额用黑色数字，支出以负号区分，不只依赖颜色": "Amounts use black numerals; expenses are marked with a minus, not colour alone."
 }

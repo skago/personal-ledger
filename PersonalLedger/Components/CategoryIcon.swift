@@ -54,15 +54,15 @@ struct SummaryHeader: View {
     var body: some View {
         HStack(alignment: .top, spacing: 4) {
             summaryButton(title: "收入", action: onIncome) {
-                MoneyText(minor: incomeMinor, type: .income, style: .signedCurrency,
+                MoneyText(minor: incomeMinor, type: .income, style: .plain,
                           font: .title3, weight: .semibold)
             }
             summaryButton(title: "支出", action: onExpense) {
-                MoneyText(minor: expenseMinor, type: .expense, style: .signedCurrency,
+                MoneyText(minor: expenseMinor, type: .expense, style: .plain,
                           font: .title3, weight: .semibold)
             }
             summaryButton(title: "净额", action: onNet) {
-                MoneyText(minor: netMinor, type: nil, style: .currency,
+                MoneyText(minor: netMinor, type: nil, style: .plain,
                           font: .title3, weight: .semibold)
             }
         }

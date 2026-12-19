@@ -6,6 +6,7 @@
 - [自动备份与应用锁](auto-backup-and-app-lock.zh-CN.md)
 - [自定义备份与合并恢复](custom-backup-and-merge-restore.zh-CN.md)
 - [V1.6 性能与用户体验优化报告](performance-and-ux-report-v1.6.zh-CN.md)
+- [开发与测试公共规范](development-testing-conventions.zh-CN.md)
 - [V1.6.1 真机验收报告](v1.6.1-device-acceptance-report.zh-CN.md)
 - [V1.7.0 记账优先的首页与记一笔](v1.7.0-bookkeeping-first-ui.zh-CN.md)
 - [V1.7.1 单页快捷记账](v1.7.1-one-page-entry.zh-CN.md)

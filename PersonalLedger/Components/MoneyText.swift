@@ -5,6 +5,7 @@ struct MoneyText: View {
         case compact
         case currency
         case signedCurrency
+        case plain
     }
 
     let minor: Int64
@@ -25,11 +26,13 @@ struct MoneyText: View {
         case .signedCurrency:
             if let type { return Money.signedCurrency(minor, type: type, currencyCode: currencyCode) }
             return (minor < 0 ? "-" : "") + Money.currency(minor, currencyCode: currencyCode)
+        case .plain:
+            return Money.plain(minor, type: type, currencyCode: currencyCode)
         }
     }
 
     private var tint: Color {
-        if style == .currency { return .primary }
+        if style == .currency || style == .plain { return .primary }
         return type?.tint ?? .primary
     }
 

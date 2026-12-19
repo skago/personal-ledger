@@ -435,12 +435,6 @@ private struct TimeGroupHeaderRow: View {
     let isCollapsed: Bool
     let action: () -> Void
 
-    private var netText: String {
-        if node.netMinor < 0 { return "-\(Money.currency(-node.netMinor))" }
-        if node.netMinor > 0 { return "+\(Money.currency(node.netMinor))" }
-        return Money.currency(0)
-    }
-
     var body: some View {
         Button(action: action) {
             HStack(alignment: .center, spacing: 8) {
@@ -456,17 +450,17 @@ private struct TimeGroupHeaderRow: View {
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 if node.incomeMinor > 0 {
-                    Text("+\(Money.grouped(node.incomeMinor))")
-                        .font(.footnote.weight(.medium))
+                    Text(Money.plain(node.incomeMinor, type: .income))
+                        .font(.caption.weight(.medium))
                         .monospacedDigit()
-                        .foregroundStyle(Color.ledgerIncome)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 if node.expenseMinor > 0 {
-                    Text("-\(Money.grouped(node.expenseMinor))")
-                        .font(.footnote.weight(.medium))
+                    Text(Money.plain(node.expenseMinor, type: .expense))
+                        .font(.caption.weight(.medium))
                         .monospacedDigit()
-                        .foregroundStyle(Color.ledgerExpense)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 Image(systemName: isCollapsed ? "chevron.right" : "chevron.down")
@@ -479,7 +473,7 @@ private struct TimeGroupHeaderRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(node.title)，\(node.count) 笔，收入 \(Money.currency(node.incomeMinor))，支出 \(Money.currency(node.expenseMinor))，净额 \(netText)，\(isCollapsed ? "已折叠" : "已展开")")
+        .accessibilityLabel("\(node.title)，\(node.count) 笔，收入 \(Money.plain(node.incomeMinor))，支出 \(Money.plain(node.expenseMinor, type: .expense))，净额 \(Money.plain(node.netMinor))，\(isCollapsed ? "已折叠" : "已展开")")
         .accessibilityHint("点按\(isCollapsed ? "展开" : "折叠")")
         .accessibilityIdentifier("home.group.\(node.id)")
     }
@@ -510,7 +504,7 @@ struct TransactionRowView: View {
         if !detail.tags.isEmpty {
             parts.append(detail.tags.map { "#\($0.name)" }.joined(separator: " "))
         }
-        let amount = Money.signedCurrency(
+        let amount = Money.plain(
             detail.transaction.amountMinor,
             type: detail.transaction.type,
             currencyCode: detail.transaction.effectiveOriginalCurrency
@@ -518,7 +512,7 @@ struct TransactionRowView: View {
         parts.append("\(L10n.localized(detail.transaction.type.title)) \(amount)")
         if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
             if let base = detail.transaction.statisticalBaseMinor {
-                parts.append("≈ \(Money.currency(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
+                parts.append("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
             } else {
                 parts.append(L10n.localized("未换算"))
             }
@@ -544,13 +538,12 @@ struct TransactionRowView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 MoneyText(minor: detail.transaction.amountMinor,
                           type: detail.transaction.type,
-                          style: detail.transaction.effectiveOriginalCurrency == detail.transaction.effectiveBaseCurrency
-                            ? .compact : .signedCurrency,
+                          style: .plain,
                           font: .body, weight: .medium,
                           currencyCode: detail.transaction.effectiveOriginalCurrency)
                 if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
                     if let base = detail.transaction.statisticalBaseMinor {
-                        Text("≈ \(Money.currency(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
+                        Text("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("transaction.baseAmount.\(detail.transaction.id)")

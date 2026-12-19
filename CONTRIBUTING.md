@@ -10,6 +10,7 @@ review.
 
 - Read [ARCHITECTURE.md](ARCHITECTURE.md) for the layers, data invariants and
   common change recipes.
+- Read [Development & Testing Conventions](docs/development-testing-conventions.md) before changing UI behavior, amount/date presentation or drilldown navigation.
 - Small bug fixes and documentation improvements can go straight to a PR.
   For a larger feature or data-model change, open an issue first so the scope
   and migration impact can be discussed.
@@ -36,13 +37,13 @@ commit personal signing identities, provisioning profiles or device UDIDs.
 ## Tests
 
 ```bash
-# Unit tests (83 at v1.3.0; includes StoreKit Testing, 10k-row performance baseline)
+# Unit tests (105 at v1.8.0; includes StoreKit Testing, 10k-row performance baseline)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI tests (33 at v1.3.0; uses the isolated -uiTesting data directory)
+# UI tests (45 at v1.8.0; uses the isolated -uiTesting data directory)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \

@@ -369,15 +369,15 @@ struct SearchView: View {
     private var resultSummary: some View {
         HStack(alignment: .top, spacing: 6) {
             resultMetric("收入") {
-                MoneyText(minor: incomeMinor, type: .income, style: .signedCurrency,
+                MoneyText(minor: incomeMinor, type: .income, style: .plain,
                           font: .headline, weight: .semibold)
             }
             resultMetric("支出") {
-                MoneyText(minor: expenseMinor, type: .expense, style: .signedCurrency,
+                MoneyText(minor: expenseMinor, type: .expense, style: .plain,
                           font: .headline, weight: .semibold)
             }
             resultMetric("净额") {
-                MoneyText(minor: incomeMinor - expenseMinor, type: nil, style: .currency,
+                MoneyText(minor: incomeMinor - expenseMinor, type: nil, style: .plain,
                           font: .headline, weight: .semibold)
             }
         }
@@ -393,9 +393,9 @@ struct SearchView: View {
 
     private var amountFilterLabel: String {
         switch (filter.minAmountMinor, filter.maxAmountMinor) {
-        case (let min?, let max?): return "金额 \(Money.currency(min)) – \(Money.currency(max))"
-        case (let min?, nil): return "金额 ≥ \(Money.currency(min))"
-        case (nil, let max?): return "金额 ≤ \(Money.currency(max))"
+        case (let min?, let max?): return "金额 \(Money.plain(min)) – \(Money.plain(max))"
+        case (let min?, nil): return "金额 ≥ \(Money.plain(min))"
+        case (nil, let max?): return "金额 ≤ \(Money.plain(max))"
         default: return "金额"
         }
     }

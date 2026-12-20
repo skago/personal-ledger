@@ -37,13 +37,13 @@ commit personal signing identities, provisioning profiles or device UDIDs.
 ## Tests
 
 ```bash
-# Unit tests (105 at v1.8.1; includes StoreKit Testing, 10k-row performance baseline)
+# Unit tests (105 at v1.8.2; includes StoreKit Testing, 10k-row performance baseline)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI tests (46 at v1.8.1; uses the isolated -uiTesting data directory)
+# UI tests (46 at v1.8.2; uses the isolated -uiTesting data directory)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \

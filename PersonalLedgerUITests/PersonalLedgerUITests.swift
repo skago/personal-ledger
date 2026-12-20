@@ -562,7 +562,11 @@ final class PersonalLedgerUITests: XCTestCase {
         let secondary = app.buttons["analytics.level.secondary"]
         scrollToHittable(secondary, app: app)
         secondary.tap()
+        let barToggle = app.buttons["analytics.chart.bar"]
+        scrollToHittable(barToggle, app: app)
+        barToggle.tap()
         let rent = app.buttons["analytics.category.cat-expense-rent"]
+        XCTAssertTrue(rent.waitForExistence(timeout: 10))
         scrollToHittable(rent, app: app)
         rent.tap()
         XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
@@ -602,6 +606,7 @@ final class PersonalLedgerUITests: XCTestCase {
         let secondary = app.buttons["analytics.level.secondary"]
         scrollToHittable(secondary, app: app)
         secondary.tap()
+        app.buttons["analytics.chart.bar"].tap()
         XCTAssertTrue(app.buttons["analytics.category.cat-expense-rent"].waitForExistence(timeout: 10))
     }
 
@@ -884,27 +889,33 @@ final class PersonalLedgerUITests: XCTestCase {
         let selectionDetail = app.buttons["analytics.chart.selectionDetail"]
         let pie = app.descendants(matching: .any)["analytics.chart.pieView"]
         XCTAssertTrue(pie.waitForExistence(timeout: 5))
+        XCTAssertTrue(selectionDetail.exists, "the pie should start with the largest slice selected")
+        let beforeDrag = selectionDetail.label
+        // Today's demo salary slice spans 64.3% of the ring, so rotate more
+        // than 116 degrees to cross into the next category.
         let pieStart = pie.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.5))
-        let pieEnd = pie.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        let pieEnd = pie.coordinate(withNormalizedOffset: CGVector(dx: 0.32, dy: 0.4))
         pieStart.press(forDuration: 0.1, thenDragTo: pieEnd)
-        XCTAssertTrue(selectionDetail.waitForExistence(timeout: 5),
-                      "rotating the pie should reveal the selected category detail")
+        waitForLabelChange(selectionDetail, from: beforeDrag)
         attach("24b-category-pie-selected")
         selectionDetail.tap()
         XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["分类统计"].waitForExistence(timeout: 10))
 
+        // 条形图 is the recording's ranking-list style: a category row itself is
+        // the tappable detail entry (there is no second selection card).
         let barButton = app.buttons["analytics.chart.bar"]
         scrollToHittable(barButton, app: app)
         barButton.tap()
         let bar = app.descendants(matching: .any)["analytics.chart.barView"]
         XCTAssertTrue(bar.waitForExistence(timeout: 5))
-        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.08)).tap()
-        XCTAssertTrue(selectionDetail.waitForExistence(timeout: 5),
-                      "tapping a bar should reveal that category's detail")
-        attach("24c-category-bar-selected")
-        selectionDetail.tap()
+        XCTAssertFalse(selectionDetail.exists)
+        let homeRow = app.buttons["analytics.category.cat-expense-home"]
+        XCTAssertTrue(homeRow.waitForExistence(timeout: 5))
+        scrollToHittable(homeRow, app: app)
+        attach("24c-category-bar-ranking")
+        homeRow.tap()
         XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
     }
 
@@ -918,7 +929,9 @@ final class PersonalLedgerUITests: XCTestCase {
         let secondary = app.buttons["analytics.level.secondary"]
         scrollToHittable(secondary, app: app)
         secondary.tap()
+        app.buttons["analytics.chart.bar"].tap()
         let rent = app.buttons["analytics.category.cat-expense-rent"]
+        XCTAssertTrue(rent.waitForExistence(timeout: 10))
         scrollToHittable(rent, app: app)
         rent.tap()
         XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
@@ -932,6 +945,7 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["分类统计"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["analytics.level.secondary"].isSelected)
         XCTAssertTrue(app.buttons["analytics.categoryType.all"].isSelected)
+        XCTAssertTrue(app.buttons["analytics.chart.bar"].isSelected)
         closeAnalyticsCategoryStats(app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["analytics.trend.month"].isSelected)

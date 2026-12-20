@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.8.1 (Build 14)，数据库 schema v7，iOS 17+。
+> 适用于 V1.8.2 (Build 15)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂

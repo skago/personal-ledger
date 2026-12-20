@@ -25,7 +25,7 @@ open PersonalLedger.xcodeproj
 ## 测试
 
 ```bash
-# 单元测试（v1.8.1 共 105 项；包含 StoreKit Testing 与万行性能基线）
+# 单元测试（v1.8.2 共 105 项；包含 StoreKit Testing 与万行性能基线）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \

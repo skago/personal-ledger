@@ -6,6 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.2 — 2026-12-20
+
+- Pie and bar category statistics now follow the supplied 随手记 screen recording. The pie is a genuinely rotatable ring: the center stays on 总计/total, a fixed six-o'clock pointer selects the slice, and the area below shows the colored percentage pill plus that category's name, amount and chevron for drilldown. The duplicate category list is gone from pie mode.
+- Bar mode is now the recording's total + ranking list: a large total heading followed by amount-descending category rows with icons, shares, amounts and colored progress bars. Tapping a row opens the filtered detail search directly (no two-step selection card).
+- Updated the public conventions and UI tests for the new interaction; 105 unit tests and 46 UI tests remain the full suite.
+
 ## 1.8.1 — 2026-12-20
 
 - Analytics date strip: the quick-span strip now has the same two-button cap as Ledger, so both show 年 / 季度 plus the selected-span dropdown (月⌄); the extra 更多 button is gone.

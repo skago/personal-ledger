@@ -17,6 +17,7 @@ final class AppModel {
     let importer: ImportService
     let autoBackup: AutoBackupController
     let appLock: AppLockController
+    let pro: ProStore
 
     /// Any mutation increments this value. Views observe it in `.task(id:)` and
     /// re-query the single SQLite source of truth.
@@ -34,8 +35,11 @@ final class AppModel {
 
     init(manager: DatabaseManager, preferencesDefaults: UserDefaults = .standard,
          autoBackupLocalDirectory: URL? = nil,
-         appLockAuthenticator: DeviceAuthenticating = LocalDeviceAuthenticator()) {
+         appLockAuthenticator: DeviceAuthenticating = LocalDeviceAuthenticator(),
+         proStore: ProStore? = nil) {
         self.manager = manager
+        let proStore = proStore ?? ProStore()
+        self.pro = proStore
         let settingsRepository = SettingsRepository(manager: manager)
         self.transactions = TransactionRepository(manager: manager)
         self.categories = CategoryRepository(manager: manager)
@@ -48,7 +52,8 @@ final class AppModel {
         self.currencyMigration = CurrencyMigrationService(manager: manager)
         self.importer = ImportService(manager: manager)
         self.autoBackup = AutoBackupController(manager: manager, defaults: preferencesDefaults,
-                                                localDirectory: autoBackupLocalDirectory)
+                                                localDirectory: autoBackupLocalDirectory,
+                                                isEntitled: { proStore.isPro })
         self.appLock = AppLockController(defaults: preferencesDefaults,
                                          authenticator: appLockAuthenticator)
         self.appSettings = (try? settingsRepository.fetch())
@@ -120,9 +125,10 @@ final class AppModel {
         let seedDemo = defaults.bool(forKey: "seedDemo")
         let seedEmpty = defaults.bool(forKey: "seedEmpty")
         let seedPerformance = defaults.bool(forKey: "seedPerformance")
+        let proUnlocked = defaults.bool(forKey: "proUnlocked")
         if uiTesting {
             return makeUITestModel(reset: reset, seedDemo: seedDemo, seedEmpty: seedEmpty,
-                                   seedPerformance: seedPerformance)
+                                   seedPerformance: seedPerformance, proUnlocked: proUnlocked)
         }
 #endif
         do {
@@ -150,7 +156,7 @@ final class AppModel {
     }
 
     private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool,
-                                        seedPerformance: Bool) -> AppModel {
+                                        seedPerformance: Bool, proUnlocked: Bool) -> AppModel {
         do {
             let directory = FileManager.default.temporaryDirectory
                 .appendingPathComponent("PersonalLedgerUITest", isDirectory: true)
@@ -180,7 +186,8 @@ final class AppModel {
             }
             return AppModel(manager: manager, preferencesDefaults: testDefaults,
                             autoBackupLocalDirectory: directory.appendingPathComponent("AutoBackups", isDirectory: true),
-                            appLockAuthenticator: UITestingDeviceAuthenticator())
+                            appLockAuthenticator: UITestingDeviceAuthenticator(),
+                            proStore: ProStore(entitlementOverride: proUnlocked))
         } catch {
             let memory = try! DatabaseManager(inMemory: true)
             let model = AppModel(manager: memory)

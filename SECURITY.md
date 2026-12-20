@@ -14,11 +14,11 @@ attach a real ledger, export, backup, Apple ID, device identifier or developer
 signing credentials. This is a spare-time project; there is no bug bounty or
 guaranteed response time.
 
-## Security model (v1.8.4)
+## Security model (v1.8.5)
 
 - Personal Ledger is a **local-first** app. It has no account, developer
   server, CloudKit container, sync engine, analytics SDK, advertising SDK or
-  business network request. The optional StoreKit tip and the user-selected
+  business network request. The optional StoreKit Ledger Pro purchase and the user-selected
   Files folders (iCloud Drive or another provider) are the only Apple/OS
   facilities involved.
 - Ledger data is stored in SQLite in the app sandbox under

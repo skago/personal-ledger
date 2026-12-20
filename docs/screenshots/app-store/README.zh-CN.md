@@ -1,8 +1,8 @@
-# 当前 App 截图 — 账页 / Ledger 1.8.4
+# 当前 App 截图 — 账页 / Ledger 1.8.5
 
 > [English](README.md) · 截取于 2026-12-20
 
-这些是 **iPhone 17 Pro 模拟器、iOS 26.5、1206 × 2622** 的原始截图，使用 App 的隔离 `-uiTesting -seedDemo` 数据。里面没有真实账本或个人数据。它们是当前 V1.8.4 界面，用于替换商店与 README 中的 V1.3 旧图。
+这些是 **iPhone 17 Pro 模拟器、iOS 26.5、1206 × 2622** 的原始截图，使用 App 的隔离 `-uiTesting -seedDemo` 数据。里面没有真实账本或个人数据。它们是当前 V1.8.5 界面，用于替换商店与 README 中的 V1.3 旧图。
 
 完整 UI 回归把模拟器状态栏设为 9:41，所有图片的状态栏一致。PNG 截图没有 alpha。它们是未经修饰的真实界面；App Store 文案计划见 [`docs/app-store/screenshot-plan.zh-CN.md`](../../app-store/screenshot-plan.zh-CN.md)。
 

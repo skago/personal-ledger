@@ -15,7 +15,7 @@
 
 仍未验证：1.8.4 的真机覆盖升级 / 全新安装 / Face ID / 自动备份 / StoreKit Sandbox 购买，以及 App Store 审核和工信部 App / ICP 备案。版本号的改动仅因为隐私清单改变了二进制；`v1.8.3` 的提交与 tag 保持不变。
 
-发布前必读：[v1.8.4 发布清单](https://github.com/skago/personal-ledger/blob/main/docs/release-checklist-v1.8.4.zh-CN.md) · [更新日志](https://github.com/skago/personal-ledger/blob/main/CHANGELOG.zh-CN.md) · [源码](https://github.com/skago/personal-ledger)
+发布前必读：[v1.8.4 发布清单](https://github.com/skago/personal-ledger/blob/main/docs/release-checklist-v1.8.5.zh-CN.md) · [更新日志](https://github.com/skago/personal-ledger/blob/main/CHANGELOG.zh-CN.md) · [源码](https://github.com/skago/personal-ledger)
 
 ## English
 
@@ -30,4 +30,4 @@ This is the pre-submission privacy and documentation release. It adds no product
 
 Still unverified: real-device 1.8.4 upgrade / fresh install / Face ID / automatic backup / StoreKit Sandbox purchases, App Store review and the mainland China MIIT App / ICP filing. The version bump is only because the privacy manifest changes the binary; the `v1.8.3` commit and tag were left untouched.
 
-Read before release: [v1.8.4 release checklist](https://github.com/skago/personal-ledger/blob/main/docs/release-checklist-v1.8.4.md) · [Changelog](https://github.com/skago/personal-ledger/blob/main/CHANGELOG.md) · [Source](https://github.com/skago/personal-ledger)
+Read before release: [v1.8.4 release checklist](https://github.com/skago/personal-ledger/blob/main/docs/release-checklist-v1.8.5.md) · [Changelog](https://github.com/skago/personal-ledger/blob/main/CHANGELOG.md) · [Source](https://github.com/skago/personal-ledger)

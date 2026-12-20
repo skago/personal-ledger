@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.8.4 (Build 17)，数据库 schema v7，iOS 17+。
+> 适用于 V1.8.5 (Build 18)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂
@@ -13,8 +13,8 @@ Personal Ledger 是一个**本地优先、单机、无账号**的 iPhone 记账 
 - 持久化：SQLite，通过 GRDB 7.12.1 访问；业务数据在 Application Support 下的 `ledger.sqlite`。
 - 图表：Swift Charts（两折线 + 点）。
 - 文件：JSON 完整备份、相册图标（`CategoryIcons/`）；ZIPFoundation 仅用于旧 XLSX 导入的读取（当前无 UI 入口）。
-- 购买：StoreKit 2 的四档一次性打赏；不影响功能。
-- 网络：无业务网络请求；仅用户主动点开打赏时由 StoreKit 查询商品。
+- 购买：StoreKit 2 的一个非消耗型「账页 Pro」一次买断（不是订阅）。免费版保留核心记账功能；Pro 解锁自动备份、范围备份与选择性合并、自定义分类图标、顶部指标自定义。权益从 StoreKit 当前权益读取（`ProStore`），不靠本地布尔值。
+- 网络：无业务网络请求；StoreKit 在启动时检查 Pro 权益、仅在打开 Pro 页时加载商品，并处理购买 / 恢复。
 
 依赖方向只有一个方向，禁止反向引用：
 
@@ -23,7 +23,7 @@ Features/Components (SwiftUI)
         ↓ @Environment(AppModel.self), @Environment(AppRouter.self)
 App (AppModel / AppRouter / RootView)
         ↓
-Data (Repositories, DatabaseManager, Migrations)   Services (Backup / Import / Tipping / Icons)
+Data (Repositories, DatabaseManager, Migrations)   Services (Backup / Import / Pro / Icons)
         ↓                                                ↓
 Domain (Codable records, Money, DateOnly, filters) ← Service helpers
         ↓
@@ -39,7 +39,7 @@ SQLite (GRDB) + UserDefaults(只存首页时跨) + local files
 | `PersonalLedger/App` | ~0.4k | `PersonalLedgerApp` 入口、`AppModel` 全局依赖/状态、`AppRouter` Tab 与路由、`RootView` Tab/NavigationStack 装配。 |
 | `PersonalLedger/Domain` | ~2.1k | 数据记录/草稿、`Money`、`DateOnly`/`DateDisplay`、时间范围、搜索过滤、`BackupExportScope`、货币换算、分析模型、`L10n`。 |
 | `PersonalLedger/Data` | ~2.1k | `DatabaseManager`、`Migrations`、`SeedData`、按领域拆的 Repository。 |
-| `PersonalLedger/Services` | ~3.2k | `BackupService`/`BackupFileCodec`/`BackupScopeService`/`BackupMergeService`、`AutoBackupController`、`AppLockController`、旧 CSV/XLSX/Import 流程、`CategoryIconStore`、`TippingStore`。 |
+| `PersonalLedger/Services` | ~3.2k | `BackupService`/`BackupFileCodec`/`BackupScopeService`/`BackupMergeService`、`AutoBackupController`、`AppLockController`、旧 CSV/XLSX/Import 流程、`CategoryIconStore`、`ProStore`。 |
 | `PersonalLedger/Features` | ~9.2k | 页面；顶层目录 = 功能边界：Home、Entry、Search、Analytics、Manage、Data、Settings。 |
 | `PersonalLedger/Components` | ~0.9k | 可复用视图：`MoneyText`、时间范围控件、滚轮、主题、未换算区块、`AppLockScreen`/`PrivacyShieldView`。 |
 | `PersonalLedgerTests` | ~2.7k | 单元测试与性能基线；`Fixtures/` 是 CSV/XLSX 样例；`AutoBackupAndAppLockTests.swift` 覆盖 v1.4 功能；`BackupScopeV15Tests.swift` 覆盖范围导出/合并。 |
@@ -159,7 +159,7 @@ PersonalLedgerApp
 | 应用锁 | `Services/AppLockController.swift`、`Components/AppLockScreen.swift`、`Features/Settings/AppLockSettingsView.swift` |
 | 旧导入/导出（无 UI 入口） | `Features/Data/ImportFlowView.swift`、`Services/ImportService.swift`、`XLSXReader.swift`、`CSVExportService.swift`，**保留兼容不要删测试** |
 | 币种/汇率 | `Domain/CurrencyModels.swift`、`Data/CurrencyRepository.swift`、`Features/Settings/CurrencySettingsViews.swift`、`TransactionRepository.save` |
-| 打赏 | `Services/TippingStore.swift`、`Features/Settings/SettingsViews.swift`、`Resources/TipTiers.storekit` |
+| 账页 Pro | `Services/ProStore.swift`、`Features/Settings/ProUpgradeView.swift`、`Features/Settings/SettingsViews.swift`、`Resources/LedgerPro.storekit` |
 | 语言 | `Domain/AppLanguage.swift`、`Domain/Localization.swift`、`Resources/Localizable.xcstrings`、`Resources/LocalizationFallback.json`、`App/RootView.swift` |
 | 相册分类图标 | `Services/CategoryIconStore.swift`、`Features/Manage/CategoryEditorView.swift`、`Components/CategoryIcon.swift` |
 
@@ -187,8 +187,8 @@ PersonalLedgerApp
 
 | 命令 | 作用 |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 109 个单元测试（含 privacy manifest 检查、5 个 StoreKit Testing、性能基准、可靠性/性能回归、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。 |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 46 个 UI 测试：41 个功能流程 + 5 个性能指标流程（启动、首屏、热恢复、搜索快速筛选、滚动内存/CPU）。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 110 个单元测试（含 privacy manifest 检查、5 个 StoreKit Testing、性能基准、可靠性/性能回归、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 47 个 UI 测试：42 个功能流程 + 5 个性能指标流程（启动、首屏、热恢复、搜索快速筛选、滚动内存/CPU）。 |
 | `xcodebuild test ...` | 全量 147 项。 |
 | `xcodebuild build ... -configuration Release` | 模拟器 Release 体积检查。 |
 
@@ -244,4 +244,4 @@ PersonalLedgerApp
 
 ---
 
-*本文件以 2026-12-20 的 V1.8.4 代码为准（完整的 V1.3 交互规格仍是历史参考）。若代码改了而文档没改，以源码 / 测试为准，并在同一 PR 更新本文件。*
+*本文件以 2026-12-20 的 V1.8.5 代码为准（完整的 V1.3 交互规格仍是历史参考）。若代码改了而文档没改，以源码 / 测试为准，并在同一 PR 更新本文件。*

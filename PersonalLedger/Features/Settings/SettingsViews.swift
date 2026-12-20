@@ -177,10 +177,8 @@ struct AppearanceSettingsView: View {
     }
 }
 
-struct AboutTipView: View {
+struct AboutView: View {
     @Environment(AppModel.self) private var app
-    @State private var store = TippingStore()
-    @State private var requestedTips = false
 
     private var version: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
@@ -214,15 +212,14 @@ struct AboutTipView: View {
                     factRow(icon: "person.crop.circle.badge.xmark", title: "不需要账号", text: "无需注册或登录；当前版本不提供云端同步。")
                     factRow(icon: "nosign", title: "没有广告", text: "没有广告，也没有第三方行为追踪 SDK。")
                     factRow(icon: "externaldrive", title: "备份由你掌握", text: "在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。")
-                    factRow(icon: "lock.open", title: "功能保持开放", text: "不设置会员等级，也不用付费解锁核心功能。")
-                    factRow(icon: "heart", title: "打赏完全自愿", text: "打赏不影响任何功能和使用体验。")
+                    factRow(icon: "lock.open", title: "核心功能免费", text: "核心记账功能始终免费；可选 Pro 一次买断，解锁便捷功能。")
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(uiColor: .secondarySystemBackground),
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-                tipSection
+                proSection
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color(uiColor: .secondarySystemBackground),
@@ -236,71 +233,39 @@ struct AboutTipView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    @ViewBuilder
-    private var tipSection: some View {
-        Text("自愿打赏")
-            .font(.headline)
-        Text("打赏完全自愿，不解锁任何功能。价格以 App Store 在你所在地区显示的本地化价格为准。")
-            .font(.footnote)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-
-        if !store.products.isEmpty {
-            ForEach(store.products, id: \.id) { product in
-                Button {
-                    Task { await store.purchase(product) }
-                } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(product.displayName)
-                                .foregroundStyle(.primary)
-                            if !product.description.isEmpty {
-                                Text(product.description)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(2)
-                            }
-                        }
-                        Spacer(minLength: 8)
-                        Text(product.displayPrice)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Color.accentColor)
-                            .monospacedDigit()
-                    }
-                    .padding(.vertical, 8)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(product.displayName)，\(product.displayPrice)")
-                .accessibilityIdentifier("tip.product.\(product.id)")
-            }
-        } else if !requestedTips {
-            Text("本页不会自动访问 App Store；点击下方按钮后查看当前地区可用的打赏档位。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Button("查看打赏档位") {
-                requestedTips = true
-                Task { await store.load() }
-            }
-            .buttonStyle(.bordered)
-            .accessibilityIdentifier("tip.load")
-        } else if store.isLoading {
-            HStack(spacing: 8) {
-                ProgressView()
-                Text("正在读取 App Store 打赏项目…")
-                    .font(.caption)
+    private var proSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: app.pro.isPro ? "checkmark.seal.fill" : "crown.fill")
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                Text("账页 Pro")
+                    .font(.headline)
+                Spacer(minLength: 8)
+                Text(app.pro.isPro ? "已解锁" : "一次买断")
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-        } else if let error = store.errorMessage {
-            InlineNotice(icon: "exclamationmark.triangle.fill", text: error, tint: .orange)
-        } else {
-            Text("当前 App Store 地区没有返回可用的打赏项目，不影响任何功能。")
-                .font(.caption)
+            Text("账页 Pro：一次买断，解锁自动备份、范围备份合并、自定义分类图标和顶部指标自定义。")
+                .font(.footnote)
                 .foregroundStyle(.secondary)
-        }
-
-        if let message = store.message {
-            InlineNotice(icon: "checkmark.circle.fill", text: message, tint: .ledgerIncome)
+                .fixedSize(horizontal: false, vertical: true)
+            NavigationLink {
+                ProUpgradeView()
+            } label: {
+                HStack {
+                    Text("查看账页 Pro")
+                        .foregroundStyle(Color.accentColor)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+                .frame(minHeight: 36)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("about.pro")
         }
     }
 

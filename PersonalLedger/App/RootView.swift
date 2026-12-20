@@ -75,7 +75,11 @@ struct RootView: View {
             app.toastMessage = nil
         }
         .task {
+            await app.pro.start()
             app.autoBackup.appDidBecomeActive()
+        }
+        .onChange(of: app.pro.isPro) { _, isPro in
+            if isPro { app.autoBackup.appDidBecomeActive() }
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

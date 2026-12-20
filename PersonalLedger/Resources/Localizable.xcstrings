@@ -1421,16 +1421,6 @@
         }
       }
     },
-    "当前 App Store 地区没有返回可用的打赏项目，不影响任何功能。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No tip items are available in the current App Store region. This doesn’t affect any features."
-          }
-        }
-      }
-    },
     "当前分类 %arg，点按更换分类": {
       "localizations": {
         "en": {
@@ -1537,16 +1527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "The default type when you open Add. If that type has recently used categories, the most recent is shown and selected automatically. You can switch at any time in the form."
-          }
-        }
-      }
-    },
-    "打赏完全自愿，不解锁任何功能。价格以 App Store 在你所在地区显示的本地化价格为准。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tips are completely voluntary and unlock no features. Prices follow the localized price shown by the App Store in your region."
           }
         }
       }
@@ -2041,32 +2021,12 @@
         }
       }
     },
-    "本页不会自动访问 App Store；点击下方按钮后查看当前地区可用的打赏档位。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This page doesn’t contact the App Store automatically. Tap the button below to see available tip options for your region."
-          }
-        }
-      }
-    },
     "查看对应账单": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "View matching transactions"
-          }
-        }
-      }
-    },
-    "查看打赏档位": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "View tip options"
           }
         }
       }
@@ -2147,16 +2107,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Overview"
-          }
-        }
-      }
-    },
-    "正在读取 App Store 打赏项目…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Loading App Store tip items…"
           }
         }
       }
@@ -2687,16 +2637,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Custom date range"
-          }
-        }
-      }
-    },
-    "自愿打赏": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional tip"
           }
         }
       }
@@ -4811,62 +4751,12 @@
         }
       }
     },
-    "当前 App Store 地区没有返回可用的打赏项目。请确认商品已在 App Store Connect 配置并可用于此地区。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No tip items are available in the current App Store region. Make sure the products are configured in App Store Connect and available in this region."
-          }
-        }
-      }
-    },
-    "读取 App Store 打赏项目失败：%arg": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t load App Store tip items: %arg"
-          }
-        }
-      }
-    },
-    "购买失败：%arg": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purchase failed: %arg"
-          }
-        }
-      }
-    },
-    "谢谢你的支持！打赏已收到，不会解锁任何额外功能。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thanks for your support! Your tip was received and won’t unlock any additional features."
-          }
-        }
-      }
-    },
     "购买票据未能通过 App Store 验证，请稍后再试。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "The App Store couldn’t verify the purchase receipt. Try again later."
-          }
-        }
-      }
-    },
-    "购买正在等待 App Store 确认，确认完成后会显示感谢信息。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The purchase is awaiting App Store confirmation. A thank-you message will appear once it’s confirmed."
           }
         }
       }
@@ -5017,26 +4907,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "No membership tiers, and no paid unlocks for core features."
-          }
-        }
-      }
-    },
-    "打赏完全自愿": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tipping is completely voluntary"
-          }
-        }
-      }
-    },
-    "打赏不影响任何功能和使用体验。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tips don’t affect any features or how the app works."
           }
         }
       }
@@ -6207,16 +6077,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appearance follows the system, or choose Light or Dark manually"
-          }
-        }
-      }
-    },
-    "版本信息、本地数据说明与自愿打赏": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version info, local data info, and optional tips"
           }
         }
       }
@@ -9197,6 +9057,516 @@
           "stringUnit": {
             "state": "translated",
             "value": "Colors distinguish categories; they do not encode income or expense."
+          }
+        }
+      }
+    },
+    "这是账页 Pro 功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is a Ledger Pro feature."
+          }
+        }
+      }
+    },
+    "账页 Pro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro"
+          }
+        }
+      }
+    },
+    "一次买断，不是订阅": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase, not a subscription"
+          }
+        }
+      }
+    },
+    "一次买断，解锁便捷功能。核心记账始终免费。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A one-time purchase unlocks optional conveniences. Core bookkeeping is always free."
+          }
+        }
+      }
+    },
+    "账页 Pro 已解锁": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro is unlocked"
+          }
+        }
+      }
+    },
+    "感谢支持。Pro 功能现在可用；同一 Apple 账户可在其他设备恢复购买。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you. Pro features are now available; restore on another device with the same Apple Account."
+          }
+        }
+      }
+    },
+    "正在确认 Pro 状态…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking Pro status…"
+          }
+        }
+      }
+    },
+    "正在读取 Pro 商品…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading the Pro product…"
+          }
+        }
+      }
+    },
+    "购买 Pro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy Pro"
+          }
+        }
+      }
+    },
+    "恢复购买": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Purchases"
+          }
+        }
+      }
+    },
+    "一次购买，不是订阅。更换设备后可用同一 Apple 账户恢复购买。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A one-time purchase, not a subscription. Restore on another device with the same Apple Account."
+          }
+        }
+      }
+    },
+    "Pro 解锁": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro unlocks"
+          }
+        }
+      }
+    },
+    "快照写到本机、iCloud Drive 或你选择的文件夹": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snapshots to this device, iCloud Drive or a folder you choose"
+          }
+        }
+      }
+    },
+    "范围备份与合并": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scoped backup and merge"
+          }
+        }
+      }
+    },
+    "按日期、类型或分类导出，并选择性合并恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export by date, type or category, then restore a selected range with merge"
+          }
+        }
+      }
+    },
+    "自定义分类图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom category icons"
+          }
+        }
+      }
+    },
+    "从相册选择图片作为分类图标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a photo from your library as a category icon"
+          }
+        }
+      }
+    },
+    "顶部指标自定义": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom headline metrics"
+          }
+        }
+      }
+    },
+    "选择并排序「我的」顶部的 1–4 个指标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose and order the 1–4 metrics at the top of Me"
+          }
+        }
+      }
+    },
+    "免费版已包含": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Included in the free version"
+          }
+        }
+      }
+    },
+    "记账、明细、搜索、收支趋势与分类统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entry, ledger, search, income/expense trend and category charts"
+          }
+        }
+      }
+    },
+    "完整 JSON 备份与恢复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full JSON backup and restore"
+          }
+        }
+      }
+    },
+    "多币种与手动汇率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Multi-currency and manual exchange rates"
+          }
+        }
+      }
+    },
+    "应用锁、语言与外观": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock, language and appearance"
+          }
+        }
+      }
+    },
+    "这些核心功能不收费也不会上锁。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These core features are free and never locked."
+          }
+        }
+      }
+    },
+    "当前 App Store 地区没有返回可用的 Pro 商品，不影响任何功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Pro product is available in this App Store region. This doesn’t affect any features."
+          }
+        }
+      }
+    },
+    "读取 Pro 商品失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t load the Pro product: %arg"
+          }
+        }
+      }
+    },
+    "购买 Pro 失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro purchase failed: %arg"
+          }
+        }
+      }
+    },
+    "恢复购买失败：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore failed: %arg"
+          }
+        }
+      }
+    },
+    "已购买账页 Pro，感谢支持。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro purchased. Thank you."
+          }
+        }
+      }
+    },
+    "购买正在等待 App Store 确认，确认完成后会自动解锁。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase is awaiting App Store confirmation. It will unlock automatically once confirmed."
+          }
+        }
+      }
+    },
+    "已恢复账页 Pro。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro restored."
+          }
+        }
+      }
+    },
+    "没有找到可恢复的购买。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No purchase to restore was found."
+          }
+        }
+      }
+    },
+    "核心功能免费": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core features are free"
+          }
+        }
+      }
+    },
+    "核心记账功能始终免费；可选 Pro 一次买断，解锁便捷功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core bookkeeping is always free; optional Pro is a one-time purchase that unlocks conveniences."
+          }
+        }
+      }
+    },
+    "已解锁": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlocked"
+          }
+        }
+      }
+    },
+    "一次买断": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase"
+          }
+        }
+      }
+    },
+    "账页 Pro：一次买断，解锁自动备份、范围备份合并、自定义分类图标和顶部指标自定义。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro: one-time purchase for automatic backup, scoped backup and merge, custom category icons and headline-metric customization."
+          }
+        }
+      }
+    },
+    "查看账页 Pro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Ledger Pro"
+          }
+        }
+      }
+    },
+    "所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON；自动备份为账页 Pro 功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions and settings stay on this device with no cloud sync; export JSON manually; automatic backup is a Ledger Pro feature."
+          }
+        }
+      }
+    },
+    "一次买断 · 自动备份、范围备份合并、自定义图标与顶部统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase · auto backup, scoped backup and merge, custom icons and headline metrics"
+          }
+        }
+      }
+    },
+    "版本信息、本地数据说明与账页 Pro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version info, local data info and Ledger Pro"
+          }
+        }
+      }
+    },
+    "顶部指标自定义为账页 Pro 功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom headline metrics is a Ledger Pro feature."
+          }
+        }
+      }
+    },
+    "可定时保存完整快照到本机、iCloud Drive 或其他云盘文件夹；仅在你启用后才会写入。自动备份为账页 Pro 功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionally save full snapshots to this device, iCloud Drive or another folder; files are written only after you enable it. Automatic backup is a Ledger Pro feature."
+          }
+        }
+      }
+    },
+    "自定义备份是范围备份（format_version 2），只含所选交易与引用数据；不含应用设置。范围导出与选择性合并为账页 Pro 功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custom backup is a scoped backup (format_version 2) containing only the selected transactions and referenced data, not app settings. Scoped export and selective merge are Ledger Pro features."
+          }
+        }
+      }
+    },
+    "完整备份可完整替换；选择性合并为账页 Pro 功能": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A full backup can replace the ledger; selective merge is a Ledger Pro feature"
+          }
+        }
+      }
+    },
+    "账页 Pro：自动保存快照到本机或 iCloud Drive": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro: save snapshots automatically to this device or iCloud Drive"
+          }
+        }
+      }
+    },
+    "选择性合并恢复为账页 Pro 功能": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selective merge restore is a Ledger Pro feature"
+          }
+        }
+      }
+    },
+    "范围备份需要账页 Pro": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scoped backup requires Ledger Pro"
+          }
+        }
+      }
+    },
+    "这份备份只包含部分交易，只能通过选择性合并恢复。完整 JSON 备份的完整替换仍然免费。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup contains only some transactions and can only be restored with selective merge. Full replacement from a full JSON backup is still free."
+          }
+        }
+      }
+    },
+    "选择性合并恢复为账页 Pro 功能。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selective merge restore is a Ledger Pro feature."
           }
         }
       }

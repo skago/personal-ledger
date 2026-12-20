@@ -1,8 +1,8 @@
-# Current app screenshots — 账页 / Ledger 1.8.4
+# Current app screenshots — 账页 / Ledger 1.8.5
 
 > [简体中文](README.zh-CN.md) · Captured 2026-12-20
 
-These are raw screenshots from the **iPhone 17 Pro simulator, iOS 26.5, 1206 × 2622**, using the app's isolated `-uiTesting -seedDemo` data. No real ledger or personal data is present. They are the current V1.8.4 UI and replace the V1.3 images for App Store and README use.
+These are raw screenshots from the **iPhone 17 Pro simulator, iOS 26.5, 1206 × 2622**, using the app's isolated `-uiTesting -seedDemo` data. No real ledger or personal data is present. They are the current V1.8.5 UI and replace the V1.3 images for App Store and README use.
 
 The full UI regression sets the simulator status bar to 9:41; all images share that clean status bar. PNG screenshots have no alpha. They are unretouched screens; the App Store copy plan is in [`docs/app-store/screenshot-plan.md`](../../app-store/screenshot-plan.md).
 

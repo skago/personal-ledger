@@ -47,7 +47,11 @@ struct DataManagementView: View {
 
             Section {
                 NavigationLink {
-                    AutoBackupSettingsView()
+                    if app.pro.isPro {
+                        AutoBackupSettingsView()
+                    } else {
+                        ProUpgradeView(featureTitle: "自动备份")
+                    }
                 } label: {
                     dataActionRow(icon: "clock.arrow.circlepath", color: .teal,
                                   title: "自动备份",
@@ -57,12 +61,16 @@ struct DataManagementView: View {
             } header: {
                 Text("自动备份")
             } footer: {
-                Text("可定时保存完整快照到本机、iCloud Drive 或其他云盘文件夹；仅在你启用后才会写入。")
+                Text("可定时保存完整快照到本机、iCloud Drive 或其他云盘文件夹；仅在你启用后才会写入。自动备份为账页 Pro 功能。")
             }
 
             Section {
                 NavigationLink {
-                    CustomBackupExportView()
+                    if app.pro.isPro {
+                        CustomBackupExportView()
+                    } else {
+                        ProUpgradeView(featureTitle: "范围备份与合并")
+                    }
                 } label: {
                     dataActionRow(icon: "line.3.horizontal.decrease.circle", color: .purple,
                                   title: "导出自定义备份…",
@@ -72,7 +80,7 @@ struct DataManagementView: View {
             } header: {
                 Text("自定义备份")
             } footer: {
-                Text("自定义备份是范围备份（format_version 2），只含所选交易与引用数据；不含应用设置。恢复时可选择合并范围。")
+                Text("自定义备份是范围备份（format_version 2），只含所选交易与引用数据；不含应用设置。范围导出与选择性合并为账页 Pro 功能。")
             }
 
             Section {
@@ -89,7 +97,9 @@ struct DataManagementView: View {
                 } label: {
                     dataActionRow(icon: "arrow.counterclockwise", color: .orange,
                                   title: "从备份文件恢复…",
-                                  subtitle: "完整备份可完整替换；也可以按日期、类型、分类选择性合并恢复")
+                                  subtitle: app.pro.isPro
+                                      ? "完整备份可完整替换；也可以按日期、类型、分类选择性合并恢复"
+                                      : "完整备份可完整替换；选择性合并为账页 Pro 功能")
                 }
                 .accessibilityIdentifier("data.restoreJSON")
             } header: {
@@ -177,6 +187,9 @@ struct DataManagementView: View {
     }
 
     private var autoBackupSubtitle: String {
+        guard app.pro.isPro else {
+            return L10n.localized("账页 Pro：自动保存快照到本机或 iCloud Drive")
+        }
         guard app.autoBackup.isEnabled else {
             return L10n.localized("开启后自动保存最近快照到本机、iCloud Drive 或其他云盘")
         }

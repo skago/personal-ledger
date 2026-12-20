@@ -3,16 +3,16 @@
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 
-[English](README.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [支持](docs/support/zh-Hans/index.md) · [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布清单](docs/release-checklist-v1.8.4.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档索引](docs/README.zh-CN.md) · [架构](ARCHITECTURE.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT](LICENSE)
+[English](README.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [支持](docs/support/zh-Hans/index.md) · [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布清单](docs/release-checklist-v1.8.5.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档索引](docs/README.zh-CN.md) · [架构](ARCHITECTURE.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT](LICENSE)
 
-> **发布状态（2026-12-20）：尚未上架。** 当前是 **1.8.4 (Build 17)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
+> **发布状态（2026-12-20）：尚未上架。** 当前是 **1.8.5 (Build 18)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
 
 <p align="center">
-  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="账页 1.8.4 明细首页"></a>
-  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="账页 1.8.4 单页记一笔"></a>
-  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="账页 1.8.4 分类统计饼图"></a>
+  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="账页 1.8.5 明细首页"></a>
+  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="账页 1.8.5 单页记一笔"></a>
+  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="账页 1.8.5 分类统计饼图"></a>
 </p>
-<p align="center"><sub>当前 V1.8.4 界面 · iPhone 17 Pro 模拟器 · 隔离的演示数据 · <a href="docs/screenshots/app-store/">全部截图</a></sub></p>
+<p align="center"><sub>当前 V1.8.5 界面 · iPhone 17 Pro 模拟器 · 隔离的演示数据 · <a href="docs/screenshots/app-store/">全部截图</a></sub></p>
 
 ## 为什么是本地优先
 
@@ -30,12 +30,12 @@
 - **分类图表颜色**：每个分类优先使用自己的配置色；同色冲突时按当前图表的金额顺序使用未占用的 fallback 色，不表示收入 / 支出。
 - **搜索**：关键词、收支类型、分类、标签和金额上下限；筛选状态跨详情保留，分页加载。
 - **多币种**：ISO 4217 交易货币、币种小数位、手动汇率快照、已存汇率预填、未换算金额单独展示、基准货币切换（schema v7）。**交易货币输入默认隐藏**，要在「我的 → 货币与汇率 → 记一笔时显示交易货币」里开启；开启前新账只用基准货币。
-- **数据与备份**：完整 JSON 导出 / 恢复；自定义范围备份；可选择完整替换或按范围合并（同 ID 默认跳过，可选覆盖）；`.plbackup` 压缩快照恢复；分类、标签、常用配置、设置、汇率和分类图标都包含在完整备份里。范围合并要求同基准货币且只支持 schema v7 备份，按交易 ID 判重。
-- **自动备份**：可选地把压缩快照写到本机、iCloud Drive 或系统「文件」选择器中的其他文件夹；可保留最近 5 / 10 / 20 份；支持合并触发与手动「立即备份」。这是快照，不是多设备合并同步。
+- **数据与备份（核心免费）**：完整 JSON 导出 / 完整替换恢复免费；账页 Pro 解锁自定义范围备份与选择性合并（同 ID 默认跳过，可选覆盖）。`.plbackup` 压缩快照恢复；分类、标签、常用配置、设置、汇率和分类图标都包含在完整备份里。范围合并要求同基准货币且只支持 schema v7 备份，按交易 ID 判重。
+- **自动备份（账页 Pro）**：可选地把压缩快照写到本机、iCloud Drive 或系统「文件」选择器中的其他文件夹；可保留最近 5 / 10 / 20 份；支持合并触发与手动「立即备份」。这是快照，不是多设备合并同步。
 - **应用锁**：打开 App 时使用 Face ID、Touch ID 或设备密码验证；离开后台后可立即 / 1 分钟 / 5 分钟重新验证；App 切换器中遮挡账本内容。不是 App 专用 PIN，也不加密数据库。
 - **语言**：界面文字可在简体中文 / English 间即时切换，日期和数字跟随 locale。用户数据（包括预置分类名）不会自动翻译。
-- **我的**：顶部指标可选 1–4 个；分类、标签、常用商户和分类图标可自定义；可恢复显示默认值而不删除业务数据。
-- **可选打赏**：四个 StoreKit 消耗型打赏商品（`coffee.small`、`coffee.medium`、`coffee.large`、`coffee.support`），打赏不解锁任何功能。App 只在你点开「查看打赏档位」后才查询 StoreKit。
+- **我的**：顶部指标默认显示常用指标；自定义 1–4 个指标是账页 Pro 功能。分类、标签、常用商户可自定义；分类的相册图标属于 Pro；可恢复显示默认值而不删除业务数据。
+- **免费 + 账页 Pro 一次买断**：免费版包含记账、明细、搜索、收支趋势、分类统计、完整 JSON 备份 / 恢复、手动多币种、应用锁、语言与外观。可选的「账页 Pro」是**非消耗型 IAP**（`com.personalledger.ios.pro`，一次购买，不是订阅），解锁自动备份、范围备份与选择性合并、自定义分类图标和顶部指标自定义。
 
 ## 下载与上架状态
 
@@ -46,9 +46,9 @@
 | GitHub Releases | 记录版本说明和 tag；不提供可安装的 iOS 包。请用 Xcode 自行构建。 |
 | 源码 | [github.com/skago/personal-ledger](https://github.com/skago/personal-ledger) |
 
-当前版本：**1.8.4 (Build 17)**。V1.8.4 是上架前准备版本：补齐隐私清单的 UserDefaults required-reason 声明，修正「关于账页」中过时的 CSV 导出说明，新增公开隐私 / 支持页面和 App Store 材料。V1.8.0–V1.8.3 的图表、金额展示、单页记账与默认 / 新增分类等变化见[更新日志](CHANGELOG.zh-CN.md)。
+当前版本：**1.8.5 (Build 18)**。V1.8.5 把原来的四档消耗型打赏换成**一个非消耗型「账页 Pro」一次买断**：免费版保留全部基本记账功能，Pro 解锁自动备份、范围备份与选择性合并、自定义分类图标和顶部指标自定义。V1.8.4 的隐私清单与文档工作保留。详细变化见[更新日志](CHANGELOG.zh-CN.md)。
 
-> 真机与商店状态：本轮之前，v1.8.3 (Build 16) 曾在真实 iPhone 15 Pro 上覆盖安装、启动并复核版本 / 账本 / 崩溃日志。2026-12-20 本次只读复核时设备仍为 v1.8.3 (16)，只读复制的 `ledger.sqlite` 仍为 9,059 笔交易 / 163 个分类，SHA-256 `39c753bc…728319`；没有写入真实账本，临时副本核对后已删除。**1.8.4 真机验收尚未做**，最近的真机验收没有完整跑 UI 自动化；真实 App Store Connect / StoreKit Sandbox 交易**尚未验证**。模拟器回归基线见下文。
+> 真机与商店状态：本轮之前，v1.8.3 (Build 16) 曾在真实 iPhone 15 Pro 上覆盖安装、启动并复核版本 / 账本 / 崩溃日志。2026-12-20 本次只读复核时设备仍为 v1.8.3 (16)，只读复制的 `ledger.sqlite` 仍为 9,059 笔交易 / 163 个分类，SHA-256 `39c753bc…728319`；没有写入真实账本，临时副本核对后已删除。**1.8.5 真机验收尚未做**，最近的真机验收没有完整跑 UI 自动化；真实 App Store Connect / StoreKit Sandbox 交易**尚未验证**。模拟器回归基线见下文。
 
 ## 运行
 
@@ -72,7 +72,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-2026-12-20 的模拟器基准：**109 个单元测试 + 46 个 UI 测试**（41 个功能流程 + 5 个性能流程）全部通过。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布清单](docs/release-checklist-v1.8.4.zh-CN.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
+2026-12-20 的模拟器基准：**110 个单元测试 + 47 个 UI 测试**（42 个功能流程 + 5 个性能流程）全部通过。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布清单](docs/release-checklist-v1.8.5.zh-CN.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
 
 ```bash
 # 单元测试（iPhone 17，iOS 26.2）
@@ -88,7 +88,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-模拟器全量 UI 测试长期使用 iPhone 17 Pro（iOS 26.5），单元测试使用 iPhone 17（iOS 26.2）。`.github/workflows/ci.yml` 在 push / PR 时运行 `xcodegen generate` 和单元测试；2026-12-20 的 GitHub 托管运行（Xcode 26.6，iOS 26.2 模拟器，`-testLanguage zh-Hans -testRegion CN`）109 项通过：<https://github.com/skago/personal-ledger/actions/runs/50580609384>。真机 UI 测试还需要 iPhone「设置 → 开发者 → 启用 UI 自动化」并保持解锁；此前多次遇到 XCTest runner 握手 code 74 / 自动锁屏，因此不能把模拟器结果当成真机 UI 已验证。
+模拟器全量 UI 测试长期使用 iPhone 17 Pro（iOS 26.5），单元测试使用 iPhone 17（iOS 26.2）。`.github/workflows/ci.yml` 在 push / PR 时运行 `xcodegen generate` 和单元测试；2026-12-20 的 GitHub 托管运行（Xcode 26.6，iOS 26.2 模拟器，`-testLanguage zh-Hans -testRegion CN`）110 项通过：<https://github.com/skago/personal-ledger/actions/runs/50580609384>。真机 UI 测试还需要 iPhone「设置 → 开发者 → 启用 UI 自动化」并保持解锁；此前多次遇到 XCTest runner 握手 code 74 / 自动锁屏，因此不能把模拟器结果当成真机 UI 已验证。
 
 ## 技术结构
 
@@ -98,7 +98,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Domain  →  SQLite (GRDB)
 ```
 
-核心数据保存在 App 沙盒内的本地 `ledger.sqlite`（schema v7）；完整备份包含账本、设置、图标与汇率历史。应用没有账号、开发者服务器、CloudKit、广告 / 分析 SDK 或业务网络请求。StoreKit 只在用户主动打开打赏档位后查询。自动备份启用的文件写入只发生在你选择的目录。
+核心数据保存在 App 沙盒内的本地 `ledger.sqlite`（schema v7）；完整备份包含账本、设置、图标与汇率历史。应用没有账号、开发者服务器、CloudKit、广告 / 分析 SDK 或业务网络请求。StoreKit 只用于可选的 Pro 权益检查、购买 / 恢复与 Pro 页商品信息。自动备份启用的文件写入只发生在你选择的目录。
 
 完整分层、数据流、数据库不变量、常见修改配方与已知技术债见 **[ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)**；截至 V1.3 的完整交互规格见 [UX 规格 V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)；V1.4 新增功能见 [自动备份与应用锁](docs/auto-backup-and-app-lock.zh-CN.md)；选择性备份与恢复见 [自定义备份与合并恢复](docs/custom-backup-and-merge-restore.zh-CN.md)。
 
@@ -123,7 +123,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 ## 文档
 
 - [隐私政策（简体中文）](docs/privacy/zh-Hans/index.md) · [Privacy Policy](docs/privacy/index.md) · [支持（简体中文）](docs/support/zh-Hans/index.md) · [Support](docs/support/index.md)
-- [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布清单 v1.8.4](docs/release-checklist-v1.8.4.zh-CN.md) · [推广素材](docs/marketing/README.zh-CN.md)
+- [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布清单 v1.8.5](docs/release-checklist-v1.8.5.zh-CN.md) · [推广素材](docs/marketing/README.zh-CN.md)
 - [文档索引](docs/README.zh-CN.md) · [架构说明](ARCHITECTURE.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [开发 / 测试规范](docs/development-testing-conventions.zh-CN.md)
 
 公开站已上线（GitHub Pages，2026-12-20 四个 URL 返回 200）：<https://skago.github.io/personal-ledger/>；隐私政策 <https://skago.github.io/personal-ledger/privacy/zh-Hans/>；支持 <https://skago.github.io/personal-ledger/support/zh-Hans/>。

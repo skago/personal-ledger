@@ -33,10 +33,10 @@ No. There is **no cloud sync**. You can optionally have automatic backups writte
 
 Me → Data management:
 
-- **Export full JSON backup** writes a readable full backup through the system file exporter.
-- **Custom export** creates a scoped backup by date, type or category.
-- **Restore from backup** accepts JSON and `.plbackup`, and offers full replacement for a full backup or a selective merge for a scoped backup.
-- **Automatic Backup** can write compressed `.plbackup` snapshots to this device or a folder you choose after you enable it. It keeps the most recent 5, 10 or 20 snapshots as configured.
+- **Export full JSON backup** writes a readable full backup through the system file exporter. This is free.
+- **Restore from backup** accepts JSON and `.plbackup`; full replacement from a full backup is free.
+- **Custom export** (scoped by date, type or category), **selective merge** and **Automatic Backup** require the one-time Ledger Pro purchase.
+- **Automatic Backup** writes compressed `.plbackup` snapshots to this device or a folder you choose after you enable it, keeping the most recent 5, 10 or 20 snapshots as configured.
 
 Backups are plaintext (compressed backups are not encrypted). Keep them somewhere safe.
 
@@ -56,9 +56,9 @@ The base currency is chosen in Me → Currency & rates. Exchange rates are **mai
 
 Me → App Lock lets you require Face ID, Touch ID or the device passcode after the app is reopened. It uses iOS LocalAuthentication. It is a visual gate only and does not encrypt the database.
 
-### What are the tips?
+### Is the app free? What is Ledger Pro?
 
-The About page offers four optional consumable tips processed by Apple. They unlock nothing and every feature is usable without paying. If the App Store returns no tip products for your region, the rest of the app is unaffected. Refunds and payment questions are handled by Apple; see [Apple's report a problem page](https://reportaproblem.apple.com/).
+The app is free to download, and the core bookkeeping features are free: one-page entry, ledger, search, income/expense and category charts, manual multi-currency, full JSON backup and restore, App Lock, language and appearance. Optional **Ledger Pro** is a single non-consumable, one-time In-App Purchase (`com.personalledger.ios.pro`) — not a subscription. It unlocks automatic backup, scoped backup and selective merge, custom category icons and headline-metric customization. Apple processes the purchase; you can restore it on an iPhone using the same Apple Account. Refunds and payment questions are handled by Apple; see [Apple's report a problem page](https://reportaproblem.apple.com/).
 
 ### Is the app on the App Store or TestFlight?
 

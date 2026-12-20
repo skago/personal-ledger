@@ -2,7 +2,7 @@
 
 > **English** · [简体中文](ARCHITECTURE.zh-CN.md)
 
-> Applies to V1.8.4 (Build 17), database schema v7, iOS 17+.
+> Applies to V1.8.5 (Build 18), database schema v7, iOS 17+.
 > Intended for developers maintaining this repository. This document covers only **how the current code actually works** and does not repeat the product spec; for interaction rules, see [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md).
 
 ## 1. At a Glance
@@ -15,8 +15,8 @@ Personal Ledger is a **local-first, single-device, account-free** iPhone bookkee
 - Files: full JSON backups, optional compressed automatic backups (`.plbackup`), photo-library icons (`CategoryIcons/`); ZIPFoundation is used only for reading legacy XLSX imports (currently no UI entry point).
 - Automatic backup: writes the same full snapshot to `Documents/AutoBackups` or a user-selected Files folder (iCloud Drive or another provider) through a security-scoped bookmark.
 - App Lock: optional `LocalAuthentication` device authentication (Face ID/Touch ID or iPhone passcode); a UI gate, not database encryption.
-- Purchases: four one-time StoreKit 2 tip tiers; they do not affect functionality.
-- Network: no developer server, CloudKit or business network request. Files-provider sync (if the user selects such a folder) is handled by iOS; StoreKit queries products only when the user opens Tipping.
+- Purchase: one non-consumable, one-time StoreKit 2 Ledger Pro purchase (not a subscription). The free version keeps core bookkeeping; Pro unlocks automatic backup, scoped backup and selective merge, custom category icons and headline-metric customization. The entitlement is read from StoreKit current entitlements (`ProStore`), not a local boolean.
+- Network: no developer server, CloudKit or business network request. Files-provider sync (if the user selects such a folder) is handled by iOS; StoreKit checks the Pro entitlement at launch, loads the product only when the Pro screen is opened, and handles purchase/restore.
 
 There is only one dependency direction; reverse references are prohibited:
 
@@ -25,7 +25,7 @@ Features/Components (SwiftUI)
         ↓ @Environment(AppModel.self), @Environment(AppRouter.self)
 App (AppModel / AppRouter / RootView)
         ↓
-Data (Repositories, DatabaseManager, Migrations)   Services (Backup / Import / Tipping / Icons)
+Data (Repositories, DatabaseManager, Migrations)   Services (Backup / Import / Pro / Icons)
         ↓                                                ↓
 Domain (Codable records, Money, DateOnly, filters) ← Service helpers
         ↓
@@ -41,7 +41,7 @@ SQLite (GRDB) + UserDefaults (home range + device-local backup/app-lock preferen
 | `PersonalLedger/App` | ~0.4k | `PersonalLedgerApp` entry point, `AppModel` global dependencies/state, `AppRouter` Tabs and routing, `RootView` Tab/NavigationStack assembly. |
 | `PersonalLedger/Domain` | ~2.1k | Data records/drafts, `Money`, `DateOnly`/`DateDisplay`, time ranges, search filters, `BackupExportScope`, currency conversion, analytics models, `L10n`. |
 | `PersonalLedger/Data` | ~2.1k | `DatabaseManager`, `Migrations`, `SeedData`, and Repositories split by domain. |
-| `PersonalLedger/Services` | ~3.2k | `BackupService`/`BackupFileCodec`/`BackupScopeService`/`BackupMergeService`, `AutoBackupController`, `AppLockController`, legacy CSV/XLSX/Import flows, `CategoryIconStore`, `TippingStore`. |
+| `PersonalLedger/Services` | ~3.2k | `BackupService`/`BackupFileCodec`/`BackupScopeService`/`BackupMergeService`, `AutoBackupController`, `AppLockController`, legacy CSV/XLSX/Import flows, `CategoryIconStore`, `ProStore`. |
 | `PersonalLedger/Features` | ~9.2k | Screens; top-level directories = feature boundaries: Home, Entry, Search, Analytics, Manage, Data, Settings. |
 | `PersonalLedger/Components` | ~0.9k | Reusable views: `MoneyText`, time range controls, wheels, theme, unconverted blocks, `AppLockScreen`/`PrivacyShieldView`. |
 | `PersonalLedgerTests` | ~2.7k | Unit tests and performance baselines; `Fixtures/` holds CSV/XLSX samples; `AutoBackupAndAppLockTests.swift` covers v1.4; `BackupScopeV15Tests.swift` covers scoped export/merge. |
@@ -161,7 +161,7 @@ Migrations are registered in `Data/Migrations.swift`; the order (must be append-
 | App Lock | `Services/AppLockController.swift`, `Components/AppLockScreen.swift`, `Features/Settings/AppLockSettingsView.swift` |
 | Legacy import/export (no UI entry point) | `Features/Data/ImportFlowView.swift`, `Services/ImportService.swift`, `XLSXReader.swift`, `CSVExportService.swift`, **preserve compatibility; do not delete its tests** |
 | Currencies/exchange rates | `Domain/CurrencyModels.swift`, `Data/CurrencyRepository.swift`, `Features/Settings/CurrencySettingsViews.swift`, `TransactionRepository.save` |
-| Tipping | `Services/TippingStore.swift`, `Features/Settings/SettingsViews.swift`, `Resources/TipTiers.storekit` |
+| Ledger Pro | `Services/ProStore.swift`, `Features/Settings/ProUpgradeView.swift`, `Features/Settings/SettingsViews.swift`, `Resources/LedgerPro.storekit` |
 | Language | `Domain/AppLanguage.swift`, `Domain/Localization.swift`, `Resources/Localizable.xcstrings`, `Resources/LocalizationFallback.json`, `App/RootView.swift` |
 | Photo-library category icons | `Services/CategoryIconStore.swift`, `Features/Manage/CategoryEditorView.swift`, `Components/CategoryIcon.swift` |
 
@@ -189,8 +189,8 @@ Migrations are registered in `Data/Migrations.swift`; the order (must be append-
 
 | Command | Purpose |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 109 unit tests (including the privacy manifest check, 5 StoreKit Testing tests, performance baselines, reliability/performance regression tests, legacy import fixtures, migrations/backups, automatic backup/app lock, `BackupScopeV15Tests`). |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 46 UI tests: 41 functional flows plus 5 performance metrics flows (launch, first list, warm resume, search quick filters, scroll memory/CPU). |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 110 unit tests (including the privacy manifest check, 5 StoreKit Testing tests, performance baselines, reliability/performance regression tests, legacy import fixtures, migrations/backups, automatic backup/app lock, `BackupScopeV15Tests`). |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 47 UI tests: 42 functional flows plus 5 performance metrics flows (launch, first list, warm resume, search quick filters, scroll memory/CPU). |
 | `xcodebuild test ...` | Full suite: 147 tests. |
 | `xcodebuild build ... -configuration Release` | Simulator Release size check. |
 
@@ -246,4 +246,4 @@ Large changes not to make: rewriting the data layer, switching GRDB/SwiftData, c
 
 ---
 
-*This document reflects the V1.8.4 code as of 2026-12-20 (the full V1.3 interaction spec remains a historical reference). If the code has changed but the document has not, the source/tests are authoritative—update this file in the same PR.*
+*This document reflects the V1.8.5 code as of 2026-12-20 (the full V1.3 interaction spec remains a historical reference). If the code has changed but the document has not, the source/tests are authoritative—update this file in the same PR.*

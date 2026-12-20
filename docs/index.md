@@ -14,12 +14,12 @@ lang: zh-Hans
 <div class="cards">
   <section class="card" lang="zh-Hans">
     <h2>隐私政策</h2>
-    <p>数据存在哪里、备份会写到哪里、打赏和应用锁分别怎么处理。</p>
+    <p>数据存在哪里、备份会写到哪里、账页 Pro 购买和应用锁分别怎么处理。</p>
     <a class="button primary" href="{{ '/privacy/zh-Hans/' | relative_url }}">阅读简体中文版</a>
   </section>
   <section class="card" lang="en">
     <h2>Privacy Policy</h2>
-    <p>Where data lives, where backups go, and how StoreKit tips and App Lock are handled.</p>
+    <p>Where data lives, where backups go, and how the StoreKit Ledger Pro purchase and App Lock are handled.</p>
     <a class="button primary" href="{{ '/privacy/' | relative_url }}">Read in English</a>
   </section>
   <section class="card" lang="zh-Hans">

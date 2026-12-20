@@ -39,13 +39,8 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>用于解锁账页（Ledger）。Face ID / Touch ID 仅用于本机解锁。</string>
-	<key>TipProductIDs</key>
-	<array>
-		<string>coffee.small</string>
-		<string>coffee.medium</string>
-		<string>coffee.large</string>
-		<string>coffee.support</string>
-	</array>
+	<key>ProProductID</key>
+	<string>com.personalledger.ios.pro</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>

@@ -11,6 +11,7 @@ enum ManageRoute: Hashable {
     case security
     case appearance
     case about
+    case pro
 }
 
 struct ManageHomeView: View {
@@ -24,6 +25,7 @@ struct ManageHomeView: View {
     @State private var totalExpenseMinor: Int64 = 0
     @State private var metricSelection: [ManageMetric] = ManageMetric.defaultSelection
     @State private var showMetricEditor = false
+    @State private var showProUpgrade = false
     @State private var metricRoute: ManageRoute?
 
     var body: some View {
@@ -32,7 +34,7 @@ struct ManageHomeView: View {
                 Group {
                     if metricSelection.isEmpty {
                         Button {
-                            showMetricEditor = true
+                            openMetricEditor()
                         } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "plus.circle.fill")
@@ -62,7 +64,7 @@ struct ManageHomeView: View {
                 HStack {
                     Text("概览")
                     Spacer()
-                    Button("自定义") { showMetricEditor = true }
+                    Button("自定义") { openMetricEditor() }
                         .font(.caption.weight(.medium))
                         .accessibilityIdentifier("manage.metrics.customize")
                 }
@@ -105,7 +107,7 @@ struct ManageHomeView: View {
             } header: {
                 Text("数据与隐私")
             } footer: {
-                Text("所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON，或开启自动备份到本机/所选文件夹。")
+                Text("所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON；自动备份为账页 Pro 功能。")
             }
 
             Section("应用设置") {
@@ -133,10 +135,16 @@ struct ManageHomeView: View {
                                   subtitle: "打开 App 时使用面容 ID、触控 ID 或 iPhone 密码")
                 }
                 .accessibilityIdentifier("manage.security")
+                NavigationLink(value: ManageRoute.pro) {
+                    ManageMenuRow(icon: "crown.fill", color: .orange,
+                                  title: "账页 Pro",
+                                  subtitle: "一次买断 · 自动备份、范围备份合并、自定义图标与顶部统计")
+                }
+                .accessibilityIdentifier("manage.pro")
                 NavigationLink(value: ManageRoute.about) {
                     ManageMenuRow(icon: "info.circle.fill", color: .brown,
                                   title: "关于账页",
-                                  subtitle: "版本信息、本地数据说明与自愿打赏")
+                                  subtitle: "版本信息、本地数据说明与账页 Pro")
                 }
                 .accessibilityIdentifier("manage.about")
             }
@@ -152,6 +160,9 @@ struct ManageHomeView: View {
         }
         .sheet(isPresented: $showMetricEditor) {
             NavigationStack { ManageMetricsEditor() }
+        }
+        .navigationDestination(isPresented: $showProUpgrade) {
+            ProUpgradeView()
         }
         .task(id: app.dataVersion) { await loadCounts() }
     }
@@ -232,7 +243,17 @@ struct ManageHomeView: View {
         case .security:
             AppLockSettingsView()
         case .about:
-            AboutTipView()
+            AboutView()
+        case .pro:
+            ProUpgradeView()
+        }
+    }
+
+    private func openMetricEditor() {
+        if app.pro.isPro {
+            showMetricEditor = true
+        } else {
+            showProUpgrade = true
         }
     }
 

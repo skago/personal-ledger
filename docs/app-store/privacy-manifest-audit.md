@@ -1,6 +1,6 @@
 # Required-reason API privacy manifest audit
 
-> [简体中文](privacy-manifest-audit.zh-CN.md) · Audited 2026-12-20 · Applies to 1.8.4 (Build 17) · Database schema v7
+> [简体中文](privacy-manifest-audit.zh-CN.md) · Audited 2026-12-20 · Applies to 1.8.5 (Build 18) · Database schema v7
 
 ## Conclusion
 
@@ -46,7 +46,7 @@ The app's own code uses only one class of required-reason API: **UserDefaults**.
 
 - `plutil -lint PersonalLedger/Resources/PrivacyInfo.xcprivacy` passes.
 - `PrivacyManifestTests.testUserDefaultsIsDeclaredAndNoDataIsCollectedOrTracked` asserts that the app bundle contains the manifest, that it declares only UserDefaults/CA92.1, and that tracking and collected-data arrays are empty.
-- The simulator build's `PersonalLedger.app/PrivacyInfo.xcprivacy` matches the source manifest. Test results are recorded in the v1.8.4 delivery report.
+- The simulator build's `PersonalLedger.app/PrivacyInfo.xcprivacy` matches the source manifest. Test results are recorded in the v1.8.5 delivery report.
 
 ## References
 

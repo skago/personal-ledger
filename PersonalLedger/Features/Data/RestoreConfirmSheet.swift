@@ -41,6 +41,8 @@ struct RestoreConfirmSheet: View {
         Group {
             if let result {
                 successView(result)
+            } else if isScopedBackup && !app.pro.isPro {
+                scopedBackupProRequiredView
             } else {
                 confirmationForm
             }
@@ -57,6 +59,9 @@ struct RestoreConfirmSheet: View {
             }
         }
         .interactiveDismissDisabled(isRestoring)
+        .onChange(of: app.pro.isPro) { _, isPro in
+            if !isPro, !isScopedBackup { mode = .replaceAll }
+        }
     }
 
     private var isScopedBackup: Bool { backup.formatVersion == BackupService.scopedFormatVersion }
@@ -100,7 +105,7 @@ struct RestoreConfirmSheet: View {
                 }
             }
 
-            if !isScopedBackup {
+            if !isScopedBackup, app.pro.isPro {
                 Section {
                     Picker("恢复方式", selection: $mode) {
                         Text("完整替换").tag(Mode.replaceAll)
@@ -110,6 +115,15 @@ struct RestoreConfirmSheet: View {
                     .accessibilityIdentifier("restore.mode")
                 } footer: {
                     Text("完整替换会清空当前账本后使用备份；选择性合并只对所选范围新增/覆盖交易，保留其余数据。")
+                }
+            } else if !isScopedBackup {
+                Section {
+                    NavigationLink {
+                        ProUpgradeView(featureTitle: "范围备份与合并")
+                    } label: {
+                        Label("选择性合并恢复为账页 Pro 功能", systemImage: "lock.fill")
+                    }
+                    .accessibilityIdentifier("restore.merge.proLock")
                 }
             }
 
@@ -217,6 +231,28 @@ struct RestoreConfirmSheet: View {
         .background(.bar)
     }
 
+    private var scopedBackupProRequiredView: some View {
+        Form {
+            Section {
+                Label("范围备份需要账页 Pro", systemImage: "lock.fill")
+                    .font(.headline)
+                Text("这份备份只包含部分交易，只能通过选择性合并恢复。完整 JSON 备份的完整替换仍然免费。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                NavigationLink {
+                    ProUpgradeView(featureTitle: "范围备份与合并")
+                } label: {
+                    Label("查看账页 Pro", systemImage: "crown.fill")
+                }
+                .accessibilityIdentifier("restore.scoped.proUpgrade")
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
     private var canSubmit: Bool {
         guard mode == .merge else { return true }
         guard mergePreviewError == nil, filter.dateProblem == nil, let mergePreview else { return false }
@@ -280,6 +316,10 @@ struct RestoreConfirmSheet: View {
 
     private func restoreMerge() {
         guard !isRestoring else { return }
+        guard app.pro.isPro else {
+            errorMessage = "选择性合并恢复为账页 Pro 功能。"
+            return
+        }
         isRestoring = true
         errorMessage = nil
         let manager = app.manager

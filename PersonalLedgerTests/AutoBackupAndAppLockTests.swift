@@ -112,6 +112,19 @@ final class AutoBackupV14Tests: XCTestCase {
         XCTAssertEqual(settled.count, 2, "a burst must coalesce into exactly one extra snapshot")
     }
 
+    @MainActor
+    func testEntitlementGateBlocksEnablingAutomaticBackup() async throws {
+        let local = directory.appendingPathComponent("pro-required", isDirectory: true)
+        let controller = AutoBackupController(manager: manager, defaults: defaults,
+                                               localDirectory: local,
+                                               isEntitled: { false })
+        await controller.setEnabled(true)
+        XCTAssertFalse(controller.isEnabled)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: local.path))
+        let ran = await controller.backupNow(reason: .manual)
+        XCTAssertFalse(ran)
+    }
+
     func testRetentionRemovesOnlyOlderAppBackups() throws {
         let local = directory.appendingPathComponent("retention", isDirectory: true)
         try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)

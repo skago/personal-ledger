@@ -1,0 +1,67 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "A1B2C3D4",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "28.00",
+      "familyShareable" : false,
+      "internalID" : "A11CE005",
+      "localizations" : [
+        {
+          "description" : "One-time purchase for automatic backup, scoped backup and merge, custom category icons and headline-metric customisation. Not a subscription.",
+          "displayName" : "Ledger Pro",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "一次购买，解锁自动备份、范围备份与合并、自定义分类图标和顶部指标自定义。不是订阅。",
+          "displayName" : "账页 Pro",
+          "locale" : "zh_CN"
+        }
+      ],
+      "productID" : "com.personalledger.ios.pro",
+      "referenceName" : "Ledger Pro",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

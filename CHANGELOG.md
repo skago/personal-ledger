@@ -6,6 +6,14 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.5 — 2026-12-20
+
+- **Business model: free download + one non-consumable, one-time Ledger Pro purchase.** Removed the four consumable tip products (`coffee.*`), which were never created in App Store Connect, plus their code and local config. `ProProductID` in `Info.plist` and the local StoreKit config now agree on one `com.personalledger.ios.pro` (Non-Consumable; one-time, not a subscription).
+- **The free version keeps the core:** one-page entry, ledger, search, income/expense trend, category charts, manual multi-currency, full JSON backup and full-replace restore, App Lock, language and appearance. **Pro unlocks** automatic backup, scoped backup and selective merge, custom category icons and headline-metric customization; it does not lock viewing, export or security features.
+- **StoreKit entitlement:** `ProStore` reads `Transaction.currentEntitlements` at launch and observes `Transaction.updates`. Purchase, Restore Purchases, cancel, failure and product-unavailable states have UI; the entitlement can be restored on another device with the same Apple Account. The automatic-backup controller also checks the entitlement closure, so a free user cannot write snapshots from the background; an existing enabled preference is kept and resumes after unlocking. A new free-gate UI test verifies core features remain usable.
+- **Copy and compliance material:** About, metadata, Review notes, privacy policy, support, IAP setup sheet and the release checklist now describe Pro. The privacy policy still says no data is collected; StoreKit is used for the optional Pro entitlement check and purchase/restore. Added “included in the free version” and Pro capability descriptions.
+- **Tests:** simulator **110 unit tests + 47 UI tests** pass (new `ProStoreTests`, automatic-backup entitlement-gate test and free-plan Pro-gate UI test; the five old tipping tests became non-consumable Pro StoreKit Testing). Version **1.8.5 (Build 18)**, schema remains v7; the `v1.8.4` / `v1.8.3` commits and tags are unchanged.
+
 ## 1.8.4 — 2026-12-20
 
 - **Privacy manifest now covers required-reason API use.** `PrivacyInfo.xcprivacy` declares `NSPrivacyAccessedAPICategoryUserDefaults` / `CA92.1` for the app's own `UserDefaults` and `@AppStorage` preferences, time-range selection, automatic-backup status/bookmarks and App Lock flags. A category-by-category audit found no app use of file-timestamp, disk-space, boot-time or active-keyboard APIs. No tracking or data collection was added. Added `PrivacyManifestTests` and the bilingual audit document.

@@ -136,6 +136,10 @@ struct ManageMetricsEditor: View {
     }
 
     private func save() {
+        guard app.pro.isPro else {
+            errorMessage = "顶部指标自定义为账页 Pro 功能。"
+            return
+        }
         do {
             var updated = try app.settings.fetch()
             updated.metricsConfig = ManageMetric.encode(selection)

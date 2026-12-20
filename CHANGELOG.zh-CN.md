@@ -4,6 +4,14 @@
 
 Personal Ledger 面向用户的显著变化。版本号以 `project.yml` 的 `MARKETING_VERSION` 为准；数据库 schema 版本单独标注。
 
+## 1.8.5 — 2026-12-20
+
+- **商业模式改为免费下载 + 一个非消耗型「账页 Pro」一次买断。** 移除从未在 App Store Connect 创建的四个消耗型打赏商品（`coffee.*`）及其代码 / 本地配置；`Info.plist` 的 `ProProductID` 与本地 StoreKit 配置统一为一个 `com.personalledger.ios.pro`（Non-Consumable，一次购买，不是订阅）。
+- **免费版保留核心功能**：单页记一笔、明细、搜索、收支趋势、分类统计、手动多币种、完整 JSON 备份与完整替换恢复、应用锁、语言与外观。**Pro 解锁**自动备份、范围备份与选择性合并、自定义分类图标、顶部指标自定义；不锁查看、导出或安全功能。
+- **StoreKit 权益**：`ProStore` 在启动时读取 `Transaction.currentEntitlements` 并监听 `Transaction.updates`；购买、恢复购买、取消、失败和商品不可用都有界面；兑换 Pro 后可跨设备用同一 Apple 账户恢复。自动备份控制器也检查权益闭包，非 Pro 不会在后台写入；旧偏好中的启用状态保留，解锁后继续生效。新增的免费门禁 UI 测试验证核心功能仍可用。
+- **文案与合规材料**：关于页、元数据、审核备注、隐私政策、支持页、IAP 设置表与发布清单改为说明 Pro；隐私政策仍说明不收集数据，StoreKit 用于可选的 Pro 权益检查和购买 / 恢复。新增「免费版已包含」与 Pro 能力说明。
+- **测试**：模拟器 **110 个单元测试 + 47 个 UI 测试**全部通过（新增 `ProStoreTests`、自动备份权益门禁测试和免费版 Pro 门禁 UI 测试；原 5 个打赏测试改为非消耗型 Pro StoreKit Testing）。版本升至 **1.8.5 (Build 18)**，schema 仍为 v7；`v1.8.4` / `v1.8.3` 的提交与 tag 保持不变。
+
 ## 1.8.4 — 2026-12-20
 
 - **隐私清单补齐 required-reason API。** `PrivacyInfo.xcprivacy` 现在声明 `NSPrivacyAccessedAPICategoryUserDefaults` / `CA92.1`，覆盖本 App 自己的 `UserDefaults` 与 `@AppStorage` 偏好、时间范围、自动备份状态/书签和应用锁开关。经逐类审计，App 自身代码未使用文件时间戳、磁盘空间、启动时间或输入法列表 API；没有新增追踪或数据收集。新增 `PrivacyManifestTests` 守住清单与追踪声明，并补了中英文审计文档。

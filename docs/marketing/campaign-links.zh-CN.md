@@ -55,10 +55,10 @@ https://apps.apple.com/app/id<APP_STORE_ID>?pt=<PROVIDER_TOKEN>&ct=<CAMPAIGN_TOK
 | 帖子有没有带来关注？ | Analytics → Acquisition → Campaigns（按 campaign）/ Metrics + Campaign 筛选 | Impressions、product page views |
 | 关注有没有变成安装？ | 同上 | First-time downloads、conversion rate（商品页浏览到下载） |
 | 安装后有没有留下来？ | Retention / App usage | 第 1 / 7 / 28 天留存、sessions per active device（以当时可用为准） |
-| 有没有人自愿打赏？ | Sales / Analytics 的 monetization | 四个消耗品的 proceeds/sales——次要指标，不是目的 |
+| 有没有人购买账页 Pro？ | Sales / Analytics 的 monetization | 账页 Pro 的 proceeds/sales——次要指标，不是目的 |
 | 有没有崩溃 / 质量问题？ | Crashes / app usage | 崩溃率、使用指标 |
 
-也看总体上 Acquisition → Sources：App Store Search、App Store Browse 与 web referrer 可能比一个小社区帖更重要。不要把每个下载都归功于帖子；对比时间段并记下发布日期。Campaign 数据有延迟，小数值会被隐藏，小差异当成噪声。打赏是自愿的，不应作为上线成功的标准。
+也看总体上 Acquisition → Sources：App Store Search、App Store Browse 与 web referrer 可能比一个小社区帖更重要。不要把每个下载都归功于帖子；对比时间段并记下发布日期。Campaign 数据有延迟，小数值会被隐藏，小差异当成噪声。账页 Pro 是一次买断的可选便捷功能，不应作为上线成功的标准。
 
 ## App Store Connect 之外记录什么
 

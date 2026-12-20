@@ -55,10 +55,10 @@ Do not use UTM parameters at the end of App Store links instead of Apple's param
 | Did the post generate attention? | Analytics → Acquisition → Campaigns (per campaign) / Metrics + Campaign filter | Impressions, product page views |
 | Did attention turn into installs? | same | First-time downloads, conversion rate (product page views to downloads) |
 | Is the install retained? | Retention / App usage | Day 1 / Day 7 / Day 28 retention, sessions per active device (as available) |
-| Does anyone voluntarily tip? | Sales / Analytics monetization | Proceeds/sales of the four consumables — secondary, not the goal |
+| Does anyone buy Ledger Pro? | Sales / Analytics monetization | Proceeds/sales of the one-time Ledger Pro — secondary, not the goal |
 | Are there crashes/quality problems? | Crashes / app usage | Crash rate/usage metrics |
 
-Also check overall Acquisition → Sources: App Store Search, App Store Browse and web referrers can matter more than a small community post. Do not attribute every download to your post; compare periods and note posting date. Campaign data is delayed and small counts are hidden; treat small differences as noise. Sales from tips are optional and not a success criterion for this launch.
+Also check overall Acquisition → Sources: App Store Search, App Store Browse and web referrers can matter more than a small community post. Do not attribute every download to your post; compare periods and note posting date. Campaign data is delayed and small counts are hidden; treat small differences as noise. A Ledger Pro purchase is an optional convenience and is not a success criterion for this launch.
 
 ## What to track outside App Store Connect
 

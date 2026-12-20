@@ -1,4 +1,4 @@
-# App Store screenshot plan — 账页 / Ledger 1.8.4
+# App Store screenshot plan — 账页 / Ledger 1.8.5
 
 > [简体中文](screenshot-plan.zh-CN.md) · Prepared 2026-12-20
 
@@ -25,7 +25,7 @@ Images are in [`docs/screenshots/app-store/`](../screenshots/app-store/). They a
 | 5 | `05-analytics-trend.png` | 统计分析 income/expense trend | 收支趋势和分类统计一起看 |
 | 6 | `06-data-management.png` | 数据管理, JSON export and backup entry points | 备份由你掌握，不是云同步 |
 
-Good optional additions if a 7th–10th slot helps: search filters, automatic-backup settings, app-lock settings. Use only screens you have verified in the submitted build.
+Good optional additions if a 7th–10th slot helps: search filters, automatic-backup settings (Pro), app-lock settings. If you show automatic backup, scoped export/merge, custom photo icons or headline-metric customization, capture a Pro-unlocked state and label it as Pro; do not present paid features as free. The free version keeps entry, ledger, search, charts, manual multi-currency, full JSON backup/full-replace restore, App Lock, language and appearance.
 
 ### What these screenshots deliberately do NOT say
 

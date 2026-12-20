@@ -24,6 +24,7 @@ struct CategoryEditorView: View {
     @State private var customIcon: String?
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var showPhotoPicker = false
+    @State private var showProUpgrade = false
     @State private var iconError: String?
 
     init(type: TransactionType) {
@@ -129,7 +130,11 @@ struct CategoryEditorView: View {
             Section {
                 HStack(alignment: .center, spacing: 14) {
                     Button {
-                        showPhotoPicker = true
+                        if app.pro.isPro {
+                            showPhotoPicker = true
+                        } else {
+                            showProUpgrade = true
+                        }
                         iconError = nil
                     } label: {
                         CategoryIcon(category: previewCategory, size: 64)
@@ -146,8 +151,15 @@ struct CategoryEditorView: View {
                     .accessibilityIdentifier("categoryEditor.icon.choosePhoto")
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("自定义图标")
-                            .font(.subheadline.weight(.medium))
+                        HStack(spacing: 6) {
+                            Text("自定义图标")
+                                .font(.subheadline.weight(.medium))
+                            if !app.pro.isPro {
+                                Text("Pro")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.orange)
+                            }
+                        }
                         Text("点击左侧图标从相册选择；图片会自动居中裁剪为正方形，压缩为 256×256 JPEG 后保存在本机，不上传。")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -265,6 +277,9 @@ struct CategoryEditorView: View {
             }
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhoto, matching: .images)
+        .navigationDestination(isPresented: $showProUpgrade) {
+            ProUpgradeView(featureTitle: "自定义分类图标")
+        }
         .onChange(of: selectedPhoto) { _, item in
             guard let item else { return }
             Task { await importPhoto(item) }

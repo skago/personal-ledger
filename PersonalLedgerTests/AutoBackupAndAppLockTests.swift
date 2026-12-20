@@ -97,9 +97,19 @@ final class AutoBackupV14Tests: XCTestCase {
         XCTAssertEqual(initial.count, 1)
         controller.noteDataChanged()
         controller.noteDataChanged()
-        try await Task.sleep(nanoseconds: 350_000_000)
-        let after = try FileManager.default.contentsOfDirectory(at: local, includingPropertiesForKeys: nil)
-        XCTAssertEqual(after.count, 2)
+        // Backup encoding can be much slower on a loaded CI runner. Poll for
+        // completion rather than assuming a fixed 0.35 s is enough; once the
+        // second snapshot lands, a short settle period catches a bad retry.
+        let deadline = Date().addingTimeInterval(30)
+        var after = try FileManager.default.contentsOfDirectory(at: local, includingPropertiesForKeys: nil)
+        while after.count < 2 && Date() < deadline {
+            try await Task.sleep(nanoseconds: 100_000_000)
+            after = try FileManager.default.contentsOfDirectory(at: local, includingPropertiesForKeys: nil)
+        }
+        XCTAssertEqual(after.count, 2, "the burst should add one snapshot after the initial backup")
+        try await Task.sleep(nanoseconds: 200_000_000)
+        let settled = try FileManager.default.contentsOfDirectory(at: local, includingPropertiesForKeys: nil)
+        XCTAssertEqual(settled.count, 2, "a burst must coalesce into exactly one extra snapshot")
     }
 
     func testRetentionRemovesOnlyOlderAppBackups() throws {

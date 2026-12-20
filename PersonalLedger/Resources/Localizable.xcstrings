@@ -1237,6 +1237,16 @@
         }
       }
     },
+    "仅日期、类型、金额、币种、分类、商户和备注相同，不能证明是同一笔。来源记录 ID 相同也无法确认来源身份，只作疑似提示。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matching only date, type, amount, currency, category, merchant and note does not prove the same transaction. The same source record ID also cannot confirm the source identity here and is only a suspicion hint."
+          }
+        }
+      }
+    },
     "仅预览前 5 条，共 %arg 条有效记录。": {
       "localizations": {
         "en": {
@@ -1893,6 +1903,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Other invalid records aren’t shown. Fix the source file and import again."
+          }
+        }
+      }
+    },
+    "内容一致的确定重复：将自动跳过": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certain duplicate with identical content: skipped automatically"
           }
         }
       }
@@ -4059,6 +4079,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%arg tags will be created: %arg"
+          }
+        }
+      }
+    },
+    "将自动跳过 %arg 条确定重复（相同记录 ID 且内容一致）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will automatically skip %arg certain duplicate(s) with the same record ID and matching content"
           }
         }
       }
@@ -7285,6 +7315,16 @@
         }
       }
     },
+    "检查异常记录、重复与冲突、分类映射、将新建的分类与标签以及数据预览。正式写入前不会改动账本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review invalid rows, duplicates and conflicts, category mapping, new categories and tags, and the data preview. Nothing changes until you confirm the import."
+          }
+        }
+      }
+    },
     "概览": {
       "localizations": {
         "en": {
@@ -7375,6 +7415,16 @@
         }
       }
     },
+    "正在写入…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing…"
+          }
+        }
+      }
+    },
     "正在准备记一笔…": {
       "localizations": {
         "en": {
@@ -7441,6 +7491,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Checking references…"
+          }
+        }
+      }
+    },
+    "正在检查数据…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking data…"
           }
         }
       }
@@ -7611,6 +7671,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Loading transactions…"
+          }
+        }
+      }
+    },
+    "正在重新检查…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking again…"
           }
         }
       }
@@ -8275,6 +8345,16 @@
         }
       }
     },
+    "疑似重复：默认导入，可在下方逐笔切换": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspected duplicates: imported by default; toggle each one below"
+          }
+        }
+      }
+    },
     "目标一级分类已有账单，不能再添加子分类。": {
       "localizations": {
         "en": {
@@ -8315,6 +8395,16 @@
         }
       }
     },
+    "相同内部记录 ID 但关键内容不一致。选择保留会分配新的内部 ID，不覆盖已有账单；不会静默跳过或覆盖。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same internal record ID but different key content. Keeping it assigns a new internal ID and never overwrites an existing transaction; nothing is silently skipped or overwritten."
+          }
+        }
+      }
+    },
     "相同记录 ID 或来源记录 ID 是确定重复，默认自动跳过。只有日期、类型、原币金额、币种、分类、商户和备注相同的内容匹配属于疑似重复，默认不跳过，由你决定是否导入。": {
       "localizations": {
         "en": {
@@ -8331,6 +8421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Got it"
+          }
+        }
+      }
+    },
+    "确定重复（相同内部记录 ID 且内容一致）自动跳过。疑似重复默认导入；冲突默认不导入，选择保留会使用新的内部 ID，不覆盖已有账单。所有重复与冲突记录均在列表中，可逐笔选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certain duplicates (same internal record ID and matching content) are skipped automatically. Suspected duplicates are imported by default; conflicts are not imported by default. Keeping a conflict assigns a new internal ID and never overwrites an existing transaction. All duplicates and conflicts are listed so you can decide row by row."
           }
         }
       }
@@ -8391,6 +8491,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Confirm Merge Restore"
+          }
+        }
+      }
+    },
+    "确认并导入 %arg 条": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm and import %arg row(s)"
           }
         }
       }
@@ -9111,6 +9221,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Show transaction currency in Add"
+          }
+        }
+      }
+    },
+    "记录 ID 冲突：默认不导入，可在下方逐笔选择保留": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record ID conflicts: not imported by default; choose per row below whether to keep"
           }
         }
       }
@@ -10245,6 +10365,16 @@
         }
       }
     },
+    "重复与冲突（确定 %arg · 疑似 %arg · 冲突 %arg）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicates and conflicts (certain %arg · suspected %arg · conflict %arg)"
+          }
+        }
+      }
+    },
     "重复记录（确定 %arg · 疑似 %arg）": {
       "localizations": {
         "en": {
@@ -10687,36 +10817,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Default transaction type"
-          }
-        }
-      }
-    },
-    "正在检查数据…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking data…"
-          }
-        }
-      }
-    },
-    "正在重新检查…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Checking again…"
-          }
-        }
-      }
-    },
-    "正在写入…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Writing…"
           }
         }
       }

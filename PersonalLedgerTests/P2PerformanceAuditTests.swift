@@ -146,7 +146,7 @@ final class P2PerformanceAuditTests: XCTestCase {
                 let importStart = CACurrentMediaTime()
                 let text = try CSVCodec.decodeText(csv)
                 let table = try TabularFile.make(fileName: "export-\(count).csv", format: .csv,
-                                                 rawRows: CSVCodec.parse(text: text))
+                                                 rawRows: try CSVCodec.parse(text: text))
                 let mapping = ImportColumnMapping.guessed(headers: table.headers)
                 let analysis = try importService.analyze(table: table, mapping: mapping)
                 analyzeSeconds = CACurrentMediaTime() - importStart
@@ -203,7 +203,7 @@ final class P2PerformanceAuditTests: XCTestCase {
         let analysis = try await Task.detached(priority: .userInitiated) {
             let text = try CSVCodec.decodeText(exportData)
             let table = try TabularFile.make(fileName: "heartbeat.csv", format: .csv,
-                                             rawRows: CSVCodec.parse(text: text))
+                                             rawRows: try CSVCodec.parse(text: text))
             return try service.analyze(table: table, mapping: .guessed(headers: table.headers))
         }.value
         let report = try await Task.detached(priority: .userInitiated) {

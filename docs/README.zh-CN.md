@@ -5,7 +5,7 @@
 > [English](README.md) · **简体中文**
 
 - [产品规划（负责人决定已记录，P0–P2 已实施）](product/PRODUCT.md)：产品章程、商业模式、品牌、P0–P8 路线图、发布审计、运营与工程差异审计。
-- [P2 数据安全交付报告](product/P2-DATA-SAFETY.md) · [P2 数据界面截图](screenshots/p2-data-safety/)
+- [P2 数据安全交付报告](product/P2-DATA-SAFETY.md) · [P2.5 审核修复](product/P2.5-REVIEW-FIX.md) · [P2 数据界面截图](screenshots/p2-data-safety/)
 - [公开隐私政策](privacy/zh-Hans/index.md) · [公开支持页面](support/zh-Hans/index.md)
 - [App Store 提交材料](app-store/README.zh-CN.md)
 - [当前发布审计（1.8.7 P2 后）](product/RELEASE.md) · [v1.8.5 历史发布清单](release-checklist-v1.8.5.zh-CN.md)

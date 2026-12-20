@@ -44,7 +44,11 @@ struct ImportService {
                         choices: [String: ImportCategoryChoice],
                         defaultCurrency: String? = nil,
                         db: Database) throws -> ImportAnalysis {
-        let headerIndex = Dictionary(uniqueKeysWithValues: table.headers.enumerated().map { ($0.element, $0.offset) })
+        // TabularFile.make now guarantees unique headers. Keep a non-crashing
+        // fallback for defensively handling a manually constructed table:
+        // duplicate user input must never trigger Dictionary's fatal error.
+        let headerIndex = Dictionary(table.headers.enumerated().map { ($0.element, $0.offset) },
+                                     uniquingKeysWith: { first, _ in first })
         let dateIndex = mapping.date.flatMap { headerIndex[$0] }
         let typeIndex = mapping.type.flatMap { headerIndex[$0] }
         let amountIndex = mapping.amount.flatMap { headerIndex[$0] }
@@ -75,6 +79,7 @@ struct ImportService {
             throw LedgerError.validation("请选择有效的默认币种。")
         }
         let fallbackCurrency = fallbackRaw
+        let ledgerStateToken = try Self.ledgerStateToken(db: db)
 
         struct ParsedRow {
             let rowNumber: Int
@@ -155,11 +160,16 @@ struct ImportService {
             }
 
             let amountRaw = value(row, amountIndex)
-            guard let amount = Money.parse(amountRaw, allowFormatting: true,
-                                           fractionDigits: CurrencyCatalog.fractionDigits(for: originalCurrency)),
-                  amount > 0 else {
-                issues.append(ImportIssue(rowNumber: rowNumber, kind: "金额为空或无效",
-                                          message: "金额必须大于零，且小数位不能超过 \(originalCurrency) 的规定精度", rawValue: amountRaw))
+            let amount: Int64
+            do {
+                amount = try CSVAmountParser.parse(
+                    amountRaw,
+                    fractionDigits: CurrencyCatalog.fractionDigits(for: originalCurrency)
+                )
+            } catch {
+                issues.append(ImportIssue(rowNumber: rowNumber, kind: "原始金额无效",
+                                          message: error.localizedDescription, rawValue: amountRaw,
+                                          field: "原始金额"))
                 continue
             }
 
@@ -190,14 +200,17 @@ struct ImportService {
             }
             var parsedBaseAmount: Int64?
             if hasBaseAmount {
-                guard let value = Money.parse(baseAmountRaw, allowFormatting: true,
-                                              fractionDigits: CurrencyCatalog.fractionDigits(for: baseCurrency)),
-                      value > 0 else {
+                do {
+                    parsedBaseAmount = try CSVAmountParser.parse(
+                        baseAmountRaw,
+                        fractionDigits: CurrencyCatalog.fractionDigits(for: baseCurrency)
+                    )
+                } catch {
                     issues.append(ImportIssue(rowNumber: rowNumber, kind: "基准金额无效",
-                                              message: "基准金额必须大于零，且小数位不能超过基准币种的规定精度", rawValue: baseAmountRaw))
+                                              message: error.localizedDescription, rawValue: baseAmountRaw,
+                                              field: "基准金额"))
                     continue
                 }
-                parsedBaseAmount = value
             }
 
             let rateRaw = value(row, exchangeRateIndex)
@@ -515,12 +528,57 @@ struct ImportService {
             resolutionLabels[key] = "\(rootName) / \(childName)（将新建）"
         }
 
-        // Identity fields are certain duplicates. Content-only matches are
-        // shown as suspects and never auto-skipped: two real purchases can
-        // legitimately share date, type, amount, category, merchant and note.
-        let existingRecordIds = Set(try String.fetchAll(
-            db, sql: "SELECT id FROM transactions"
-        ))
+        // Internal record IDs can prove identity only when their key content
+        // agrees. Third-party source IDs have no reliable source namespace in
+        // schema v7, so they are review hints, never certain duplicates.
+        let existingRecordSignatures: [String: String] = try {
+            var signatures: [String: String] = [:]
+            var tagsByTransaction: [String: [String]] = [:]
+            let tagRows = try Row.fetchAll(db, sql: """
+                SELECT tt.transaction_id, g.name
+                FROM transaction_tags tt JOIN tags g ON g.id = tt.tag_id
+                ORDER BY tt.transaction_id, g.name
+                """)
+            for tagRow in tagRows {
+                tagsByTransaction[tagRow["transaction_id"], default: []].append(tagRow["name"])
+            }
+            let rows = try Row.fetchAll(db, sql: """
+                SELECT t.id AS transaction_id, t.transaction_date, t.type, t.amount_minor,
+                       t.merchant, t.note,
+                       COALESCE(t.original_currency, t.base_currency, ?) AS original_currency,
+                       COALESCE(t.base_currency, ?) AS base_currency,
+                       CASE WHEN COALESCE(t.conversion_status, 'converted') = 'unconverted' THEN NULL
+                            ELSE COALESCE(t.base_amount_minor, t.amount_minor) END AS effective_base_amount,
+                       COALESCE(t.conversion_status, 'converted') AS conversion_status,
+                       COALESCE(t.exchange_rate, '') AS exchange_rate,
+                       c.name AS category_name, p.name AS parent_name
+                FROM transactions t
+                JOIN categories c ON c.id = t.category_id
+                LEFT JOIN categories p ON p.id = c.parent_id
+                ORDER BY t.id
+                """, arguments: [ledgerBase, ledgerBase])
+            for row in rows {
+                let parentName: String? = row["parent_name"]
+                let categoryName: String = row["category_name"]
+                let path = parentName.map { [$0, categoryName] } ?? [categoryName]
+                let originalCurrency: String = row["original_currency"]
+                let baseCurrency: String = row["base_currency"]
+                let storedRate: String = row["exchange_rate"]
+                let normalizedRate = originalCurrency == baseCurrency ? "1" : storedRate
+                let signature = Self.recordContentSignature(
+                    date: row["transaction_date"], type: row["type"],
+                    amountMinor: row["amount_minor"], originalCurrency: originalCurrency,
+                    baseCurrency: baseCurrency,
+                    baseAmountMinor: row["effective_base_amount"] as Int64?,
+                    exchangeRate: normalizedRate, conversionStatus: row["conversion_status"],
+                    path: path, merchant: row["merchant"], note: row["note"],
+                    tagNames: tagsByTransaction[row["transaction_id"], default: []]
+                )
+                signatures[row["transaction_id"]] = signature
+            }
+            return signatures
+        }()
+
         let existingSourceIds = Set(try String.fetchAll(
             db, sql: "SELECT source_record_id FROM transactions WHERE source_record_id IS NOT NULL"
         ))
@@ -546,37 +604,64 @@ struct ImportService {
                                                note: row["note"])
             existingFingerprintSet.insert(fingerprint)
         }
-        var seenRecordIds = Set<String>()
+        var seenRecordSignatures: [String: String] = [:]
         var seenSources = Set<String>()
         var seenFingerprints = Set<String>()
         var candidates: [ImportCandidate] = []
         for row in parsed {
             var duplicateReason: String?
             var certain = false
+            var conflict = false
+            // Compare against the category path that execution will actually
+            // store. A blank CSV category that maps to the system 待分类
+            // category is still the same content as the existing row.
+            let resolvedPath: [String]
+            if let targetID = targetIds[row.categoryKey],
+               let target = categories.first(where: { $0.id == targetID }) {
+                resolvedPath = displayPath(target)
+            } else {
+                resolvedPath = row.pathNames
+            }
+            let signature = Self.recordContentSignature(
+                date: row.date, type: row.type.rawValue, amountMinor: row.amountMinor,
+                originalCurrency: row.originalCurrency, baseCurrency: row.baseCurrency,
+                baseAmountMinor: row.baseAmountMinor, exchangeRate: row.exchangeRate ?? "",
+                conversionStatus: row.conversionStatus,
+                path: resolvedPath, merchant: row.merchant, note: row.note,
+                tagNames: row.tagNames
+            )
             if let recordId = row.recordId {
-                if existingRecordIds.contains(recordId) {
-                    duplicateReason = "已存在相同记录 ID"
-                    certain = true
-                } else if seenRecordIds.contains(recordId) {
-                    duplicateReason = "文件内记录 ID 重复"
-                    certain = true
+                if let existing = existingRecordSignatures[recordId] {
+                    if existing == signature {
+                        duplicateReason = "已存在相同记录 ID（内容一致）"
+                        certain = true
+                    } else {
+                        duplicateReason = "记录 ID 与已有交易相同，但关键内容不一致（冲突）"
+                        conflict = true
+                    }
+                } else if let inFile = seenRecordSignatures[recordId] {
+                    if inFile == signature {
+                        duplicateReason = "文件内记录 ID 重复（内容一致）"
+                        certain = true
+                    } else {
+                        duplicateReason = "文件内记录 ID 重复，但关键内容不一致（冲突）"
+                        conflict = true
+                    }
                 }
+                seenRecordSignatures[recordId] = signature
             }
             if let source = row.sourceRecordId {
                 if existingSourceIds.contains(source) {
                     if duplicateReason == nil {
-                        duplicateReason = "已存在相同来源记录 ID"
-                        certain = true
+                        duplicateReason = "来源记录 ID 相同，但无法确认来源身份（疑似）"
                     }
                 } else if seenSources.contains(source) {
                     if duplicateReason == nil {
-                        duplicateReason = "文件内来源记录 ID 重复"
-                        certain = true
+                        duplicateReason = "文件内来源记录 ID 相同，但无法确认来源身份（疑似）"
                     }
                 }
+                seenSources.insert(source)
             }
-            if let recordId = row.recordId { seenRecordIds.insert(recordId) }
-            if let source = row.sourceRecordId { seenSources.insert(source) }
 
             let fingerprint = Self.fingerprint(
                 date: row.date, type: row.type.rawValue, amountMinor: row.amountMinor,
@@ -601,7 +686,7 @@ struct ImportService {
                 baseAmountMinor: row.baseAmountMinor, exchangeRate: row.exchangeRate,
                 conversionStatus: row.conversionStatus,
                 isDuplicate: duplicateReason != nil, isCertainDuplicate: certain,
-                duplicateReason: duplicateReason,
+                isConflict: conflict, duplicateReason: duplicateReason,
                 categoryChoice: choices[row.categoryKey] ?? .auto
             ))
         }
@@ -629,7 +714,8 @@ struct ImportService {
             table: table, mapping: mapping, totalRowCount: table.rows.count,
             validRows: candidates, issues: issues, prompts: prompts,
             categoriesToCreate: categoriesToCreate, categoryTargetByKey: targetIds,
-            newTagNames: newTagNames, baseCurrency: ledgerBase
+            newTagNames: newTagNames, baseCurrency: ledgerBase,
+            ledgerStateToken: ledgerStateToken
         )
     }
 
@@ -641,22 +727,26 @@ struct ImportService {
     /// destructive write is attempted.
     func execute(_ analysis: ImportAnalysis,
                  skippingPossibleDuplicates: Bool,
-                 excludingInvalid: Bool) throws -> ImportReport {
+                 excludingInvalid: Bool,
+                 rowDecisions: [Int: Bool] = [:]) throws -> ImportReport {
         try LocalDataOperationGate.run {
             try executeWithoutGate(analysis,
                                    skippingPossibleDuplicates: skippingPossibleDuplicates,
-                                   excludingInvalid: excludingInvalid)
+                                   excludingInvalid: excludingInvalid,
+                                   rowDecisions: rowDecisions)
         }
     }
 
     private func executeWithoutGate(_ analysis: ImportAnalysis,
                                     skippingPossibleDuplicates: Bool,
-                                    excludingInvalid: Bool) throws -> ImportReport {
+                                    excludingInvalid: Bool,
+                                    rowDecisions: [Int: Bool]) throws -> ImportReport {
         guard excludingInvalid || analysis.issues.isEmpty else {
             throw LedgerError.validation("请先确认排除 \(analysis.issues.count) 条异常记录，再继续导入。")
         }
         let rows = analysis.validRows.filter { row in
             if row.isDuplicate && row.isCertainDuplicate { return false }
+            if let decision = rowDecisions[row.rowNumber] { return decision }
             if row.isDuplicate && skippingPossibleDuplicates { return false }
             return true
         }
@@ -664,10 +754,29 @@ struct ImportService {
             throw LedgerError.validation("没有可导入的账单。")
         }
         let skippedCertain = analysis.certainDuplicateCount
-        let skippedPossible = skippingPossibleDuplicates ? analysis.possibleDuplicateCount : 0
-        let skippedDuplicates = skippedCertain + skippedPossible
+        let includedDuplicateRows = Set(rows.filter(\.isDuplicate).map(\.rowNumber))
+        let skippedConflict = analysis.validRows.filter { row in
+            row.isConflict && !includedDuplicateRows.contains(row.rowNumber)
+        }.count
+        let skippedPossible = analysis.validRows.filter { row in
+            row.isDuplicate && !row.isCertainDuplicate && !row.isConflict
+                && !includedDuplicateRows.contains(row.rowNumber)
+        }.count
+        let skippedDuplicates = skippedCertain + skippedPossible + skippedConflict
+
+        // A preview is only valid for the ledger state it was built from.
+        // Re-check before creating a safety copy and again inside the single
+        // write transaction so a concurrent normal save or another import
+        // cannot make us write a stale plan.
+        let currentToken = try manager.read { db in try Self.ledgerStateToken(db: db) }
+        guard currentToken == analysis.ledgerStateToken else {
+            throw LedgerError.validation("账本在预览后发生了变化，请返回上一步重新检查后再导入。")
+        }
         let safetyURL = try BackupService.writeSafetyBackup(manager: manager)
         return try manager.write { db in
+            guard analysis.ledgerStateToken == (try Self.ledgerStateToken(db: db)) else {
+                throw LedgerError.validation("账本在预览后发生了变化，请返回上一步重新检查后再导入。")
+            }
             let now = LedgerDateFormat.now()
             let batchId = UUID().uuidString.lowercased()
             let batch = ImportBatchRecord(
@@ -685,6 +794,7 @@ struct ImportService {
             var tagsByName = Dictionary(uniqueKeysWithValues: tags.map { ($0.name.lowercased(), $0) })
             var nextTagOrder = (tags.map(\.sortOrder).max() ?? -1) + 1
             var createdTagCount = 0
+            var usedTransactionIDs = Set(try String.fetchAll(db, sql: "SELECT id FROM transactions"))
 
             for row in rows {
                 guard let categoryId = analysis.categoryTargetByKey[row.categoryKey],
@@ -717,8 +827,16 @@ struct ImportService {
                         tagIds.append(tag.id)
                     }
                 }
+                // Preserve an internal record ID only when it is free. A
+                // conflict with existing content is imported as a new record;
+                // the existing row is never overwritten.
+                var transactionID = row.recordId ?? UUID().uuidString.lowercased()
+                while usedTransactionIDs.contains(transactionID) {
+                    transactionID = UUID().uuidString.lowercased()
+                }
+                usedTransactionIDs.insert(transactionID)
                 let transaction = LedgerTransaction(
-                    id: row.recordId ?? UUID().uuidString.lowercased(), type: row.type,
+                    id: transactionID, type: row.type,
                     amountMinor: row.amountMinor, transactionDate: row.transactionDate,
                     categoryId: category.id, merchant: row.merchant, note: row.note,
                     createdAt: now, updatedAt: now, importBatchId: batchId,
@@ -736,7 +854,7 @@ struct ImportService {
                     try TransactionTagRecord(transactionId: transaction.id, tagId: tagId).insert(db)
                 }
             }
-            let summary = "导入 \(rows.count) 笔；跳过确定重复 \(skippedCertain) 条；跳过疑似重复 \(skippedPossible) 条；排除异常 \(analysis.invalidCount) 条；新建分类 \(analysis.categoriesToCreate.count) 个；新建标签 \(createdTagCount) 个"
+            let summary = "导入 \(rows.count) 笔；跳过确定重复 \(skippedCertain) 条；跳过疑似重复 \(skippedPossible) 条；跳过冲突 \(skippedConflict) 条；排除异常 \(analysis.invalidCount) 条；新建分类 \(analysis.categoriesToCreate.count) 个；新建标签 \(createdTagCount) 个"
             var completedBatch = batch
             completedBatch.resultSummary = summary
             try completedBatch.update(db)
@@ -745,6 +863,7 @@ struct ImportService {
                 importedCount: rows.count, skippedDuplicateCount: skippedDuplicates,
                 skippedCertainDuplicateCount: skippedCertain,
                 skippedPossibleDuplicateCount: skippedPossible,
+                skippedConflictDuplicateCount: skippedConflict,
                 invalidCount: analysis.invalidCount,
                 createdCategoryCount: analysis.categoriesToCreate.count,
                 createdTagCount: createdTagCount, issues: analysis.issues,
@@ -754,6 +873,50 @@ struct ImportService {
     }
 
     // MARK: - Value parsing helpers
+
+    /// Captures the ledger state relevant to an import preview. The token is
+    /// checked again inside the write transaction so an analysis created for a
+    /// different ledger state cannot write rows from a stale preview.
+    static func ledgerStateToken(db: Database) throws -> Int {
+        var hasher = Hasher()
+        hasher.combine("P2.5-v1")
+        let transactionRows = try String.fetchAll(db, sql: """
+            SELECT COALESCE(id, '') || char(31) || COALESCE(updated_at, '') || char(31) ||
+                   COALESCE(type, '') || char(31) || amount_minor || char(31) ||
+                   COALESCE(transaction_date, '') || char(31) || COALESCE(category_id, '') || char(31) ||
+                   COALESCE(merchant, '') || char(31) || COALESCE(note, '') || char(31) ||
+                   COALESCE(original_currency, '') || char(31) || COALESCE(base_currency, '') || char(31) ||
+                   COALESCE(CAST(base_amount_minor AS TEXT), '∅') || char(31) ||
+                   COALESCE(exchange_rate, '') || char(31) || COALESCE(conversion_status, '') || char(31) ||
+                   COALESCE(source_record_id, '')
+            FROM transactions ORDER BY id
+            """)
+        for row in transactionRows { hasher.combine(row) }
+        let categoryRows = try String.fetchAll(db, sql: """
+            SELECT COALESCE(id, '') || char(31) || COALESCE(updated_at, '') || char(31) ||
+                   COALESCE(name, '') || char(31) || COALESCE(type, '') || char(31) ||
+                   COALESCE(parent_id, '') || char(31) || is_active || char(31) ||
+                   COALESCE(icon, '') || char(31) || COALESCE(color, '') || char(31) ||
+                   COALESCE(sort_order, 0) || char(31) || is_system
+            FROM categories ORDER BY id
+            """)
+        for row in categoryRows { hasher.combine(row) }
+        let tagRows = try String.fetchAll(db, sql: """
+            SELECT COALESCE(id, '') || char(31) || COALESCE(updated_at, '') || char(31) ||
+                   COALESCE(name, '') || char(31) || COALESCE(color, '') || char(31) ||
+                   COALESCE(sort_order, 0)
+            FROM tags ORDER BY id
+            """)
+        for row in tagRows { hasher.combine(row) }
+        let relationRows = try String.fetchAll(db, sql: """
+            SELECT COALESCE(transaction_id, '') || char(31) || COALESCE(tag_id, '')
+            FROM transaction_tags ORDER BY transaction_id, tag_id
+            """)
+        for row in relationRows { hasher.combine(row) }
+        hasher.combine(try String.fetchOne(db,
+                                            sql: "SELECT COALESCE(currency, '') FROM app_settings WHERE id = 1") ?? "")
+        return hasher.finalize()
+    }
 
     static func categoryKey(type: TransactionType, pathNames: [String]) -> String {
         (["category", type.rawValue] + pathNames.map { $0.trimmed }).joined(separator: "\u{1F}")
@@ -826,6 +989,31 @@ struct ImportService {
             path.map { $0.trimmed.lowercased() }.joined(separator: "/"),
             (merchant ?? "").trimmed.lowercased(),
             (note ?? "").trimmed.lowercased()
+        ].joined(separator: "\u{1F}")
+    }
+
+    /// Content that must agree before an internal record ID may be treated as
+    /// a certain duplicate. Source IDs are intentionally absent: they are not
+    /// globally unique across providers.
+    static func recordContentSignature(date: String, type: String, amountMinor: Int64,
+                                       originalCurrency: String, baseCurrency: String,
+                                       baseAmountMinor: Int64?, exchangeRate: String,
+                                       conversionStatus: String,
+                                       path: [String], merchant: String?, note: String?,
+                                       tagNames: [String]) -> String {
+        [
+            date.trimmed,
+            type.lowercased(),
+            String(amountMinor),
+            originalCurrency.trimmed.uppercased(),
+            baseCurrency.trimmed.uppercased(),
+            baseAmountMinor.map(String.init) ?? "nil",
+            exchangeRate.trimmed,
+            conversionStatus.lowercased(),
+            path.map { $0.trimmed.lowercased() }.joined(separator: "/"),
+            (merchant ?? "").trimmed.lowercased(),
+            (note ?? "").trimmed.lowercased(),
+            tagNames.map { $0.trimmed.lowercased() }.sorted().joined(separator: "\u{1E}")
         ].joined(separator: "\u{1F}")
     }
 }

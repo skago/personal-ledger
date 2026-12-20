@@ -110,7 +110,7 @@ final class P2SafetyBackupTests: XCTestCase {
         let csv = CSVExportService.makeCSV(details: try TransactionRepository(manager: manager)
             .allDetails(matching: SearchFilter(sort: .dateAsc)))
         let table = try TabularFile.make(fileName: "concurrent.csv", format: .csv,
-                                         rawRows: CSVCodec.parse(text: try CSVCodec.decodeText(csv)))
+                                         rawRows: try CSVCodec.parse(text: try CSVCodec.decodeText(csv)))
         let targetDirectory = directory.appendingPathComponent("concurrent-import", isDirectory: true)
         try FileManager.default.createDirectory(at: targetDirectory, withIntermediateDirectories: true)
         let target = try DatabaseManager(url: targetDirectory.appendingPathComponent("ledger.sqlite"))

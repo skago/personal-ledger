@@ -28,7 +28,7 @@ final class ImportTests: XCTestCase {
     }
 
     private func table(from csv: String, name: String = "账单.csv") throws -> TabularFile {
-        let raw = CSVCodec.parse(text: csv)
+        let raw = try CSVCodec.parse(text: csv)
         return try TabularFile.make(fileName: name, format: .csv, rawRows: raw)
     }
 
@@ -51,9 +51,9 @@ final class ImportTests: XCTestCase {
 
     // MARK: - CSV codec & export
 
-    func testCSVParserHandlesQuotesCommasNewlinesAndCRLF() {
+    func testCSVParserHandlesQuotesCommasNewlinesAndCRLF() throws {
         let text = "a,b,c\r\n1,\"x,y\",\"line1\nline2\"\r\n2,\"quote \"\"inside\"\"\",z\n"
-        let rows = CSVCodec.parse(text: text)
+        let rows = try CSVCodec.parse(text: text)
         XCTAssertEqual(rows.count, 3)
         XCTAssertEqual(rows[0], ["a", "b", "c"])
         XCTAssertEqual(rows[1], ["1", "x,y", "line1\nline2"])
@@ -122,10 +122,12 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(analysis.newCategoryCount, 2)
         let pet = analysis.prompts.first(where: { $0.key == petKey() })
         XCTAssertTrue(pet?.resolutionLabel.contains("将新建") == true)
-        XCTAssertEqual(analysis.certainDuplicateCount, 1)
-        XCTAssertEqual(analysis.possibleDuplicateCount, 0)
+        // Source IDs from an unknown provider are only a suspicion; they are
+        // not globally unique identity evidence.
+        XCTAssertEqual(analysis.certainDuplicateCount, 0)
+        XCTAssertEqual(analysis.possibleDuplicateCount, 1)
         XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: true), 2)
-        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 2)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 3)
 
         XCTAssertThrowsError(try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: false))
         XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 0)
@@ -243,7 +245,8 @@ final class ImportTests: XCTestCase {
             validRows: analysis.validRows, issues: analysis.issues, prompts: analysis.prompts,
             categoriesToCreate: analysis.categoriesToCreate + [existing],
             categoryTargetByKey: analysis.categoryTargetByKey, newTagNames: analysis.newTagNames,
-            baseCurrency: analysis.baseCurrency
+            baseCurrency: analysis.baseCurrency,
+            ledgerStateToken: analysis.ledgerStateToken
         )
         XCTAssertThrowsError(try service.execute(bad, skippingPossibleDuplicates: true, excludingInvalid: true))
         XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 0)

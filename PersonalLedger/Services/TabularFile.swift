@@ -32,14 +32,38 @@ struct TabularFile: Equatable {
         // Also retain columns that have no header but contain data in some row.
         let maxColumns = max(headerRow.count, rows.map(\.count).max() ?? 0)
         let columns = Array(Set(nonEmptyColumns + Array(0..<maxColumns))).sorted()
+        // Header names must be globally unique even when a generated suffix
+        // (A (2)) collides with an existing literal header. Reserve every
+        // non-empty original name first so generated names can never steal it.
+        let reservedHeaders = Set(columns.compactMap { index -> String? in
+            let raw = index < headerRow.count ? headerRow[index].trimmed : ""
+            return raw.isEmpty ? nil : raw
+        })
         var headers: [String] = []
-        var used: [String: Int] = [:]
+        var usedHeaders = Set<String>()
         for index in columns {
             let raw = index < headerRow.count ? headerRow[index].trimmed : ""
+            if !raw.isEmpty, !usedHeaders.contains(raw) {
+                headers.append(raw)
+                usedHeaders.insert(raw)
+                continue
+            }
             let base = raw.isEmpty ? "列 \(index + 1)" : raw
-            let occurrence = (used[base] ?? 0) + 1
-            used[base] = occurrence
-            headers.append(occurrence == 1 ? base : "\(base) (\(occurrence))")
+            if raw.isEmpty, !usedHeaders.contains(base), !reservedHeaders.contains(base) {
+                headers.append(base)
+                usedHeaders.insert(base)
+                continue
+            }
+            var suffix = 2
+            while true {
+                let candidate = "\(base) (\(suffix))"
+                if !usedHeaders.contains(candidate), !reservedHeaders.contains(candidate) {
+                    headers.append(candidate)
+                    usedHeaders.insert(candidate)
+                    break
+                }
+                suffix += 1
+            }
         }
         let normalizedRows = rows.compactMap { row -> [String]? in
             let normalized = columns.map { index in index < row.count ? row[index] : "" }
@@ -57,7 +81,7 @@ struct TabularFile: Equatable {
         if ext == "csv" || ext == "tsv" {
             let data = try Data(contentsOf: url)
             let text = try CSVCodec.decodeText(data)
-            let raw = CSVCodec.parse(text: text, delimiter: ext == "tsv" ? "\t" : ",")
+            let raw = try CSVCodec.parse(text: text, delimiter: ext == "tsv" ? "\t" : ",")
             return try make(fileName: name, format: .csv, rawRows: raw)
         } else if ext == "xlsx" {
             let raw = try XLSXReader.readRows(from: url)
@@ -84,19 +108,44 @@ enum CSVCodec {
         throw LedgerError.file("无法识别 CSV 文本编码。请导出为 UTF-8 或 GB18030 后重试。")
     }
 
+    struct ParseError: LocalizedError, Equatable {
+        enum Kind: Equatable {
+            case unterminatedQuote
+            case quoteInUnquotedField
+            case invalidCharacterAfterClosingQuote
+        }
+
+        let kind: Kind
+        /// 1-based logical CSV record number, including the header record.
+        let recordNumber: Int
+        /// 1-based physical file line where the problem begins.
+        let physicalLine: Int
+        let detail: String
+
+        var errorDescription: String? { detail }
+    }
+
     /// RFC 4180-style parser. Quotes protect commas, CR/LF and doubled quotes.
-    static func parse(text: String, delimiter: Character = ",") -> [[String]] {
-        // Swift treats CRLF as one grapheme cluster; normalize line endings so
-        // each line break can be recognized outside quoted fields. Line breaks
-        // inside quotes are preserved as \n.
+    /// Structural CSV errors throw before returning any rows: callers must not
+    /// import a partial interpretation whose record boundaries are unknown.
+    static func parse(text: String, delimiter: Character = ",") throws -> [[String]] {
+        // Swift treats CRLF as one grapheme cluster; normalize every supported
+        // newline style so line breaks can be recognized outside quoted fields.
+        // A newline inside a quoted field is preserved as \n and still counts as
+        // a physical file line.
         let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
         var rows: [[String]] = []
         var row: [String] = []
         var field = ""
         var inQuotes = false
+        var justClosedQuote = false
+        var quoteStartLine = 1
+        var line = 1
         var index = normalized.startIndex
         let end = normalized.endIndex
+
+        func currentRecordNumber() -> Int { rows.count + 1 }
 
         while index < end {
             let character = normalized[index]
@@ -109,14 +158,55 @@ enum CSVCodec {
                         continue
                     }
                     inQuotes = false
-                } else {
-                    field.append(character)
+                    justClosedQuote = true
+                    index = normalized.index(after: index)
+                    continue
                 }
+                if character == "\n" { line += 1 }
+                field.append(character)
                 index = normalized.index(after: index)
                 continue
             }
-            if character == "\"" && field.isEmpty {
+
+            if justClosedQuote {
+                if character == delimiter {
+                    row.append(field)
+                    field = ""
+                    justClosedQuote = false
+                    index = normalized.index(after: index)
+                    continue
+                }
+                if character == "\n" {
+                    row.append(field)
+                    field = ""
+                    rows.append(row)
+                    row = []
+                    justClosedQuote = false
+                    line += 1
+                    index = normalized.index(after: index)
+                    continue
+                }
+                if character == " " || character == "\t" {
+                    index = normalized.index(after: index)
+                    continue
+                }
+                throw ParseError(
+                    kind: .invalidCharacterAfterClosingQuote,
+                    recordNumber: currentRecordNumber(), physicalLine: line,
+                    detail: "CSV 文件第 \(currentRecordNumber()) 个逻辑记录第 \(line) 个物理行：闭合引号后出现非法字符「\(character)」。引号闭合后只能接分隔符、换行或空白。已停止导入，未写入任何账单。"
+                )
+            }
+
+            if character == "\"" {
+                guard field.isEmpty else {
+                    throw ParseError(
+                        kind: .quoteInUnquotedField,
+                        recordNumber: currentRecordNumber(), physicalLine: line,
+                        detail: "CSV 文件第 \(currentRecordNumber()) 个逻辑记录第 \(line) 个物理行：引号只能出现在字段开头，或作为字段内的两个连续引号（\"\"）转义。已停止导入，未写入任何账单。"
+                    )
+                }
                 inQuotes = true
+                quoteStartLine = line
             } else if character == delimiter {
                 row.append(field)
                 field = ""
@@ -125,12 +215,21 @@ enum CSVCodec {
                 field = ""
                 rows.append(row)
                 row = []
+                line += 1
             } else {
                 field.append(character)
             }
             index = normalized.index(after: index)
         }
-        if !field.isEmpty || !row.isEmpty {
+
+        if inQuotes {
+            throw ParseError(
+                kind: .unterminatedQuote,
+                recordNumber: currentRecordNumber(), physicalLine: quoteStartLine,
+                detail: "CSV 文件第 \(currentRecordNumber()) 个逻辑记录的引号从第 \(quoteStartLine) 个物理行开始，直到文件末尾（第 \(line) 个物理行）仍未闭合。无法确定记录边界，已停止导入，未写入任何账单。"
+            )
+        }
+        if !field.isEmpty || !row.isEmpty || justClosedQuote {
             row.append(field)
             rows.append(row)
         }

@@ -5,7 +5,7 @@
 > **English** · [简体中文](README.zh-CN.md)
 
 - [Product plan (owner decisions recorded, P0–P2 implemented)](product/PRODUCT.md): charter, monetization, brand, P0–P8 roadmap, release audit, operations and engineering audit.
-- [P2 data safety delivery report](product/P2-DATA-SAFETY.md) · [P2 data screenshots](screenshots/p2-data-safety/)
+- [P2 data safety delivery report](product/P2-DATA-SAFETY.md) · [P2.5 review fixes](product/P2.5-REVIEW-FIX.md) · [P2 data screenshots](screenshots/p2-data-safety/)
 - [Public privacy policy](privacy/index.md) · [Public support page](support/index.md)
 - [App Store submission pack](app-store/README.md)
 - [Current release audit (after 1.8.7 P2)](product/RELEASE.md) · [v1.8.5 historical checklist](release-checklist-v1.8.5.md)

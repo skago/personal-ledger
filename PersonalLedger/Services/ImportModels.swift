@@ -137,6 +137,18 @@ struct ImportIssue: Identifiable, Equatable {
     let kind: String
     let message: String
     let rawValue: String?
+    /// Import field this issue belongs to (for example 原始金额 / 基准金额).
+    /// Existing row-level issues from legacy import paths may leave it nil.
+    let field: String?
+
+    init(rowNumber: Int, kind: String, message: String, rawValue: String?,
+         field: String? = nil) {
+        self.rowNumber = rowNumber
+        self.kind = kind
+        self.message = message
+        self.rawValue = rawValue
+        self.field = field
+    }
 }
 
 struct ImportCandidate: Identifiable, Equatable {
@@ -159,6 +171,10 @@ struct ImportCandidate: Identifiable, Equatable {
     var conversionStatus: String
     var isDuplicate: Bool
     var isCertainDuplicate: Bool
+    /// Same internal record ID but different key content (or same ID twice in
+    /// the file with different content): surface as a conflict, never a
+    /// silent skip. Source IDs alone never produce this state.
+    var isConflict: Bool
     var duplicateReason: String?
     var categoryChoice: ImportCategoryChoice
 
@@ -193,11 +209,17 @@ struct ImportAnalysis: Equatable {
     let categoryTargetByKey: [String: String]
     let newTagNames: [String]
     let baseCurrency: String
+    /// Opaque snapshot of the relevant ledger state at preview time. Execute
+    /// compares it inside its write transaction and refuses a stale preview.
+    let ledgerStateToken: Int
 
     var invalidCount: Int { issues.count }
     var duplicateCount: Int { validRows.filter(\.isDuplicate).count }
     var certainDuplicateCount: Int { validRows.filter { $0.isDuplicate && $0.isCertainDuplicate }.count }
-    var possibleDuplicateCount: Int { validRows.filter { $0.isDuplicate && !$0.isCertainDuplicate }.count }
+    var conflictCount: Int { validRows.filter(\.isConflict).count }
+    var possibleDuplicateCount: Int {
+        validRows.filter { $0.isDuplicate && !$0.isCertainDuplicate && !$0.isConflict }.count
+    }
     var unconvertedCount: Int { validRows.filter { $0.conversionStatus == "unconverted" }.count }
     var newCategoryCount: Int { categoriesToCreate.count }
     var validCount: Int { validRows.count }
@@ -206,8 +228,16 @@ struct ImportAnalysis: Equatable {
     /// skipped only by explicit user choice; identical real purchases remain
     /// importable.
     func importableCount(skippingPossibleDuplicates: Bool) -> Int {
+        importableCount(skippingPossibleDuplicates: skippingPossibleDuplicates, rowDecisions: [:])
+    }
+
+    /// Explicit per-row decisions override the global suspected-duplicate
+    /// switch. Certain duplicates always stay excluded.
+    func importableCount(skippingPossibleDuplicates: Bool,
+                         rowDecisions: [Int: Bool]) -> Int {
         validRows.filter { row in
             if row.isDuplicate && row.isCertainDuplicate { return false }
+            if let decision = rowDecisions[row.rowNumber] { return decision }
             if row.isDuplicate && skippingPossibleDuplicates { return false }
             return true
         }.count
@@ -215,6 +245,12 @@ struct ImportAnalysis: Equatable {
 
     func skippedDuplicateCount(skippingPossibleDuplicates: Bool) -> Int {
         validRows.count - importableCount(skippingPossibleDuplicates: skippingPossibleDuplicates)
+    }
+
+    func skippedDuplicateCount(skippingPossibleDuplicates: Bool,
+                               rowDecisions: [Int: Bool]) -> Int {
+        validRows.count - importableCount(skippingPossibleDuplicates: skippingPossibleDuplicates,
+                                          rowDecisions: rowDecisions)
     }
 }
 
@@ -225,6 +261,7 @@ struct ImportReport: Equatable {
     let skippedDuplicateCount: Int
     let skippedCertainDuplicateCount: Int
     let skippedPossibleDuplicateCount: Int
+    let skippedConflictDuplicateCount: Int
     let invalidCount: Int
     let createdCategoryCount: Int
     let createdTagCount: Int

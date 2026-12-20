@@ -36,7 +36,7 @@ final class CSVMultiCurrencyTests: XCTestCase {
             .allDetails(matching: SearchFilter(sort: .dateAsc))
         let data = CSVExportService.makeCSV(details: details)
         XCTAssertEqual(Array(data.prefix(3)), [0xEF, 0xBB, 0xBF])
-        return CSVCodec.parse(text: try CSVCodec.decodeText(data))
+        return try CSVCodec.parse(text: try CSVCodec.decodeText(data))
     }
 
     private func index(_ header: String) throws -> Int {
@@ -45,7 +45,7 @@ final class CSVMultiCurrencyTests: XCTestCase {
 
     private func table(fromCSV text: String) throws -> TabularFile {
         try TabularFile.make(fileName: "bill.csv", format: .csv,
-                             rawRows: CSVCodec.parse(text: text))
+                             rawRows: try CSVCodec.parse(text: text))
     }
 
     // MARK: - Export precision and snapshots
@@ -146,7 +146,7 @@ final class CSVMultiCurrencyTests: XCTestCase {
         let data = CSVExportService.makeCSV(details: try TransactionRepository(manager: manager)
             .allDetails(matching: SearchFilter(sort: .dateAsc)))
         let text = try CSVCodec.decodeText(data)
-        let rawRows = CSVCodec.parse(text: text)
+        let rawRows = try CSVCodec.parse(text: text)
         let noteIndex = try index("备注")
         let merchantIndex = try index("商户")
         let idIndex = try index("记录ID")
@@ -255,7 +255,8 @@ final class CSVMultiCurrencyTests: XCTestCase {
         XCTAssertEqual(analysis.validCount, 1)
         XCTAssertEqual(analysis.unconvertedCount, 1)
         XCTAssertEqual(analysis.issues.map(\.rowNumber), [2, 3, 4])
-        XCTAssertEqual(analysis.issues[0].kind, "金额为空或无效")
+        XCTAssertEqual(analysis.issues[0].kind, "原始金额无效")
+        XCTAssertEqual(analysis.issues[0].field, "原始金额")
         XCTAssertEqual(analysis.issues[1].kind, "原始币种为空")
         XCTAssertEqual(analysis.issues[2].kind, "币种无法识别")
         XCTAssertEqual(analysis.validRows[0].originalCurrency, "USD")

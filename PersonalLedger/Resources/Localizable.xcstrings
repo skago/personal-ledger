@@ -9160,6 +9160,26 @@
           }
         }
       }
+    },
+    "在圆环上滑动查看分类名称、金额和占比；点按下方分类信息查看明细。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide around the ring to inspect a category name, amount and share; tap the category detail below to open its transactions."
+          }
+        }
+      }
+    },
+    "点按条形查看分类名称、金额和占比；点按下方分类信息查看明细。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a bar to inspect its category name, amount and share; tap the category detail below to open its transactions."
+          }
+        }
+      }
     }
   },
   "version": "1.3"

@@ -25,13 +25,13 @@ open PersonalLedger.xcodeproj
 ## 测试
 
 ```bash
-# 单元测试（v1.8.0 共 105 项；包含 StoreKit Testing 与万行性能基线）
+# 单元测试（v1.8.1 共 105 项；包含 StoreKit Testing 与万行性能基线）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI 测试（v1.8.0 共 45 项；通过 -uiTesting 使用隔离数据目录）
+# UI 测试（v1.8.0 共 46 项；通过 -uiTesting 使用隔离数据目录）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \

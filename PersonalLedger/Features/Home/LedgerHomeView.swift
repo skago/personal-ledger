@@ -108,6 +108,7 @@ struct LedgerHomeView: View {
                         allStart: allDataStart,
                         allEnd: allDataEnd,
                         allowedKinds: HomeTimeRangePreference.allowedKinds,
+                        quickVisibleLimit: 2,
                         titleIdentifier: "home.monthPicker",
                         previousIdentifier: "home.previousMonth",
                         nextIdentifier: "home.nextMonth"

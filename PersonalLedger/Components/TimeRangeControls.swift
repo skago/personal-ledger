@@ -7,6 +7,10 @@ struct TimeRangeBar: View {
     let allStart: DateOnly?
     let allEnd: DateOnly?
     var allowedKinds: [StatisticsPeriodKind] = StatisticsPeriodKind.allCases
+    /// Cap on the explicit span buttons in the compact strip. Remaining allowed
+    /// kinds stay in the overflow menu so 明细 and 图表 show the same date
+    /// control instead of letting a wider layout add an extra 更多.
+    var quickVisibleLimit: Int? = nil
     var titleIdentifier: String = "timeRange.title"
     var previousIdentifier: String = "timeRange.previous"
     var nextIdentifier: String = "timeRange.next"
@@ -82,12 +86,12 @@ struct TimeRangeBar: View {
         }
     }
 
-    /// Shows as many span shortcuts as fit horizontally, with the rest in an
-    /// overflow menu. `ViewThatFits` gets the remaining HStack width, so on a
-    /// wide screen all five choices are directly visible; on a narrow screen
-    /// fewer appear and the overlapping menu still holds every choice.
+    /// Shows as many span shortcuts as fit within the optional cap, with the
+    /// rest in an overflow menu. `ViewThatFits` still adapts to the available
+    /// width; 明细 and 图表 use the same cap so their date strip cannot diverge.
     private var adaptiveSpanSwitch: some View {
-        let variants = Array((0...allowedKinds.count).reversed())
+        let visibleLimit = max(0, min(allowedKinds.count, quickVisibleLimit ?? allowedKinds.count))
+        let variants = Array((0...visibleLimit).reversed())
         return ViewThatFits(in: .horizontal) {
             ForEach(variants, id: \.self) { visibleCount in
                 spanRow(visibleCount: visibleCount)

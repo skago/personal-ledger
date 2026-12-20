@@ -26,6 +26,7 @@ struct AnalyticsView: View {
     @State private var categoryChartStyle: CategoryChartStyle = .pie
     @State private var trendShowsFullRange = false
     @State private var reopenCategoryStatsOnReturn = false
+    @State private var highlightedCategoryId: String?
     @State private var selectedPieValue: Double?
     @State private var showCategoryStats = false
     @State private var loadedBaseKey: BaseKey?
@@ -82,6 +83,11 @@ struct AnalyticsView: View {
         case .expense?: snapshot.expenseMinor
         case .income?: snapshot.incomeMinor
         }
+    }
+
+    private var highlightedCategoryStat: AnalyticsCategoryStat? {
+        guard let highlightedCategoryId else { return nil }
+        return categoryStats.first { $0.id == highlightedCategoryId }
     }
 
     var body: some View {
@@ -141,6 +147,7 @@ struct AnalyticsView: View {
                     allStart: allDataStart,
                     allEnd: allDataEnd,
                     allowedKinds: HomeTimeRangePreference.allowedKinds,
+                    quickVisibleLimit: 2,
                     titleIdentifier: "analytics.periodTitle",
                     previousIdentifier: "analytics.previous",
                     nextIdentifier: "analytics.next"
@@ -207,7 +214,12 @@ struct AnalyticsView: View {
 
     private func clearTrendSelection() {
         selectedBucket = nil
+        clearCategoryChartSelection()
+    }
+
+    private func clearCategoryChartSelection() {
         selectedPieValue = nil
+        highlightedCategoryId = nil
     }
 
     private func openSearch(_ filter: SearchFilter) {
@@ -533,6 +545,14 @@ struct AnalyticsView: View {
                 .padding(.vertical, 24)
             } else {
                 categoryChart
+                Text(categoryChartStyle == .pie
+                     ? "在圆环上滑动查看分类名称、金额和占比；点按下方分类信息查看明细。"
+                     : "点按条形查看分类名称、金额和占比；点按下方分类信息查看明细。")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                if let highlightedCategoryStat {
+                    categoryChartSelectionCard(highlightedCategoryStat)
+                }
                 VStack(spacing: 0) {
                     ForEach(categoryStats) { stat in
                         categoryRow(stat)
@@ -543,6 +563,39 @@ struct AnalyticsView: View {
                 }
             }
         }
+    }
+
+    private func categoryChartSelectionCard(_ stat: AnalyticsCategoryStat) -> some View {
+        Button {
+            drill(stat)
+        } label: {
+            HStack(spacing: 10) {
+                Circle()
+                    .fill(chartColor(stat))
+                    .frame(width: 10, height: 10)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stat.displayName)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text("\(stat.breakdown.count) 笔 · \(Money.percentage(stat.share))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 4)
+                MoneyText(minor: stat.breakdown.amountMinor, type: stat.type,
+                          style: .plain, font: .body, weight: .medium)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color.ledgerFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("查看 \(stat.displayName) 明细，\(stat.breakdown.count) 笔，\(Money.percentage(stat.share))")
+        .accessibilityIdentifier("analytics.chart.selectionDetail")
     }
 
     private var categoryShareNote: String {
@@ -582,7 +635,7 @@ struct AnalyticsView: View {
         let tint: Color = scope?.tint ?? .accentColor
         return Button {
             categoryScope = scope
-            selectedPieValue = nil
+            clearCategoryChartSelection()
         } label: {
             Text(L10n.localized(title))
                 .font(.caption.weight(selected ? .semibold : .regular))
@@ -609,7 +662,7 @@ struct AnalyticsView: View {
         let selected = categoryLevel == level
         return Button {
             categoryLevel = level
-            selectedPieValue = nil
+            clearCategoryChartSelection()
         } label: {
             Text(L10n.localized(title))
                 .font(.caption.weight(selected ? .semibold : .regular))
@@ -636,7 +689,7 @@ struct AnalyticsView: View {
         let selected = categoryChartStyle == style
         return Button {
             categoryChartStyle = style
-            selectedPieValue = nil
+            clearCategoryChartSelection()
         } label: {
             Label(title, systemImage: icon)
                 .font(.caption.weight(selected ? .semibold : .regular))
@@ -667,13 +720,18 @@ struct AnalyticsView: View {
         categoryScope == nil ? stat.type.tint : Color(hex: stat.breakdown.color)
     }
 
+    private func chartOpacity(_ stat: AnalyticsCategoryStat) -> Double {
+        guard let highlightedCategoryId else { return 1 }
+        return highlightedCategoryId == stat.id ? 1 : 0.28
+    }
+
     private var categoryBarChart: some View {
         Chart(categoryStats) { stat in
             BarMark(
                 x: .value("金额", Double(stat.breakdown.amountMinor) / 100.0),
                 y: .value("分类", stat.displayName)
             )
-            .foregroundStyle(chartColor(stat))
+            .foregroundStyle(chartColor(stat).opacity(chartOpacity(stat)))
             .cornerRadius(4)
             .annotation(position: .trailing, alignment: .leading) {
                 Text(Money.percentage(stat.share))
@@ -704,7 +762,8 @@ struct AnalyticsView: View {
                             let y = value.location.y - frame.origin.y
                             if let name: String = proxy.value(atY: y),
                                let stat = categoryStats.first(where: { $0.displayName == name }) {
-                                drill(stat)
+                                highlightedCategoryId = stat.id
+                                selectedPieValue = nil
                             }
                         }
                     )
@@ -712,7 +771,7 @@ struct AnalyticsView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("分类条形图，\(categoryStats.count) 个分类，合计 \(Money.plain(categoryTotalForChart))")
-        .accessibilityHint("点按条形图或下方分类可查看相关账单")
+        .accessibilityHint("点按条形选择分类，再点下方分类信息查看明细")
         .accessibilityIdentifier("analytics.chart.barView")
     }
 
@@ -725,17 +784,36 @@ struct AnalyticsView: View {
                     angularInset: 1.5
                 )
                 .cornerRadius(4)
-                .foregroundStyle(chartColor(stat))
+                .foregroundStyle(chartColor(stat).opacity(chartOpacity(stat)))
             }
             .chartLegend(.hidden)
-            VStack(spacing: 2) {
-                Text(categoryScope == nil ? "总发生额" : "总\(categoryScope!.title)")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Text(Money.plain(categoryTotalForChart, type: categoryScope))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
+            Group {
+                if let stat = highlightedCategoryStat {
+                    VStack(spacing: 2) {
+                        Text(stat.displayName)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: 130)
+                        Text(Money.plain(stat.breakdown.amountMinor, type: stat.type))
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                        Text("\(Money.percentage(stat.share)) · \(stat.breakdown.count) 笔")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                } else {
+                    VStack(spacing: 2) {
+                        Text(categoryScope == nil ? "总发生额" : "总\(categoryScope!.title)")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Text(Money.plain(categoryTotalForChart, type: categoryScope))
+                            .font(.subheadline.weight(.semibold))
+                            .monospacedDigit()
+                    }
+                }
             }
+            .allowsHitTesting(false)
         }
         .frame(height: 220)
         .chartAngleSelection(value: $selectedPieValue)
@@ -744,7 +822,7 @@ struct AnalyticsView: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("分类饼图，\(categoryStats.count) 个分类，合计 \(Money.plain(categoryTotalForChart))")
-        .accessibilityHint("点按扇区或下方分类可查看相关账单")
+        .accessibilityHint("滑动圆环选择分类，再点下方分类信息查看明细")
         .accessibilityIdentifier("analytics.chart.pieView")
     }
 
@@ -754,12 +832,11 @@ struct AnalyticsView: View {
         for stat in categoryStats {
             cumulative += Double(stat.breakdown.amountMinor)
             if value <= cumulative {
-                selectedPieValue = nil
-                drill(stat)
+                highlightedCategoryId = stat.id
                 return
             }
         }
-        selectedPieValue = nil
+        highlightedCategoryId = nil
     }
 
     private func categoryRow(_ stat: AnalyticsCategoryStat) -> some View {

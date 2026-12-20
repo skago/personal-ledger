@@ -433,10 +433,18 @@ final class PersonalLedgerUITests: XCTestCase {
         let monthChoice = app.buttons["按月"].firstMatch
         XCTAssertTrue(monthChoice.waitForExistence(timeout: 5))
         monthChoice.tap()
-        let december = app.buttons["home.group.flow/month-2026-12-01"]
+        // Demo data is generated relative to today. Resolve the visible month
+        // group and one of its day children instead of baking a date into the
+        // identifier (which would make the test expire at midnight).
+        let december = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'home.group.flow/month-' AND NOT (identifier CONTAINS '/day-')"
+        )).firstMatch
         XCTAssertTrue(december.waitForExistence(timeout: 10))
-        let dayNode = app.buttons["home.group.flow/month-2026-12-01/day-2026-12-16"]
-        XCTAssertTrue(dayNode.exists)
+        let dayNode = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@ AND identifier CONTAINS '/day-'", december.identifier
+        )).firstMatch
+        XCTAssertTrue(dayNode.waitForExistence(timeout: 5),
+                      "the expanded month should render its day child after the grouping update settles")
         december.tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: dayNode)
         XCTAssertEqual(XCTWaiter().wait(for: [gone], timeout: 5), .completed)
@@ -864,6 +872,40 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["analytics.category.shareNote"].label.contains("总支出"))
         app.buttons["analytics.categoryType.all"].tap()
         XCTAssertTrue(app.buttons["analytics.level.secondary"].exists)
+    }
+
+    func testAnalyticsCategoryChartsSelectThenDrillIntoDetails() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("图表", app: app)
+        XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
+        openAnalyticsCategoryStats(app)
+
+        let selectionDetail = app.buttons["analytics.chart.selectionDetail"]
+        let pie = app.descendants(matching: .any)["analytics.chart.pieView"]
+        XCTAssertTrue(pie.waitForExistence(timeout: 5))
+        let pieStart = pie.coordinate(withNormalizedOffset: CGVector(dx: 0.72, dy: 0.5))
+        let pieEnd = pie.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+        pieStart.press(forDuration: 0.1, thenDragTo: pieEnd)
+        XCTAssertTrue(selectionDetail.waitForExistence(timeout: 5),
+                      "rotating the pie should reveal the selected category detail")
+        attach("24b-category-pie-selected")
+        selectionDetail.tap()
+        XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["分类统计"].waitForExistence(timeout: 10))
+
+        let barButton = app.buttons["analytics.chart.bar"]
+        scrollToHittable(barButton, app: app)
+        barButton.tap()
+        let bar = app.descendants(matching: .any)["analytics.chart.barView"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5))
+        bar.coordinate(withNormalizedOffset: CGVector(dx: 0.55, dy: 0.08)).tap()
+        XCTAssertTrue(selectionDetail.waitForExistence(timeout: 5),
+                      "tapping a bar should reveal that category's detail")
+        attach("24c-category-bar-selected")
+        selectionDetail.tap()
+        XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
     }
 
     func testAnalyticsDrilldownReturnsToChartWithStatePreserved() {

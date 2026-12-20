@@ -16,6 +16,7 @@ These rules bind both implementation and UI tests. When a user-facing interactio
 
 - Ledger, Analytics and Search share `TimeRangeBar` / `TimeRangePickerSheet`; don't fork a visually similar date control.
 - The left-side range title, date format, typography and previous/next controls match between 明细 and 图表. Search may keep its extra existing spans but uses the same component.
+- Ledger and Analytics use the same `quickVisibleLimit` (2) for the date strip: at most two explicit span buttons plus the selected-span dropdown. A wider screen must not add a standalone 更多 button to one page.
 - Weeks start on Monday; both range endpoints are inclusive; use local-calendar `DateOnly` arithmetic.
 - Date-component changes must update UI assertions for both screens.
 
@@ -35,8 +36,8 @@ Applies to Ledger, Analytics/category stats, search summary, transaction detail 
 
 - The top-right category-statistics control uses `chart.pie.fill` directly and has identifier `analytics.categoryStats.open`.
 - Category statistics always show a chart with a visible-text 条形图 / 饼图 switch, pie by default. No hidden, icon-only expand/collapse chart.
-- Pie is a donut with the total in the center and a category list below (icon, name, count, share, amount). Tapping a slice or row opens its detail search.
-- Bar is a horizontal, amount-descending ranking with share annotations and the same drilldown. Single-type scopes use category colors; all-scope uses income/expense semantic colors with a matching legend.
+- Pie is a donut with the total in the center initially. Sliding around the ring rotates the selection and dims the other slices; the center and a category card show category name, amount, share and count. Tapping the card opens the detail search; category list rows still drill directly. Dragging over a slice must not navigate immediately.
+- Bar is a horizontal, amount-descending ranking with share annotations. Tapping a bar first selects it (other bars dim, same category card appears); tapping the card then opens the detail search. The first tap on a bar must not navigate immediately. Single-type scopes use category colors; all-scope uses income/expense semantic colors with a matching legend.
 - The trend shows all buckets when ≤7; when longer it supports horizontal swipe and a 查看全部 / 收起全部 toggle. Changing range or granularity resets to the default visible window.
 
 ## 5. Quick entry: categories & currency

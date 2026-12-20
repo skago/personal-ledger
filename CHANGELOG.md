@@ -6,6 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.1 — 2026-12-20
+
+- Analytics date strip: the quick-span strip now has the same two-button cap as Ledger, so both show 年 / 季度 plus the selected-span dropdown (月⌄); the extra 更多 button is gone.
+- Category statistics charts are two-step interactive: drag around the pie ring to rotate/select a category, or tap a bar; the other marks dim, the donut center and a category card show its name, amount, share and count. Tapping the card opens the filtered transaction detail, and Back still restores the category statistics panel.
+- Added UI coverage for both chart styles and the shared date-strip layout.
+
 ## 1.8.0 — 2026-12-19
 
 - Amount presentation is now one convention across Ledger, Analytics, Search, transaction detail and the My headline metrics: black tabular digits, no currency symbol and no leading plus; income is unsigned, expense uses a leading minus, a negative net keeps its minus. Day/week/month group totals use a smaller caption size and gray. Foreign-currency rows use an ISO suffix only.

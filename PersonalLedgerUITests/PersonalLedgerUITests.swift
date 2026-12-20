@@ -5,7 +5,8 @@ final class PersonalLedgerUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(seedDemo: Bool = true, reset: Bool = true) -> XCUIApplication {
+    private func launch(seedDemo: Bool = true, reset: Bool = true,
+                        seedSafetyBackup: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         var arguments = [
             "-uiTesting", "YES",
@@ -14,6 +15,7 @@ final class PersonalLedgerUITests: XCTestCase {
             "-AppleLanguages", "(zh-Hans)",
             "-AppleLocale", "zh_CN"
         ]
+        if seedSafetyBackup { arguments += ["-seedSafetyBackup", "YES"] }
         app.launchArguments = arguments
         app.launch()
         return app
@@ -659,12 +661,17 @@ final class PersonalLedgerUITests: XCTestCase {
         scrollToHittable(dataLink, app: app)
         dataLink.tap()
         XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
-        XCTAssertFalse(app.buttons["data.import"].exists)
-        XCTAssertFalse(app.buttons["data.exportCSV"].exists)
-        XCTAssertTrue(app.buttons["data.backupJSON"].exists)
+        let backupJSON = app.buttons["data.backupJSON"]
+        scrollToHittable(backupJSON, app: app)
+        XCTAssertTrue(backupJSON.exists)
         XCTAssertTrue(app.buttons["data.restoreJSON"].exists)
         XCTAssertTrue(app.staticTexts["JSON 完整备份"].exists)
         attach("13-data-management")
+        let exportCSV = app.buttons["data.exportCSV"]
+        scrollToHittable(exportCSV, app: app)
+        XCTAssertTrue(exportCSV.exists)
+        XCTAssertTrue(app.buttons["data.import"].exists)
+        XCTAssertTrue(app.staticTexts["CSV 账单"].exists)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
 
@@ -676,6 +683,40 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["categories.sort"].exists)
         XCTAssertTrue(app.staticTexts["餐饮"].exists)
         attach("14-categories")
+    }
+
+    func testDataManagementP2SafetyCopyAndCSVEntryPoints() {
+        let app = launch(seedDemo: true, seedSafetyBackup: true)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let dataLink = app.buttons["manage.data"]
+        scrollToHittable(dataLink, app: app)
+        dataLink.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["该做一次独立完整备份了"].waitForExistence(timeout: 5))
+        attach("17-p2-data-management-reminder")
+        let exportCSV = app.buttons["data.exportCSV"]
+        scrollToHittable(exportCSV, app: app)
+        XCTAssertTrue(exportCSV.exists)
+        XCTAssertTrue(app.buttons["data.import"].exists)
+
+        let safety = app.buttons["data.safetyBackups"]
+        scrollToHittable(safety, app: app)
+        // Bring the row below the translucent navigation bar before tapping.
+        app.swipeDown()
+        XCTAssertTrue(safety.isHittable)
+        safety.tap()
+        XCTAssertTrue(app.navigationBars["安全副本"].waitForExistence(timeout: 10))
+        let firstSafety = app.buttons["safetyBackup.row.0"]
+        XCTAssertTrue(firstSafety.waitForExistence(timeout: 10))
+        attach("15-safety-backups")
+        firstSafety.tap()
+        XCTAssertTrue(app.navigationBars["安全副本详情"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["safetyBackup.detail.restore"].exists)
+        XCTAssertTrue(app.buttons["safetyBackup.detail.export"].exists)
+        XCTAssertTrue(app.buttons["safetyBackup.detail.delete"].exists)
+        attach("16-safety-backup-detail")
     }
     // MARK: - V1.2 detail, quick entry and navigation
 

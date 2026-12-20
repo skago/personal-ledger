@@ -28,14 +28,18 @@
 		2117F8F31922DD50E4DD4407 /* TagPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A5DDB230FC924C35608B222 /* TagPickerView.swift */; };
 		2431A771F54DB9017231537C /* CategoryEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6EEA3ACFE6D70C1E1795664 /* CategoryEditorView.swift */; };
 		2B5EFD95F38E4AD9F8883F54 /* RestoreConfirmSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5B587E6E2DEE8052980DBBC /* RestoreConfirmSheet.swift */; };
+		2C4EFB98FBE3F837188DCFA8 /* P2SafetyBackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA008A50F8489F447EEA1728 /* P2SafetyBackupTests.swift */; };
 		2E4B364505E21097D4440904 /* BackupMergeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA75FCF9F83962758D818D2A /* BackupMergeService.swift */; };
+		30071C1FD66FB631E9AEC1C4 /* LocalDataOperationGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4E43E05D35BB0C70DDF492 /* LocalDataOperationGate.swift */; };
 		30CCA30FCB3C0AFDE585CCCC /* LedgerPro.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 7A5899A7D27EAFB949C6AD9B /* LedgerPro.storekit */; };
 		329DE98137771E60852A6384 /* UXV13Batch3Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCDE3037FAFE302B1F49123D /* UXV13Batch3Tests.swift */; };
 		32F6127E26DE629CC399F3C3 /* LocalizationFallback.json in Resources */ = {isa = PBXBuildFile; fileRef = 7A4ADB043E7F131E07690FE2 /* LocalizationFallback.json */; };
 		34AB0E57D8C48EB90B7A4B74 /* BackupScopeV15Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 193B89AAFF2972A86E406A23 /* BackupScopeV15Tests.swift */; };
 		35534DA0054B14F22B246952 /* ImportFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5D244C1134936825AB79E2 /* ImportFlowView.swift */; };
+		369E27144E5E3625D6D40E18 /* SafetyBackupViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48DF11ABC62B7604831BCECE /* SafetyBackupViews.swift */; };
 		383BD6EBE50EBBCC049E528A /* LedgerHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB538D32BB3B0BC7D84ABAAC /* LedgerHomeView.swift */; };
 		3A7C6F4FEE6E2165CE82CE3B /* EntryEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9887537F92DC64EF84185135 /* EntryEditorView.swift */; };
+		3BCE167A4360C8B7174C6FE5 /* BackupReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CDFF763A04BD5C045809FA /* BackupReminderTests.swift */; };
 		3FB864D6901BC4CF97DF858D /* TagListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28AE20EAA55E99B884025593 /* TagListView.swift */; };
 		402D799BF8FC13125DFFBC48 /* SearchFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04072DCE516719B6090BF965 /* SearchFilter.swift */; };
 		421F5C236526EBFBB815A7C4 /* import-valid.csv in Resources */ = {isa = PBXBuildFile; fileRef = 45437BD042FB7800C855D16C /* import-valid.csv */; };
@@ -48,9 +52,11 @@
 		52D89BF09E305B06A2DBF9C1 /* DateOnly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CA031B7BC43D70222AFDB2 /* DateOnly.swift */; };
 		54496C4CDC5C5601059E787C /* DatabaseManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D601833F24684DB43B93C45 /* DatabaseManager.swift */; };
 		55C07E1F61359FDB919B9331 /* ProStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09132D06BE17820F3DE8C9A /* ProStoreTests.swift */; };
+		565623893D20CBA089CEFF34 /* BackupReminderController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D4DCE0B9ABCF7D911E1E4B4 /* BackupReminderController.swift */; };
 		57BA818B52946D9BC7026CA7 /* AnalyticsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0C4C5BAABDCCCBA3F4C0862 /* AnalyticsModels.swift */; };
 		5A6BAD23F4D95DBDA1FF2532 /* CategoryListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DB3ECBBF3F02BC45623C71D /* CategoryListView.swift */; };
 		5BAF1A04CBD43E22B5DD5E88 /* ManageMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791B4283661C89A6963BBBA9 /* ManageMetrics.swift */; };
+		5F335EC7337DF6C92F92BD92 /* P2PerformanceAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CBA26D99D29113569230456 /* P2PerformanceAuditTests.swift */; };
 		5FB8C58372E2604D5F2C7841 /* UXV13Batch2Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF75C9ACB8E4B27E59B0ADE9 /* UXV13Batch2Tests.swift */; };
 		62CFF11F91FB1734B5731DB4 /* PerformanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F50A9D7218180DE44BC4B72 /* PerformanceTests.swift */; };
 		6698A77FD71BE7B123415E3E /* ManageMetricsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F95843AFC8D994DE3F897B51 /* ManageMetricsEditor.swift */; };
@@ -66,6 +72,7 @@
 		7D6415FD0831E6361A3CFEB6 /* ManagementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08BF534F0E679BBCE647AAE2 /* ManagementTests.swift */; };
 		80638BCB40765B18C7FDFEBA /* BackupScopeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D4A31C9438CC9531A9E6B8 /* BackupScopeService.swift */; };
 		8080CB1AF311BF5BED5C5C2B /* FileDocuments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A9BC181433256CE0111A835 /* FileDocuments.swift */; };
+		81C1D26A697C44822D0C56F7 /* BackupReminderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2452149BD9741B84D221550A /* BackupReminderView.swift */; };
 		824F4A417962567B036F9FFA /* DataManagementView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0398ACF92F89BE951425B41F /* DataManagementView.swift */; };
 		85004B807A9165ACA3FE60F0 /* ImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B3537BEDA15E8AA355FC31 /* ImportTests.swift */; };
 		88168D3AEBA2267D563DF94D /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88034962BDED24B183990397 /* Models.swift */; };
@@ -98,6 +105,7 @@
 		BBE235A4CDEB30C3A146044A /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB095EB7D44027E3CCF27A4 /* Localization.swift */; };
 		C44030C33ABE5293F191AC1E /* CalculatorEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DECD71A8EF2F0CCA3A3B59AA /* CalculatorEngine.swift */; };
 		C4608A617A72AE2B0D6FD013 /* TimeRangeSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25DB1AA87100A2FB2B15CF4 /* TimeRangeSelection.swift */; };
+		C525527B94860759604E4003 /* CSVMultiCurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FFA36CF036BDF07F99CC2C5 /* CSVMultiCurrencyTests.swift */; };
 		CA026D3BB49E9848B8FE887E /* CustomBackupExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA1E351A84FDA849937EB7F /* CustomBackupExportView.swift */; };
 		CAC4DD885757202CBD979109 /* CurrencyRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6159B3E26DA63557E9468049 /* CurrencyRepository.swift */; };
 		CCA38E326EE3BE0C771ABBA9 /* TimeRangeControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8957D208A4646D19103FFEAB /* TimeRangeControls.swift */; };
@@ -109,6 +117,7 @@
 		DB4B8ED171AA1B5181492BB0 /* AppLockScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 567D66BA7E966DCE5C8D6CD9 /* AppLockScreen.swift */; };
 		E2D476E9B5F2302C7E3E2AF9 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C09286C49FC0DE28C0C230D /* AppRouter.swift */; };
 		E311B2AE7CBF78C7F8B324A1 /* TransactionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C3E7D7E48032DA1E8DBC4B7 /* TransactionDetailView.swift */; };
+		E7971C0F5EE4FD3D81CD96CF /* SafetyBackupStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EF7D46D914219DDAF0EA7AC /* SafetyBackupStore.swift */; };
 		E7CB0E4971AC129C6F5E4EF6 /* CurrencyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = F738A0B0C9DEB074038E4C02 /* CurrencyModels.swift */; };
 		E84CD6572B2F004A0CF028CA /* AutoBackupAndAppLockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4CBB33FD29FE93A7B711B1 /* AutoBackupAndAppLockTests.swift */; };
 		EAA54FAE315379EA00C6027A /* MerchantPresetRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191918E56E29083C19E57EF8 /* MerchantPresetRepository.swift */; };
@@ -164,9 +173,14 @@
 		193B89AAFF2972A86E406A23 /* BackupScopeV15Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupScopeV15Tests.swift; sourceTree = "<group>"; };
 		1AC1E5350C6C479E42E6CA2E /* CategoryDeletionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryDeletionViews.swift; sourceTree = "<group>"; };
 		1B775FBCCDD1BDC9EB993A38 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
+		1CBA26D99D29113569230456 /* P2PerformanceAuditTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P2PerformanceAuditTests.swift; sourceTree = "<group>"; };
+		1EF7D46D914219DDAF0EA7AC /* SafetyBackupStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyBackupStore.swift; sourceTree = "<group>"; };
 		1F3E1BE0539A86EE0B0DDAC5 /* BackupFileCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupFileCodec.swift; sourceTree = "<group>"; };
 		1F60CC040D1F2E13CFA8CCA0 /* SettingsRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRepository.swift; sourceTree = "<group>"; };
+		1FFA36CF036BDF07F99CC2C5 /* CSVMultiCurrencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVMultiCurrencyTests.swift; sourceTree = "<group>"; };
 		21515A34FD6CA071749801D8 /* EntryFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryFlowView.swift; sourceTree = "<group>"; };
+		22CDFF763A04BD5C045809FA /* BackupReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupReminderTests.swift; sourceTree = "<group>"; };
+		2452149BD9741B84D221550A /* BackupReminderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupReminderView.swift; sourceTree = "<group>"; };
 		2690BD304D11ADF63B5F9601 /* FrequentConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrequentConfigTests.swift; sourceTree = "<group>"; };
 		28AE20EAA55E99B884025593 /* TagListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagListView.swift; sourceTree = "<group>"; };
 		2983EF5857FB04B4EB025B50 /* SettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
@@ -181,8 +195,10 @@
 		41E7366BA7B1FCAB0282F543 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		45437BD042FB7800C855D16C /* import-valid.csv */ = {isa = PBXFileReference; path = "import-valid.csv"; sourceTree = "<group>"; };
 		4854B4C4018D537C91943785 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		48DF11ABC62B7604831BCECE /* SafetyBackupViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafetyBackupViews.swift; sourceTree = "<group>"; };
 		49238730C624555885CDF9CD /* PersonalLedgerUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalLedgerUITests.swift; sourceTree = "<group>"; };
 		4A7CF1FCE0CEA1B0A8A982C5 /* PersonalLedgerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalLedgerApp.swift; sourceTree = "<group>"; };
+		4D4E43E05D35BB0C70DDF492 /* LocalDataOperationGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDataOperationGate.swift; sourceTree = "<group>"; };
 		567D66BA7E966DCE5C8D6CD9 /* AppLockScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockScreen.swift; sourceTree = "<group>"; };
 		5A5DDB230FC924C35608B222 /* TagPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagPickerView.swift; sourceTree = "<group>"; };
 		5B019F80B0B8BA97A7DDFE02 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -205,6 +221,7 @@
 		7A5899A7D27EAFB949C6AD9B /* LedgerPro.storekit */ = {isa = PBXFileReference; path = LedgerPro.storekit; sourceTree = "<group>"; };
 		7BA1E351A84FDA849937EB7F /* CustomBackupExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomBackupExportView.swift; sourceTree = "<group>"; };
 		7BFC0248224BD831B524487B /* import-valid.xlsx */ = {isa = PBXFileReference; path = "import-valid.xlsx"; sourceTree = "<group>"; };
+		7D4DCE0B9ABCF7D911E1E4B4 /* BackupReminderController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupReminderController.swift; sourceTree = "<group>"; };
 		7FC833FA79D3507BAFB42AF1 /* FavoriteCategoriesEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FavoriteCategoriesEditorView.swift; sourceTree = "<group>"; };
 		82183EBA25BFD043B6350DFC /* Money.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Money.swift; sourceTree = "<group>"; };
 		82E3EAD5E41DBB03126CAE1A /* TabularFile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabularFile.swift; sourceTree = "<group>"; };
@@ -233,6 +250,7 @@
 		AAE01F23B71243E58AB58CDA /* ProUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProUpgradeView.swift; sourceTree = "<group>"; };
 		ABB095EB7D44027E3CCF27A4 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		AD5D244C1134936825AB79E2 /* ImportFlowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportFlowView.swift; sourceTree = "<group>"; };
+		BA008A50F8489F447EEA1728 /* P2SafetyBackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = P2SafetyBackupTests.swift; sourceTree = "<group>"; };
 		BA3BB7FB22793E996EA69E27 /* CoreDomainTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDomainTests.swift; sourceTree = "<group>"; };
 		BB538D32BB3B0BC7D84ABAAC /* LedgerHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LedgerHomeView.swift; sourceTree = "<group>"; };
 		BECDC5E7488D0F7E9E97252C /* WheelDatePickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WheelDatePickerSheet.swift; sourceTree = "<group>"; };
@@ -350,10 +368,12 @@
 			children = (
 				5EC9AB1730583D78ECA786BF /* AutoBackupSettingsView.swift */,
 				17F594C5810001BDC96899DE /* BackupFilterViews.swift */,
+				2452149BD9741B84D221550A /* BackupReminderView.swift */,
 				7BA1E351A84FDA849937EB7F /* CustomBackupExportView.swift */,
 				0398ACF92F89BE951425B41F /* DataManagementView.swift */,
 				AD5D244C1134936825AB79E2 /* ImportFlowView.swift */,
 				A5B587E6E2DEE8052980DBBC /* RestoreConfirmSheet.swift */,
+				48DF11ABC62B7604831BCECE /* SafetyBackupViews.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -373,6 +393,7 @@
 				E075D31F33332E9DC12BA12E /* AutoBackupController.swift */,
 				1F3E1BE0539A86EE0B0DDAC5 /* BackupFileCodec.swift */,
 				FA75FCF9F83962758D818D2A /* BackupMergeService.swift */,
+				7D4DCE0B9ABCF7D911E1E4B4 /* BackupReminderController.swift */,
 				C1D4A31C9438CC9531A9E6B8 /* BackupScopeService.swift */,
 				E43E4D85D689DC4E1CCD604A /* BackupService.swift */,
 				8A93A210FD2806FC9F8DC946 /* CategoryIconStore.swift */,
@@ -382,6 +403,7 @@
 				8CA9E6437BAD12B3EBB6DD4A /* ImportModels.swift */,
 				F7974C333645F960437A7119 /* ImportService.swift */,
 				5D996397A92316899A5CC93E /* ProStore.swift */,
+				1EF7D46D914219DDAF0EA7AC /* SafetyBackupStore.swift */,
 				82E3EAD5E41DBB03126CAE1A /* TabularFile.swift */,
 				8A94C5D83B4B0E95953F892F /* XLSXReader.swift */,
 			);
@@ -423,6 +445,7 @@
 				CA13A2C2B5F766DB2FF22D4B /* EntryCurrencyPreference.swift */,
 				0F1DE2D24D1B11AEAE88189A /* FeatureAccess.swift */,
 				8C22A09A03571486837E4F94 /* LedgerError.swift */,
+				4D4E43E05D35BB0C70DDF492 /* LocalDataOperationGate.swift */,
 				ABB095EB7D44027E3CCF27A4 /* Localization.swift */,
 				791B4283661C89A6963BBBA9 /* ManageMetrics.swift */,
 				88034962BDED24B183990397 /* Models.swift */,
@@ -464,14 +487,18 @@
 			children = (
 				C009EFBC82E720631C84499F /* Fixtures */,
 				8F4CBB33FD29FE93A7B711B1 /* AutoBackupAndAppLockTests.swift */,
+				22CDFF763A04BD5C045809FA /* BackupReminderTests.swift */,
 				193B89AAFF2972A86E406A23 /* BackupScopeV15Tests.swift */,
 				C033A0D750EFFEB5F0C31EFE /* BackupTests.swift */,
 				F6392F9B0147E19EA8F75237 /* CategoryChartColorPolicyTests.swift */,
 				BA3BB7FB22793E996EA69E27 /* CoreDomainTests.swift */,
+				1FFA36CF036BDF07F99CC2C5 /* CSVMultiCurrencyTests.swift */,
 				3A9509834849ABAAC9597781 /* FeatureAccessPolicyTests.swift */,
 				2690BD304D11ADF63B5F9601 /* FrequentConfigTests.swift */,
 				E3B3537BEDA15E8AA355FC31 /* ImportTests.swift */,
 				08BF534F0E679BBCE647AAE2 /* ManagementTests.swift */,
+				1CBA26D99D29113569230456 /* P2PerformanceAuditTests.swift */,
+				BA008A50F8489F447EEA1728 /* P2SafetyBackupTests.swift */,
 				E666F18CEB0A91C68429ED5A /* PerformanceReliabilityTests.swift */,
 				3F50A9D7218180DE44BC4B72 /* PerformanceTests.swift */,
 				CD4C577F781712C67EB75023 /* PrivacyManifestTests.swift */,
@@ -730,14 +757,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				E84CD6572B2F004A0CF028CA /* AutoBackupAndAppLockTests.swift in Sources */,
+				3BCE167A4360C8B7174C6FE5 /* BackupReminderTests.swift in Sources */,
 				34AB0E57D8C48EB90B7A4B74 /* BackupScopeV15Tests.swift in Sources */,
 				0E74B78FD4D359F871169C36 /* BackupTests.swift in Sources */,
+				C525527B94860759604E4003 /* CSVMultiCurrencyTests.swift in Sources */,
 				089EF5683F33878C83E9D9AB /* CategoryChartColorPolicyTests.swift in Sources */,
 				0DFDA2526F986328BB1C6EB4 /* CoreDomainTests.swift in Sources */,
 				49E27E6D7A988478DBD81B05 /* FeatureAccessPolicyTests.swift in Sources */,
 				788AA64D1182D694E78A47A9 /* FrequentConfigTests.swift in Sources */,
 				85004B807A9165ACA3FE60F0 /* ImportTests.swift in Sources */,
 				7D6415FD0831E6361A3CFEB6 /* ManagementTests.swift in Sources */,
+				5F335EC7337DF6C92F92BD92 /* P2PerformanceAuditTests.swift in Sources */,
+				2C4EFB98FBE3F837188DCFA8 /* P2SafetyBackupTests.swift in Sources */,
 				D92DE07D23FE2A0A3BC33B3C /* PerformanceReliabilityTests.swift in Sources */,
 				62CFF11F91FB1734B5731DB4 /* PerformanceTests.swift in Sources */,
 				4CB7CAFE39691087A5BDF04A /* PrivacyManifestTests.swift in Sources */,
@@ -771,6 +802,8 @@
 				F577C5B8417CB6866730F21C /* BackupFileCodec.swift in Sources */,
 				A734D5B2D5D095BBD7FA832D /* BackupFilterViews.swift in Sources */,
 				2E4B364505E21097D4440904 /* BackupMergeService.swift in Sources */,
+				565623893D20CBA089CEFF34 /* BackupReminderController.swift in Sources */,
+				81C1D26A697C44822D0C56F7 /* BackupReminderView.swift in Sources */,
 				02985AB1E54F53F7B0F93265 /* BackupScope.swift in Sources */,
 				80638BCB40765B18C7FDFEBA /* BackupScopeService.swift in Sources */,
 				1CB83AA1439026EE0DA719D8 /* BackupService.swift in Sources */,
@@ -806,6 +839,7 @@
 				8FE018D4CC8BE1C147BAF601 /* ImportService.swift in Sources */,
 				A4E9AF11973E432DD2C57834 /* LedgerError.swift in Sources */,
 				383BD6EBE50EBBCC049E528A /* LedgerHomeView.swift in Sources */,
+				30071C1FD66FB631E9AEC1C4 /* LocalDataOperationGate.swift in Sources */,
 				BBE235A4CDEB30C3A146044A /* Localization.swift in Sources */,
 				AB7B384FB74AC5920748DD6A /* ManageHomeView.swift in Sources */,
 				5BAF1A04CBD43E22B5DD5E88 /* ManageMetrics.swift in Sources */,
@@ -822,6 +856,8 @@
 				095CBF5F7D68A4AFB41038C2 /* ProUpgradeView.swift in Sources */,
 				2B5EFD95F38E4AD9F8883F54 /* RestoreConfirmSheet.swift in Sources */,
 				D74F5B4607C7B81CCD55C2F0 /* RootView.swift in Sources */,
+				E7971C0F5EE4FD3D81CD96CF /* SafetyBackupStore.swift in Sources */,
+				369E27144E5E3625D6D40E18 /* SafetyBackupViews.swift in Sources */,
 				402D799BF8FC13125DFFBC48 /* SearchFilter.swift in Sources */,
 				1C5846E93F8BC711F3E6EB4E /* SearchFilterSheet.swift in Sources */,
 				A76DA20267D530EFF4D1862F /* SearchView.swift in Sources */,
@@ -915,7 +951,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -923,7 +959,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.6;
+				MARKETING_VERSION = 1.8.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;
@@ -1042,7 +1078,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 20;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1050,7 +1086,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.6;
+				MARKETING_VERSION = 1.8.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;

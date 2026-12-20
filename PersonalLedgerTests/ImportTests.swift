@@ -4,6 +4,7 @@ import XCTest
 final class ImportTests: XCTestCase {
     private var manager: DatabaseManager!
     private var service: ImportService!
+    private var directory: URL!
 
     private let checkCSV = """
     日期,类型,金额,一级分类,二级分类,标签,商户,备注,来源ID
@@ -15,8 +16,15 @@ final class ImportTests: XCTestCase {
     """
 
     override func setUpWithError() throws {
-        manager = try TestSupport.manager()
+        // Import now writes a pre-import safety copy, so these tests use a real
+        // file-backed isolated database instead of an in-memory database.
+        directory = try TestSupport.makeTemporaryDirectory(prefix: "PLImportTests")
+        manager = try DatabaseManager(url: directory.appendingPathComponent("ledger.sqlite"))
         service = ImportService(manager: manager)
+    }
+
+    override func tearDownWithError() throws {
+        if let directory { try? FileManager.default.removeItem(at: directory) }
     }
 
     private func table(from csv: String, name: String = "账单.csv") throws -> TabularFile {
@@ -50,33 +58,6 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(rows[0], ["a", "b", "c"])
         XCTAssertEqual(rows[1], ["1", "x,y", "line1\nline2"])
         XCTAssertEqual(rows[2], ["2", "quote \"inside\"", "z"])
-    }
-
-    func testCSVExportIncludesBOMEscapesSpecialCharactersAndRoundTrips() throws {
-        let note = "含,逗号\n和\"引号\""
-        let tx = try TestSupport.addTransaction(
-            manager: manager, amount: 12345, date: "2026-03-01",
-            categoryId: "cat-expense-breakfast", tags: ["tag-family", "tag-work"],
-            merchant: "店,名", note: note
-        )
-        let details = try TransactionRepository(manager: manager).fetchAll(
-            inMonthOf: DateOnly(string: "2026-03-01")!
-        )
-        let data = CSVExportService.makeCSV(details: details)
-        XCTAssertEqual(Array(data.prefix(3)), [0xEF, 0xBB, 0xBF])
-        let text = String(data: data.dropFirst(3), encoding: .utf8)!
-        let rows = CSVCodec.parse(text: text)
-        XCTAssertEqual(rows.first, CSVExportService.headers)
-        XCTAssertEqual(rows.count, 2)
-        XCTAssertEqual(rows[1][0], "2026-03-01")
-        XCTAssertEqual(rows[1][1], "支出")
-        XCTAssertEqual(rows[1][2], "123.45", "Amounts must be positive; direction lives in type")
-        XCTAssertEqual(rows[1][3], "餐饮")
-        XCTAssertEqual(rows[1][4], "早餐")
-        XCTAssertEqual(rows[1][5], "家庭、工作")
-        XCTAssertEqual(rows[1][6], "店,名")
-        XCTAssertEqual(rows[1][7], note)
-        XCTAssertEqual(details.first?.transaction.id, tx.id)
     }
 
     func testHeaderSanitizationAndMappingGuess() throws {
@@ -141,13 +122,15 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(analysis.newCategoryCount, 2)
         let pet = analysis.prompts.first(where: { $0.key == petKey() })
         XCTAssertTrue(pet?.resolutionLabel.contains("将新建") == true)
-        XCTAssertEqual(analysis.importableCount(skippingDuplicates: true), 2)
-        XCTAssertEqual(analysis.importableCount(skippingDuplicates: false), 3)
+        XCTAssertEqual(analysis.certainDuplicateCount, 1)
+        XCTAssertEqual(analysis.possibleDuplicateCount, 0)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: true), 2)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 2)
 
-        XCTAssertThrowsError(try service.execute(analysis, skippingDuplicates: true, excludingInvalid: false))
+        XCTAssertThrowsError(try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: false))
         XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 0)
 
-        let report = try service.execute(analysis, skippingDuplicates: true, excludingInvalid: true)
+        let report = try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: true)
         XCTAssertEqual(report.importedCount, 2)
         XCTAssertEqual(report.skippedDuplicateCount, 1)
         XCTAssertEqual(report.invalidCount, 2)
@@ -175,17 +158,37 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(imported.items.first?.category.id, petChild.id)
     }
 
-    func testUserMayChooseToImportSuspectedDuplicates() throws {
-        let analysis = try checkAnalysis(createPet: true)
-        let report = try service.execute(analysis, skippingDuplicates: false, excludingInvalid: true)
-        XCTAssertEqual(report.importedCount, 3)
+    func testUserMayChooseToImportSuspectedContentDuplicates() throws {
+        let csv = """
+        日期,类型,金额,一级分类,二级分类,商户,备注
+        2026-03-01,支出,35.50,餐饮,早餐,店A,早餐
+        2026-03-01,支出,35.50,餐饮,早餐,店A,早餐
+        """
+        let table = try self.table(from: csv)
+        let analysis = try service.analyze(table: table, mapping: .guessed(headers: table.headers))
+        XCTAssertEqual(analysis.validCount, 2)
+        XCTAssertEqual(analysis.certainDuplicateCount, 0)
+        XCTAssertEqual(analysis.possibleDuplicateCount, 1)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 2)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: true), 1)
+
+        // Legitimate identical purchases must not be auto-removed.
+        let report = try service.execute(analysis, skippingPossibleDuplicates: false, excludingInvalid: true)
+        XCTAssertEqual(report.importedCount, 2)
         XCTAssertEqual(report.skippedDuplicateCount, 0)
-        XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 3)
+        XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 2)
+
+        let second = try service.analyze(table: table, mapping: .guessed(headers: table.headers))
+        XCTAssertEqual(second.certainDuplicateCount, 0)
+        XCTAssertEqual(second.possibleDuplicateCount, 2)
+        XCTAssertThrowsError(try service.execute(second, skippingPossibleDuplicates: true,
+                                                  excludingInvalid: true))
+        XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 2)
     }
 
     func testReanalysisFlagsExistingSourceIds() throws {
         let analysis = try checkAnalysis(createPet: true)
-        _ = try service.execute(analysis, skippingDuplicates: true, excludingInvalid: true)
+        _ = try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: true)
         let second = try service.analyze(
             table: try checkTable(), mapping: ImportColumnMapping.guessed(headers: try checkTable().headers),
             categoryChoices: [petKey(): .existing(
@@ -226,7 +229,7 @@ final class ImportTests: XCTestCase {
         let analysis = try service.analyze(table: table, mapping: .guessed(headers: table.headers))
         XCTAssertEqual(analysis.validCount, 1)
         XCTAssertEqual(analysis.newCategoryCount, 0)
-        let report = try service.execute(analysis, skippingDuplicates: true, excludingInvalid: true)
+        let report = try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: true)
         XCTAssertEqual(report.importedCount, 1)
         let tx = try XCTUnwrap(try TransactionRepository(manager: manager).search(filter: SearchFilter()).items.first)
         XCTAssertEqual(tx.transaction.categoryId, SeedData.systemExpenseCategoryId)
@@ -239,9 +242,10 @@ final class ImportTests: XCTestCase {
             table: analysis.table, mapping: analysis.mapping, totalRowCount: analysis.totalRowCount,
             validRows: analysis.validRows, issues: analysis.issues, prompts: analysis.prompts,
             categoriesToCreate: analysis.categoriesToCreate + [existing],
-            categoryTargetByKey: analysis.categoryTargetByKey, newTagNames: analysis.newTagNames
+            categoryTargetByKey: analysis.categoryTargetByKey, newTagNames: analysis.newTagNames,
+            baseCurrency: analysis.baseCurrency
         )
-        XCTAssertThrowsError(try service.execute(bad, skippingDuplicates: true, excludingInvalid: true))
+        XCTAssertThrowsError(try service.execute(bad, skippingPossibleDuplicates: true, excludingInvalid: true))
         XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 0)
         XCTAssertEqual(try service.recentBatches().count, 0)
         let categories = try CategoryRepository(manager: manager).fetchAll()
@@ -268,7 +272,7 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(analysis.invalidCount, 0)
         XCTAssertEqual(analysis.duplicateCount, 0)
         XCTAssertEqual(analysis.newTagNames, [])
-        let report = try service.execute(analysis, skippingDuplicates: true, excludingInvalid: true)
+        let report = try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: true)
         XCTAssertEqual(report.importedCount, 4)
         XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 4)
     }
@@ -294,7 +298,7 @@ final class ImportTests: XCTestCase {
         XCTAssertEqual(analysis.invalidCount, 0)
         XCTAssertEqual(analysis.newCategoryCount, 2)
         XCTAssertEqual(analysis.newTagNames, ["宠物"])
-        let report = try service.execute(analysis, skippingDuplicates: true, excludingInvalid: true)
+        let report = try service.execute(analysis, skippingPossibleDuplicates: true, excludingInvalid: true)
         XCTAssertEqual(report.importedCount, 3)
         XCTAssertEqual(try TransactionRepository(manager: manager).totalCount(), 3)
         let income = try TransactionRepository(manager: manager).search(

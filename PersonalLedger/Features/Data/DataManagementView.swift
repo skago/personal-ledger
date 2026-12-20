@@ -1,9 +1,8 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// User-facing data lifecycle is intentionally one format only: a full JSON
-/// backup. Legacy CSV/XLSX import code remains internal for existing regression
-/// coverage but has no entry point in this page.
+/// Data management page: full JSON backup/restore, safety-copy rollback,
+/// readable CSV import/export and the lightweight backup reminder.
 struct DataManagementView: View {
     @Environment(AppModel.self) private var app
 
@@ -12,6 +11,7 @@ struct DataManagementView: View {
     @State private var tagCount = 0
     @State private var merchantCount = 0
     @State private var dateRangeText = "还没有账单"
+    @State private var earliestTransactionDate: Date?
     @State private var showRestorePicker = false
     @State private var restoreSource: RestoreBackupSource?
     @State private var backupDocument: JSONBackupDocument?
@@ -21,6 +21,13 @@ struct DataManagementView: View {
     @State private var loading = true
     @State private var isExportingBackup = false
     @State private var isReadingBackup = false
+    @State private var csvExportDocument: CSVExportDocument?
+    @State private var csvExportFileName = ""
+    @State private var showCSVExporter = false
+    @State private var isExportingCSV = false
+    @State private var showImportPicker = false
+    @State private var importTable: ImportTableSource?
+    @State private var isReadingImport = false
 
     var body: some View {
         List {
@@ -44,6 +51,10 @@ struct DataManagementView: View {
             } footer: {
                 Text("全部数据保存在这台设备的 App 沙盒中。删除 App 可能丢失本地数据，请定期主动备份。")
             }
+
+            BackupReminderSection(transactionCount: transactionCount,
+                                  earliestTransactionDate: earliestTransactionDate,
+                                  onExportFullBackup: createBackup)
 
             Section {
                 NavigationLink {
@@ -106,6 +117,44 @@ struct DataManagementView: View {
                 Text("手动导出为可读 JSON；自动备份是压缩格式，两者都可用于完整恢复。包含敏感财务信息，请妥善保管；只有启用自动备份后才会写入你选择的位置。")
             }
 
+            Section {
+                NavigationLink {
+                    SafetyBackupListView()
+                } label: {
+                    dataActionRow(icon: "clock.arrow.circlepath", color: .gray,
+                                  title: "安全副本",
+                                  subtitle: "查看、导出、删除或使用恢复前自动生成的本机副本回滚")
+                }
+                .accessibilityIdentifier("data.safetyBackups")
+            } header: {
+                Text("恢复前安全副本")
+            } footer: {
+                Text("每次恢复或导入前自动生成，显示为“安全副本”管理入口。只保存在本机，删除 App 会一并删除；不能替代保存到其他位置的独立备份。")
+            }
+
+            Section {
+                Button {
+                    exportCSV()
+                } label: {
+                    dataActionRow(icon: "tablecells", color: .green,
+                                  title: "导出全部账单为 CSV…",
+                                  subtitle: "方便在 Excel、Numbers 中查看和整理；包含原始币种、基准金额与汇率快照")
+                }
+                .accessibilityIdentifier("data.exportCSV")
+                Button {
+                    showImportPicker = true
+                } label: {
+                    dataActionRow(icon: "square.and.arrow.down", color: .mint,
+                                  title: "导入 CSV 账单…",
+                                  subtitle: "识别字段、预览、检查异常和重复，确认后在事务中写入并先生成安全副本")
+                }
+                .accessibilityIdentifier("data.import")
+            } header: {
+                Text("CSV 账单")
+            } footer: {
+                Text("CSV 用于阅读、整理和迁移账单；它不是完整应用备份，不包含所有设置、常用配置等。完整账本备份和恢复请使用 JSON / .plbackup。")
+            }
+
             Section("备份内容") {
                 Label("全部账单及原始金额、交易货币、基准货币和汇率快照", systemImage: "list.bullet")
                 Label("分类、标签、常用分类、常用商户与自定义分类图标", systemImage: "square.grid.2x2")
@@ -128,15 +177,38 @@ struct DataManagementView: View {
                       contentType: .json, defaultFilename: backupFileName) { result in
             switch result {
             case .success:
+                app.backupReminder.recordIndependentBackup(.manualFullJSONExport)
                 app.showToast("完整备份已导出")
             case .failure(let error):
                 app.showToast("备份导出失败：\(error.localizedDescription)")
             }
             backupDocument = nil
         }
+        .fileExporter(isPresented: $showCSVExporter, document: csvExportDocument,
+                      contentType: .commaSeparatedText, defaultFilename: csvExportFileName) { result in
+            switch result {
+            case .success:
+                app.showToast("CSV 已导出")
+            case .failure(let error):
+                app.showToast("CSV 导出失败：\(error.localizedDescription)")
+            }
+            csvExportDocument = nil
+        }
+        .fileImporter(isPresented: $showImportPicker,
+                      allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, LedgerUTType.xlsx]) { result in
+            switch result {
+            case .success(let url): loadImportFile(url)
+            case .failure(let error): errorMessage = "无法选择导入文件：\(error.localizedDescription)"
+            }
+        }
         .sheet(item: $restoreSource) { source in
             NavigationStack {
                 RestoreConfirmSheet(backup: source.backup, data: source.data)
+            }
+        }
+        .sheet(item: $importTable) { source in
+            NavigationStack {
+                ImportFlowView(table: source.table)
             }
         }
         .alert("操作未完成", isPresented: errorBinding) {
@@ -155,6 +227,8 @@ struct DataManagementView: View {
     private var busyOverlayLabel: String? {
         if isExportingBackup { return "正在生成备份…" }
         if isReadingBackup { return "正在读取备份…" }
+        if isExportingCSV { return "正在生成 CSV…" }
+        if isReadingImport { return "正在读取导入文件…" }
         if loading && transactionCount == 0 { return "正在读取数据概况…" }
         return nil
     }
@@ -205,8 +279,10 @@ struct DataManagementView: View {
             transactionCount = transactions
             if let range {
                 dateRangeText = "\(range.first.string) – \(range.last.string)"
+                earliestTransactionDate = range.first.date
             } else {
                 dateRangeText = "还没有账单"
+                earliestTransactionDate = nil
             }
             categoryCount = categories
             tagCount = tags
@@ -239,6 +315,47 @@ struct DataManagementView: View {
         }
     }
 
+    private func exportCSV() {
+        guard !isExportingCSV else { return }
+        isExportingCSV = true
+        let manager = app.manager
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                let data = try await Task.detached(priority: .userInitiated) {
+                    let details = try TransactionRepository(manager: manager)
+                        .allDetails(matching: SearchFilter(sort: .dateAsc))
+                    return CSVExportService.makeCSV(details: details)
+                }.value
+                csvExportDocument = CSVExportDocument(data: data)
+                csvExportFileName = CSVExportService.fileName()
+                showCSVExporter = true
+            } catch {
+                errorMessage = "生成 CSV 失败：\(error.localizedDescription)"
+            }
+            isExportingCSV = false
+        }
+    }
+
+    private func loadImportFile(_ url: URL) {
+        guard !isReadingImport else { return }
+        isReadingImport = true
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                let table = try await Task.detached(priority: .userInitiated) {
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    return try TabularFile.load(url: url)
+                }.value
+                importTable = ImportTableSource(table: table)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isReadingImport = false
+        }
+    }
+
     private func createBackup() {
         guard !isExportingBackup else { return }
         isExportingBackup = true
@@ -265,4 +382,9 @@ struct RestoreBackupSource: Identifiable {
     let id = UUID()
     let backup: LedgerBackup
     let data: Data
+}
+
+struct ImportTableSource: Identifiable {
+    let id = UUID()
+    let table: TabularFile
 }

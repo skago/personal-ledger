@@ -21,7 +21,8 @@ struct ImportService {
     /// user adjusts column or category mapping.
     func analyze(table: TabularFile,
                  mapping: ImportColumnMapping,
-                 categoryChoices: [String: ImportCategoryChoice] = [:]) throws -> ImportAnalysis {
+                 categoryChoices: [String: ImportCategoryChoice] = [:],
+                 defaultCurrency: String? = nil) throws -> ImportAnalysis {
         guard mapping.date != nil, mapping.type != nil, mapping.amount != nil else {
             throw LedgerError.validation("请先映射日期、收支类型和金额这三个必填字段。")
         }
@@ -33,13 +34,15 @@ struct ImportService {
             throw LedgerError.validation("找不到映射的列「\(column)」，请重新选择。")
         }
         return try manager.read { db in
-            try Self.analyze(table: table, mapping: mapping, choices: categoryChoices, db: db)
+            try Self.analyze(table: table, mapping: mapping, choices: categoryChoices,
+                             defaultCurrency: defaultCurrency, db: db)
         }
     }
 
     static func analyze(table: TabularFile,
                         mapping: ImportColumnMapping,
                         choices: [String: ImportCategoryChoice],
+                        defaultCurrency: String? = nil,
                         db: Database) throws -> ImportAnalysis {
         let headerIndex = Dictionary(uniqueKeysWithValues: table.headers.enumerated().map { ($0.element, $0.offset) })
         let dateIndex = mapping.date.flatMap { headerIndex[$0] }
@@ -48,12 +51,30 @@ struct ImportService {
         guard let dateIndex, let typeIndex, let amountIndex else {
             throw LedgerError.validation("字段映射与文件表头不一致，请重新选择。")
         }
+        let currencyIndex = mapping.currency.flatMap { headerIndex[$0] }
+        let baseCurrencyIndex = mapping.baseCurrency.flatMap { headerIndex[$0] }
+        let baseAmountIndex = mapping.baseAmount.flatMap { headerIndex[$0] }
+        let exchangeRateIndex = mapping.exchangeRate.flatMap { headerIndex[$0] }
+        let conversionStatusIndex = mapping.conversionStatus.flatMap { headerIndex[$0] }
         let categoryIndex = mapping.category.flatMap { headerIndex[$0] }
         let subcategoryIndex = mapping.subcategory.flatMap { headerIndex[$0] }
         let merchantIndex = mapping.merchant.flatMap { headerIndex[$0] }
         let noteIndex = mapping.note.flatMap { headerIndex[$0] }
         let tagsIndex = mapping.tags.flatMap { headerIndex[$0] }
         let sourceIndex = mapping.sourceId.flatMap { headerIndex[$0] }
+        let recordIndex = mapping.recordId.flatMap { headerIndex[$0] }
+
+        // Schema v7 requires an original currency for every row. A missing
+        // currency column must be resolved by an explicit choice from the UI;
+        // the caller-provided default is only used for that unambiguous case.
+        let ledgerBase = CurrencyCatalog.normalizedCode(
+            (try String.fetchOne(db, sql: "SELECT currency FROM app_settings WHERE id = 1")) ?? CurrencyDisplay.baseCurrency
+        )
+        let fallbackRaw = (defaultCurrency ?? ledgerBase).trimmed.uppercased()
+        guard CurrencyCatalog.isValidCode(fallbackRaw) else {
+            throw LedgerError.validation("请选择有效的默认币种。")
+        }
+        let fallbackCurrency = fallbackRaw
 
         struct ParsedRow {
             let rowNumber: Int
@@ -66,6 +87,12 @@ struct ImportService {
             let note: String?
             let tagNames: [String]
             let sourceRecordId: String?
+            let recordId: String?
+            let originalCurrency: String
+            let baseCurrency: String
+            let baseAmountMinor: Int64?
+            let exchangeRate: String?
+            let conversionStatus: String
         }
 
         var parsed: [ParsedRow] = []
@@ -73,7 +100,19 @@ struct ImportService {
 
         func value(_ row: [String], _ index: Int?) -> String {
             guard let index, index < row.count else { return "" }
-            return row[index].trimmed
+            // Undo the spreadsheet-formula protection before text is stored.
+            return CSVCodec.restoreSpreadsheetText(row[index]).trimmed
+        }
+
+        func statusValue(_ raw: String) -> String? {
+            switch raw.lowercased().replacingOccurrences(of: " ", with: "") {
+            case "converted", "已换算", "已折算", "true", "yes", "1":
+                return "converted"
+            case "unconverted", "未换算", "未折算", "false", "no", "0":
+                return "unconverted"
+            default:
+                return nil
+            }
         }
 
         for (offset, row) in table.rows.enumerated() {
@@ -82,12 +121,6 @@ struct ImportService {
             guard let date = DateOnly(string: dateRaw) else {
                 issues.append(ImportIssue(rowNumber: rowNumber, kind: "日期格式无法识别",
                                           message: "日期为空或无法识别", rawValue: dateRaw))
-                continue
-            }
-            let amountRaw = value(row, amountIndex)
-            guard let amount = Money.parse(amountRaw, allowFormatting: true), amount > 0 else {
-                issues.append(ImportIssue(rowNumber: rowNumber, kind: "金额为空或无效",
-                                          message: "金额必须为大于零的合法数字", rawValue: amountRaw))
                 continue
             }
             let typeRaw = value(row, typeIndex)
@@ -102,6 +135,166 @@ struct ImportService {
                 continue
             }
 
+            let currencyRaw = value(row, currencyIndex)
+            let originalCurrency: String
+            if currencyIndex != nil {
+                guard !currencyRaw.isEmpty else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "原始币种为空",
+                                              message: "已映射币种列，但这一行没有币种；不会猜测默认币种", rawValue: currencyRaw))
+                    continue
+                }
+                let code = currencyRaw.uppercased()
+                guard CurrencyCatalog.isValidCode(code) else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "币种无法识别",
+                                              message: "币种必须为有效的三位 ISO 4217 代码", rawValue: currencyRaw))
+                    continue
+                }
+                originalCurrency = code
+            } else {
+                originalCurrency = fallbackCurrency
+            }
+
+            let amountRaw = value(row, amountIndex)
+            guard let amount = Money.parse(amountRaw, allowFormatting: true,
+                                           fractionDigits: CurrencyCatalog.fractionDigits(for: originalCurrency)),
+                  amount > 0 else {
+                issues.append(ImportIssue(rowNumber: rowNumber, kind: "金额为空或无效",
+                                          message: "金额必须大于零，且小数位不能超过 \(originalCurrency) 的规定精度", rawValue: amountRaw))
+                continue
+            }
+
+            let baseCurrencyRaw = value(row, baseCurrencyIndex)
+            var baseCurrency = ledgerBase
+            if !baseCurrencyRaw.isEmpty {
+                let code = baseCurrencyRaw.uppercased()
+                guard CurrencyCatalog.isValidCode(code) else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "基准币种无法识别",
+                                              message: "基准币种必须为有效的三位 ISO 4217 代码", rawValue: baseCurrencyRaw))
+                    continue
+                }
+                baseCurrency = code
+            }
+            guard baseCurrency == ledgerBase else {
+                issues.append(ImportIssue(rowNumber: rowNumber, kind: "基准币种不一致",
+                                          message: "文件基准币种 \(baseCurrency) 与当前账本 \(ledgerBase) 不一致；请先使用同一基准币种，避免混算", rawValue: baseCurrencyRaw))
+                continue
+            }
+
+            let baseAmountRaw = value(row, baseAmountIndex)
+            let hasBaseAmount = !baseAmountRaw.isEmpty
+            let hasBaseCurrencyCell = baseCurrencyIndex != nil && !baseCurrencyRaw.isEmpty
+            if hasBaseAmount && !hasBaseCurrencyCell {
+                issues.append(ImportIssue(rowNumber: rowNumber, kind: "缺少基准币种",
+                                          message: "提供基准金额时必须同时提供基准币种，不能猜测", rawValue: baseAmountRaw))
+                continue
+            }
+            var parsedBaseAmount: Int64?
+            if hasBaseAmount {
+                guard let value = Money.parse(baseAmountRaw, allowFormatting: true,
+                                              fractionDigits: CurrencyCatalog.fractionDigits(for: baseCurrency)),
+                      value > 0 else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "基准金额无效",
+                                              message: "基准金额必须大于零，且小数位不能超过基准币种的规定精度", rawValue: baseAmountRaw))
+                    continue
+                }
+                parsedBaseAmount = value
+            }
+
+            let rateRaw = value(row, exchangeRateIndex)
+            var canonicalRate: String?
+            if !rateRaw.isEmpty {
+                guard let value = CurrencyMath.canonicalRate(rateRaw) else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "汇率无效",
+                                              message: "汇率必须为大于零的十进制数字", rawValue: rateRaw))
+                    continue
+                }
+                canonicalRate = value
+            }
+            let statusRaw = value(row, conversionStatusIndex)
+            var requestedStatus: String?
+            if !statusRaw.isEmpty {
+                guard let value = statusValue(statusRaw) else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "换算状态无法识别",
+                                              message: "换算状态只能是已换算或未换算", rawValue: statusRaw))
+                    continue
+                }
+                requestedStatus = value
+            }
+
+            var finalBaseAmount: Int64?
+            var finalRate: String?
+            var finalStatus: String
+            if originalCurrency == ledgerBase {
+                if requestedStatus == "unconverted" {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "换算状态矛盾",
+                                              message: "原币种与基准币种相同时不能标为未换算", rawValue: statusRaw))
+                    continue
+                }
+                if let parsedBaseAmount, parsedBaseAmount != amount {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "基准金额不一致",
+                                              message: "原币种与基准币种相同时，基准金额应与原始金额相同", rawValue: baseAmountRaw))
+                    continue
+                }
+                if let canonicalRate, CurrencyMath.parseRate(canonicalRate) != Decimal(1) {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "汇率不一致",
+                                              message: "原币种与基准币种相同时，汇率应为 1", rawValue: rateRaw))
+                    continue
+                }
+                finalBaseAmount = amount
+                finalRate = "1"
+                finalStatus = "converted"
+            } else if requestedStatus == "unconverted" {
+                guard parsedBaseAmount == nil, canonicalRate == nil else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "换算状态矛盾",
+                                              message: "未换算记录不应同时提供基准金额或汇率", rawValue: statusRaw))
+                    continue
+                }
+                finalStatus = "unconverted"
+            } else if let parsedBaseAmount {
+                if let canonicalRate {
+                    guard let computed = CurrencyMath.convert(amountMinor: amount,
+                                                              originalCurrency: originalCurrency,
+                                                              baseCurrency: ledgerBase,
+                                                              rateText: canonicalRate),
+                          computed == parsedBaseAmount else {
+                        issues.append(ImportIssue(rowNumber: rowNumber, kind: "汇率与基准金额不一致",
+                                                  message: "提供的汇率换算结果与基准金额不一致；不会替代表格中的值", rawValue: "汇率 \(rateRaw) / 基准金额 \(baseAmountRaw)"))
+                        continue
+                    }
+                    finalRate = canonicalRate
+                }
+                finalBaseAmount = parsedBaseAmount
+                finalStatus = "converted"
+            } else if let canonicalRate {
+                guard let computed = CurrencyMath.convert(amountMinor: amount,
+                                                          originalCurrency: originalCurrency,
+                                                          baseCurrency: ledgerBase,
+                                                          rateText: canonicalRate), computed > 0 else {
+                    issues.append(ImportIssue(rowNumber: rowNumber, kind: "汇率换算无效",
+                                              message: "汇率换算结果无效或超出允许范围", rawValue: rateRaw))
+                    continue
+                }
+                finalBaseAmount = computed
+                finalRate = canonicalRate
+                finalStatus = "converted"
+            } else if requestedStatus == "converted" {
+                issues.append(ImportIssue(rowNumber: rowNumber, kind: "缺少汇率或基准金额",
+                                          message: "标记为已换算，但没有可用的汇率或基准金额", rawValue: statusRaw))
+                continue
+            } else {
+                // A foreign-currency row with no rate is explicit "unconverted":
+                // amount stays in its original currency and is excluded from
+                // base-currency statistics instead of guessing today's rate.
+                finalStatus = "unconverted"
+            }
+
+            let recordId = value(row, recordIndex).nilIfBlank
+            if let recordId, recordId.count > 128 {
+                issues.append(ImportIssue(rowNumber: rowNumber, kind: "记录 ID 过长",
+                                          message: "记录 ID 最多 128 个字符", rawValue: recordId))
+                continue
+            }
+
             let categoryRaw = value(row, categoryIndex)
             let subcategoryRaw = value(row, subcategoryIndex)
             let path = normalizeCategoryPath(category: categoryRaw, subcategory: subcategoryRaw)
@@ -113,7 +306,11 @@ struct ImportService {
                 merchant: value(row, merchantIndex).nilIfBlank,
                 note: value(row, noteIndex).nilIfBlank,
                 tagNames: tags,
-                sourceRecordId: value(row, sourceIndex).nilIfBlank
+                sourceRecordId: value(row, sourceIndex).nilIfBlank,
+                recordId: recordId,
+                originalCurrency: originalCurrency, baseCurrency: ledgerBase,
+                baseAmountMinor: finalBaseAmount, exchangeRate: finalRate,
+                conversionStatus: finalStatus
             ))
         }
 
@@ -318,19 +515,24 @@ struct ImportService {
             resolutionLabels[key] = "\(rootName) / \(childName)（将新建）"
         }
 
-        // Duplicate detection is intentionally non-destructive and uses source IDs
-        // first, then a content fingerprint including normalized category path.
+        // Identity fields are certain duplicates. Content-only matches are
+        // shown as suspects and never auto-skipped: two real purchases can
+        // legitimately share date, type, amount, category, merchant and note.
+        let existingRecordIds = Set(try String.fetchAll(
+            db, sql: "SELECT id FROM transactions"
+        ))
         let existingSourceIds = Set(try String.fetchAll(
             db, sql: "SELECT source_record_id FROM transactions WHERE source_record_id IS NOT NULL"
         ))
-        var existingFingerprints: [String] = []
+        var existingFingerprintSet = Set<String>()
         let existingRows = try Row.fetchAll(db, sql: """
             SELECT t.transaction_date, t.type, t.amount_minor, t.merchant, t.note,
+                   COALESCE(t.original_currency, t.base_currency, ?) AS original_currency,
                    c.name AS category_name, p.name AS parent_name
             FROM transactions t
             JOIN categories c ON c.id = t.category_id
             LEFT JOIN categories p ON p.id = c.parent_id
-            """)
+            """, arguments: [ledgerBase])
         for row in existingRows {
             let parentName: String? = row["parent_name"]
             let categoryName: String = row["category_name"]
@@ -338,44 +540,68 @@ struct ImportService {
             let fingerprint = Self.fingerprint(date: row["transaction_date"],
                                                type: row["type"],
                                                amountMinor: row["amount_minor"],
+                                               originalCurrency: row["original_currency"],
                                                path: path,
                                                merchant: row["merchant"],
                                                note: row["note"])
-            existingFingerprints.append(fingerprint)
+            existingFingerprintSet.insert(fingerprint)
         }
-        let existingFingerprintSet = Set(existingFingerprints)
+        var seenRecordIds = Set<String>()
         var seenSources = Set<String>()
         var seenFingerprints = Set<String>()
         var candidates: [ImportCandidate] = []
         for row in parsed {
             var duplicateReason: String?
-            if let source = row.sourceRecordId {
-                if existingSourceIds.contains(source) {
-                    duplicateReason = "已存在相同来源记录 ID"
-                } else if seenSources.contains(source) {
-                    duplicateReason = "文件内来源记录 ID 重复"
-                } else {
-                    seenSources.insert(source)
-                }
-            } else {
-                let fingerprint = Self.fingerprint(
-                    date: row.date, type: row.type.rawValue, amountMinor: row.amountMinor,
-                    path: row.pathNames, merchant: row.merchant, note: row.note
-                )
-                if existingFingerprintSet.contains(fingerprint) {
-                    duplicateReason = "与已有账单的日期、类型、金额、分类、商户、备注相同"
-                } else if seenFingerprints.contains(fingerprint) {
-                    duplicateReason = "文件内疑似重复"
-                } else {
-                    seenFingerprints.insert(fingerprint)
+            var certain = false
+            if let recordId = row.recordId {
+                if existingRecordIds.contains(recordId) {
+                    duplicateReason = "已存在相同记录 ID"
+                    certain = true
+                } else if seenRecordIds.contains(recordId) {
+                    duplicateReason = "文件内记录 ID 重复"
+                    certain = true
                 }
             }
+            if let source = row.sourceRecordId {
+                if existingSourceIds.contains(source) {
+                    if duplicateReason == nil {
+                        duplicateReason = "已存在相同来源记录 ID"
+                        certain = true
+                    }
+                } else if seenSources.contains(source) {
+                    if duplicateReason == nil {
+                        duplicateReason = "文件内来源记录 ID 重复"
+                        certain = true
+                    }
+                }
+            }
+            if let recordId = row.recordId { seenRecordIds.insert(recordId) }
+            if let source = row.sourceRecordId { seenSources.insert(source) }
+
+            let fingerprint = Self.fingerprint(
+                date: row.date, type: row.type.rawValue, amountMinor: row.amountMinor,
+                originalCurrency: row.originalCurrency,
+                path: row.pathNames, merchant: row.merchant, note: row.note
+            )
+            if duplicateReason == nil {
+                if existingFingerprintSet.contains(fingerprint) {
+                    duplicateReason = "与已有账单的日期、类型、金额、币种、分类、商户、备注相同（疑似）"
+                } else if seenFingerprints.contains(fingerprint) {
+                    duplicateReason = "文件内有相同内容的另一笔（疑似，未自动跳过）"
+                }
+            }
+            seenFingerprints.insert(fingerprint)
+
             candidates.append(ImportCandidate(
                 rowNumber: row.rowNumber, type: row.type, amountMinor: row.amountMinor,
                 transactionDate: row.date, pathNames: row.pathNames, categoryKey: row.categoryKey,
                 merchant: row.merchant, note: row.note, tagNames: row.tagNames,
-                sourceRecordId: row.sourceRecordId,
-                isDuplicate: duplicateReason != nil, duplicateReason: duplicateReason,
+                sourceRecordId: row.sourceRecordId, recordId: row.recordId,
+                originalCurrency: row.originalCurrency, baseCurrency: row.baseCurrency,
+                baseAmountMinor: row.baseAmountMinor, exchangeRate: row.exchangeRate,
+                conversionStatus: row.conversionStatus,
+                isDuplicate: duplicateReason != nil, isCertainDuplicate: certain,
+                duplicateReason: duplicateReason,
                 categoryChoice: choices[row.categoryKey] ?? .auto
             ))
         }
@@ -403,7 +629,7 @@ struct ImportService {
             table: table, mapping: mapping, totalRowCount: table.rows.count,
             validRows: candidates, issues: issues, prompts: prompts,
             categoriesToCreate: categoriesToCreate, categoryTargetByKey: targetIds,
-            newTagNames: newTagNames
+            newTagNames: newTagNames, baseCurrency: ledgerBase
         )
     }
 
@@ -411,17 +637,36 @@ struct ImportService {
 
     /// Writes the already-previewed plan in a single transaction. Any failure
     /// rolls back the import batch, new categories, tags and bills together.
+    /// A fresh pre-import safety copy is created first; if that fails, no
+    /// destructive write is attempted.
     func execute(_ analysis: ImportAnalysis,
-                 skippingDuplicates: Bool,
+                 skippingPossibleDuplicates: Bool,
                  excludingInvalid: Bool) throws -> ImportReport {
+        try LocalDataOperationGate.run {
+            try executeWithoutGate(analysis,
+                                   skippingPossibleDuplicates: skippingPossibleDuplicates,
+                                   excludingInvalid: excludingInvalid)
+        }
+    }
+
+    private func executeWithoutGate(_ analysis: ImportAnalysis,
+                                    skippingPossibleDuplicates: Bool,
+                                    excludingInvalid: Bool) throws -> ImportReport {
         guard excludingInvalid || analysis.issues.isEmpty else {
             throw LedgerError.validation("请先确认排除 \(analysis.issues.count) 条异常记录，再继续导入。")
         }
-        let rows = analysis.validRows.filter { !skippingDuplicates || !$0.isDuplicate }
+        let rows = analysis.validRows.filter { row in
+            if row.isDuplicate && row.isCertainDuplicate { return false }
+            if row.isDuplicate && skippingPossibleDuplicates { return false }
+            return true
+        }
         guard !rows.isEmpty else {
             throw LedgerError.validation("没有可导入的账单。")
         }
-        let skippedDuplicates = analysis.skippedDuplicateCount(skippingDuplicates: skippingDuplicates)
+        let skippedCertain = analysis.certainDuplicateCount
+        let skippedPossible = skippingPossibleDuplicates ? analysis.possibleDuplicateCount : 0
+        let skippedDuplicates = skippedCertain + skippedPossible
+        let safetyURL = try BackupService.writeSafetyBackup(manager: manager)
         return try manager.write { db in
             let now = LedgerDateFormat.now()
             let batchId = UUID().uuidString.lowercased()
@@ -473,28 +718,37 @@ struct ImportService {
                     }
                 }
                 let transaction = LedgerTransaction(
-                    id: UUID().uuidString.lowercased(), type: row.type,
+                    id: row.recordId ?? UUID().uuidString.lowercased(), type: row.type,
                     amountMinor: row.amountMinor, transactionDate: row.transactionDate,
                     categoryId: category.id, merchant: row.merchant, note: row.note,
                     createdAt: now, updatedAt: now, importBatchId: batchId,
-                    sourceRecordId: row.sourceRecordId
+                    sourceRecordId: row.sourceRecordId,
+                    originalCurrency: row.originalCurrency,
+                    baseCurrency: row.baseCurrency,
+                    baseAmountMinor: row.baseAmountMinor,
+                    exchangeRate: row.exchangeRate,
+                    rateSource: row.conversionStatus == "converted" ? "import" : nil,
+                    rateRecordedAt: nil,
+                    conversionStatus: row.conversionStatus
                 )
                 try transaction.insert(db)
                 for tagId in Set(tagIds) {
                     try TransactionTagRecord(transactionId: transaction.id, tagId: tagId).insert(db)
                 }
             }
-            let summary = "导入 \(rows.count) 笔；跳过疑似重复 \(skippedDuplicates) 条；排除异常 \(analysis.invalidCount) 条；新建分类 \(analysis.categoriesToCreate.count) 个；新建标签 \(createdTagCount) 个"
+            let summary = "导入 \(rows.count) 笔；跳过确定重复 \(skippedCertain) 条；跳过疑似重复 \(skippedPossible) 条；排除异常 \(analysis.invalidCount) 条；新建分类 \(analysis.categoriesToCreate.count) 个；新建标签 \(createdTagCount) 个"
             var completedBatch = batch
             completedBatch.resultSummary = summary
             try completedBatch.update(db)
             return ImportReport(
                 batchId: batchId, totalRowCount: analysis.totalRowCount,
                 importedCount: rows.count, skippedDuplicateCount: skippedDuplicates,
+                skippedCertainDuplicateCount: skippedCertain,
+                skippedPossibleDuplicateCount: skippedPossible,
                 invalidCount: analysis.invalidCount,
                 createdCategoryCount: analysis.categoriesToCreate.count,
                 createdTagCount: createdTagCount, issues: analysis.issues,
-                fileName: analysis.table.fileName
+                fileName: analysis.table.fileName, safetyBackupURL: safetyURL
             )
         }
     }
@@ -547,18 +801,28 @@ struct ImportService {
     }
 
     static func parseTags(_ raw: String) -> [String] {
-        let separators = CharacterSet(charactersIn: ",，;；|、")
-        let parts = raw.components(separatedBy: separators).map { $0.trimmed }.filter { !$0.isEmpty }
+        let text = raw.trimmed
+        let names: [String]
+        if text.hasPrefix("["),
+           let data = text.data(using: .utf8),
+           let decoded = try? JSONDecoder().decode([String].self, from: data) {
+            names = decoded.map { $0.trimmed }.filter { !$0.isEmpty }
+        } else {
+            let separators = CharacterSet(charactersIn: ",，;；|、")
+            names = text.components(separatedBy: separators).map { $0.trimmed }.filter { !$0.isEmpty }
+        }
         var seen = Set<String>()
-        return parts.filter { seen.insert($0.lowercased()).inserted }
+        return names.filter { seen.insert($0.lowercased()).inserted }
     }
 
     static func fingerprint(date: String, type: String, amountMinor: Int64,
+                            originalCurrency: String,
                             path: [String], merchant: String?, note: String?) -> String {
         [
             date.trimmed,
             type.lowercased(),
             String(amountMinor),
+            originalCurrency.trimmed.uppercased(),
             path.map { $0.trimmed.lowercased() }.joined(separator: "/"),
             (merchant ?? "").trimmed.lowercased(),
             (note ?? "").trimmed.lowercased()

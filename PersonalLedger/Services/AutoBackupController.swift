@@ -139,6 +139,7 @@ final class AutoBackupController {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let debounceNanoseconds: UInt64
     @ObservationIgnored private let isFeatureAllowed: () -> Bool
+    @ObservationIgnored private let onExternalBackupSucceeded: (() -> Void)?
     @ObservationIgnored private var pendingBackupTask: Task<Void, Never>?
     @ObservationIgnored private var didRegisterBackgroundTask = false
 
@@ -148,7 +149,8 @@ final class AutoBackupController {
     init(manager: DatabaseManager, defaults: UserDefaults = .standard,
          fileManager: FileManager = .default, localDirectory: URL? = nil,
          debounceSeconds: TimeInterval = 30, now: @escaping () -> Date = Date.init,
-         isFeatureAllowed: @escaping () -> Bool = { true }) {
+         isFeatureAllowed: @escaping () -> Bool = { true },
+         onExternalBackupSucceeded: (() -> Void)? = nil) {
         self.manager = manager
         self.defaults = defaults
         self.fileManager = fileManager
@@ -156,6 +158,7 @@ final class AutoBackupController {
         self.now = now
         self.debounceNanoseconds = UInt64(max(0, debounceSeconds) * 1_000_000_000)
         self.isFeatureAllowed = isFeatureAllowed
+        self.onExternalBackupSucceeded = onExternalBackupSucceeded
         self.preferences = AutoBackupPreferencesStore.load(from: defaults)
         if !Self.retentionOptions.contains(self.preferences.retainedCount) {
             self.preferences.retainedCount = 10
@@ -417,6 +420,13 @@ final class AutoBackupController {
             preferences.lastBackupBytes = written.1
             preferences.destination = destination
             persist()
+            if destination == .folder {
+                // A file written in the user-selected folder is an independent
+                // full backup. "Folder chosen" may be iCloud Drive / another
+                // provider; this does not claim that the provider finished
+                // syncing the file.
+                onExternalBackupSucceeded?()
+            }
             return true
         } catch {
             preferences.lastAttemptAt = startedAt

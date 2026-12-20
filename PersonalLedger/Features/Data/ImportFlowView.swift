@@ -13,12 +13,17 @@ struct ImportFlowView: View {
     @State private var overrides: [String: ImportCategoryChoice] = [:]
     @State private var analysis: ImportAnalysis?
     @State private var step: Step = .mapping
-    @State private var skipDuplicates = true
+    @State private var skipPossibleDuplicates = false
     @State private var excludeInvalid = false
+    @State private var defaultCurrency: String = ""
+    @State private var defaultCurrencyConfirmed = false
+    @State private var showSafetyBackups = false
+    @State private var resultDataVersion = 0
     @State private var report: ImportReport?
     @State private var allCategories: [CategoryRecord] = []
     @State private var errorMessage: String?
     @State private var isWorking = false
+    @State private var isAnalyzing = false
 
     init(table: TabularFile) {
         self.table = table
@@ -44,11 +49,18 @@ struct ImportFlowView: View {
         }
         .task(id: app.dataVersion) {
             allCategories = (try? app.categories.fetchAll()) ?? allCategories
+            if defaultCurrency.isEmpty { defaultCurrency = app.appSettings.currency }
         }
+        .onChange(of: mapping.currency) { _, _ in defaultCurrencyConfirmed = false }
         .alert("操作未完成", isPresented: errorBinding) {
             Button("知道了", role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
+        }
+        .sheet(isPresented: $showSafetyBackups, onDismiss: {
+            if app.dataVersion != resultDataVersion { dismiss() }
+        }) {
+            NavigationStack { SafetyBackupListView() }
         }
     }
 
@@ -69,7 +81,7 @@ struct ImportFlowView: View {
             Button("上一步") {
                 overrides = [:]
                 analysis = nil
-                skipDuplicates = true
+                skipPossibleDuplicates = false
                 excludeInvalid = false
                 step = .mapping
             }
@@ -126,7 +138,24 @@ struct ImportFlowView: View {
             } header: {
                 Text("字段映射")
             } footer: {
-                Text("金额可带 ¥ 或千分位；日期支持 2026-12-14、2026/12/14 等常见格式。无法识别的值不会被悄悄猜成另一个字段。")
+                Text("金额按原始币种的实际小数位解析；日期支持 2026-12-14、2026/12/14 等常见格式。无法识别的值不会被悄悄猜成另一个字段。")
+            }
+
+            if mapping.currency == nil {
+                Section {
+                    Picker("默认币种", selection: $defaultCurrency) {
+                        ForEach(CurrencyCatalog.allCodes, id: \.self) { code in
+                            Text("\(code) · \(CurrencyCatalog.name(for: code))").tag(code)
+                        }
+                    }
+                    .accessibilityIdentifier("import.defaultCurrency")
+                    Toggle("我确认：没有币种列，以上记录都按这个币种导入", isOn: $defaultCurrencyConfirmed)
+                        .accessibilityIdentifier("import.defaultCurrency.confirm")
+                } header: {
+                    Text("没有识别到币种列")
+                } footer: {
+                    Text("请明确确认默认币种后再检查数据。每一行仍会按该币种的小数位验证金额；不会静默猜测。若文件其实有币种列，请先在上面映射「原始币种」。")
+                }
             }
 
             Section("你还可以在下一步") {
@@ -140,11 +169,18 @@ struct ImportFlowView: View {
                 Button {
                     proceedToReview()
                 } label: {
-                    Text("下一步：检查数据")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                    HStack(spacing: 8) {
+                        if isAnalyzing {
+                            ProgressView().tint(.white)
+                            Text("正在检查数据…").font(.headline)
+                        } else {
+                            Text("下一步：检查数据").font(.headline)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(isAnalyzing)
                 .accessibilityIdentifier("import.next")
             }
             .padding(.horizontal, 16)
@@ -179,20 +215,43 @@ struct ImportFlowView: View {
         guard let column = mapping.column(for: field),
               let index = table.headers.firstIndex(of: column),
               let row = table.rows.first, index < row.count else { return nil }
-        let value = row[index].trimmed
+        let value = CSVCodec.restoreSpreadsheetText(row[index]).trimmed
         return value.isEmpty ? nil : value
     }
 
     private func proceedToReview() {
-        do {
-            let result = try app.importer.analyze(table: table, mapping: mapping,
-                                                  categoryChoices: overrides)
-            analysis = result
-            excludeInvalid = false
-            skipDuplicates = true
-            step = .review
-        } catch {
-            errorMessage = error.localizedDescription
+        guard !isAnalyzing else { return }
+        if mapping.currency == nil {
+            guard defaultCurrencyConfirmed else {
+                errorMessage = "请先确认：文件没有币种列时，按哪个默认币种导入。"
+                return
+            }
+        }
+        isAnalyzing = true
+        let service = app.importer
+        let capturedTable = table
+        let capturedMapping = mapping
+        let capturedChoices = overrides
+        let fallback: String? = capturedMapping.currency == nil ? defaultCurrency : nil
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                let result = try await Task.detached(priority: .userInitiated) {
+                    try service.analyze(table: capturedTable, mapping: capturedMapping,
+                                        categoryChoices: capturedChoices,
+                                        defaultCurrency: fallback)
+                }.value
+                // Ignore a stale result if the user changed the mapping while
+                // the background parse was running.
+                guard capturedMapping == mapping else { isAnalyzing = false; return }
+                analysis = result
+                excludeInvalid = false
+                skipPossibleDuplicates = false
+                step = .review
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isAnalyzing = false
         }
     }
 
@@ -201,33 +260,52 @@ struct ImportFlowView: View {
     private func reviewView(_ analysis: ImportAnalysis) -> some View {
         List {
             Section {
-                HStack(spacing: 0) {
-                    importMetric("总记录", analysis.totalRowCount, .primary)
-                    Divider().frame(height: 34)
-                    importMetric("有效", analysis.validCount, .primary)
-                    Divider().frame(height: 34)
-                    importMetric("疑似重复", analysis.duplicateCount, .orange)
-                    Divider().frame(height: 34)
-                    importMetric("异常", analysis.invalidCount, analysis.invalidCount > 0 ? Color.red : Color.gray)
+                VStack(spacing: 9) {
+                    HStack(spacing: 0) {
+                        importMetric("总记录", analysis.totalRowCount, .primary)
+                        Divider().frame(height: 34)
+                        importMetric("有效", analysis.validCount, .primary)
+                        Divider().frame(height: 34)
+                        importMetric("异常", analysis.invalidCount, analysis.invalidCount > 0 ? Color.red : Color.gray)
+                    }
+                    Divider()
+                    HStack(spacing: 0) {
+                        importMetric("确定重复", analysis.certainDuplicateCount, .orange)
+                        Divider().frame(height: 34)
+                        importMetric("疑似重复", analysis.possibleDuplicateCount, .orange)
+                        Divider().frame(height: 34)
+                        importMetric("未换算", analysis.unconvertedCount, analysis.unconvertedCount > 0 ? Color.orange : Color.gray)
+                    }
                 }
                 .padding(.vertical, 6)
+                if analysis.unconvertedCount > 0 {
+                    Text("其中 \(analysis.unconvertedCount) 条外币账单未换算：保留原币金额，不计入基准货币合计。")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } footer: {
-                Text("此预览不会改动账本。只有点击底部「确认并导入」后才会在单个事务中写入；失败会整体回滚。")
+                Text("此预览不会改动账本。只有点击底部「确认并导入」后才会先生成安全副本，再在单个事务中写入；失败会整体回滚。")
             }
 
             Section("导入设置") {
-                if analysis.duplicateCount > 0 {
-                    Toggle(isOn: $skipDuplicates) {
+                if analysis.certainDuplicateCount > 0 {
+                    Label("将自动跳过 \(analysis.certainDuplicateCount) 条确定重复（相同记录 ID 或来源 ID）", systemImage: "checkmark.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+                if analysis.possibleDuplicateCount > 0 {
+                    Toggle(isOn: $skipPossibleDuplicates) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("跳过疑似重复记录")
-                            Text("关闭后将把 \(analysis.duplicateCount) 条疑似重复也照常导入。疑似重复只作提示，不自动删除。")
+                            Text("也跳过疑似重复记录（默认关闭）")
+                            Text("仅日期、类型、金额、币种、分类、商户和备注相同，不能证明是同一笔。关闭时会照常导入这 \(analysis.possibleDuplicateCount) 条疑似记录；请自行判断，不会静默丢弃。")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .accessibilityIdentifier("import.skipDuplicates")
-                } else {
-                    Label("未发现疑似重复记录", systemImage: "checkmark.circle")
+                    .accessibilityIdentifier("import.skipPossibleDuplicates")
+                } else if analysis.certainDuplicateCount == 0 {
+                    Label("未发现重复记录", systemImage: "checkmark.circle")
                         .foregroundStyle(.secondary)
                 }
                 if analysis.invalidCount > 0 {
@@ -280,13 +358,13 @@ struct ImportFlowView: View {
                         duplicateRow(row)
                     }
                     if analysis.duplicateCount > 5 {
-                        Text("另有 \(analysis.duplicateCount - 5) 条疑似重复未展开。")
+                        Text("另有 \(analysis.duplicateCount - 5) 条重复记录未展开。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("疑似重复记录（\(analysis.duplicateCount)）")
+                    Text("重复记录（确定 \(analysis.certainDuplicateCount) · 疑似 \(analysis.possibleDuplicateCount)）")
                 } footer: {
-                    Text("优先使用来源记录 ID；没有来源 ID 时，以日期、类型、金额、分类、商户、备注生成疑似指纹。任何重复都不会被静默丢弃。")
+                    Text("相同记录 ID 或来源记录 ID 是确定重复，默认自动跳过。只有日期、类型、原币金额、币种、分类、商户和备注相同的内容匹配属于疑似重复，默认不跳过，由你决定是否导入。")
                 }
             }
 
@@ -328,6 +406,14 @@ struct ImportFlowView: View {
             } header: {
                 Text("数据预览")
             }
+
+            Section {
+                Text("CSV 是可读的账单迁移格式，不是完整应用备份。会迁移日期、收支方向、原始金额与币种、基准金额与汇率快照、换算状态、两级分类、标签、商户、备注、记录 ID 与来源记录 ID。")
+                Text("不会带入：创建 / 更新时间、汇率来源与记录时间、历史导入批次、分类与标签的颜色 / 图标 / 排序、常用分类 / 商户 / 模板、应用设置、自动备份设置、范围备份和安全副本。CSV 中不存在的字段不会伪装成已迁移；需要完整账本请改用 JSON / .plbackup。")
+                    .foregroundStyle(.secondary)
+            } header: {
+                Text("CSV 不包含的内容")
+            }
         }
         .listStyle(.insetGrouped)
         .safeAreaInset(edge: .bottom) {
@@ -358,14 +444,14 @@ struct ImportFlowView: View {
                 Text("第 \(row.rowNumber) 条 · \(row.transactionDate) · \(row.categoryPathLabel)")
                     .font(.footnote)
                     .lineLimit(1)
-                Text(row.duplicateReason ?? "疑似重复")
+                Text("\(row.isCertainDuplicate ? "确定重复" : "疑似重复") · \(row.duplicateReason ?? "")")
                     .font(.caption2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(row.isCertainDuplicate ? .red : .orange)
                     .lineLimit(2)
             }
             Spacer(minLength: 4)
             MoneyText(minor: row.amountMinor, type: row.type, style: .compact,
-                      font: .footnote, weight: .semibold)
+                      font: .footnote, weight: .semibold, currencyCode: row.originalCurrency)
         }
     }
 
@@ -380,21 +466,28 @@ struct ImportFlowView: View {
                     .foregroundStyle(row.type.tint)
                 Spacer()
                 MoneyText(minor: row.amountMinor, type: row.type, style: .compact,
-                          font: .subheadline, weight: .semibold)
+                          font: .subheadline, weight: .semibold, currencyCode: row.originalCurrency)
             }
             Text(candidateSubtitle(row))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
             if row.isDuplicate {
-                Text("疑似重复").font(.caption2).foregroundStyle(.orange)
+                Text(row.isCertainDuplicate ? "确定重复" : "疑似重复")
+                    .font(.caption2)
+                    .foregroundStyle(row.isCertainDuplicate ? .red : .orange)
             }
         }
         .padding(.vertical, 1)
     }
 
     private func candidateSubtitle(_ row: ImportCandidate) -> String {
-        var parts: [String] = [row.categoryPathLabel]
+        var parts: [String] = [row.categoryPathLabel, "币种 \(row.originalCurrency)"]
+        if row.conversionStatus == "unconverted" {
+            parts.append("未换算（不计入基准合计）")
+        } else if let base = row.baseAmountMinor {
+            parts.append("≈ \(Money.plain(base, currencyCode: row.baseCurrency))")
+        }
         if let merchant = row.merchant { parts.append(merchant) }
         if let note = row.note { parts.append(note) }
         if !row.tagNames.isEmpty { parts.append(row.tagNames.map { "#\($0)" }.joined(separator: " ")) }
@@ -484,20 +577,32 @@ struct ImportFlowView: View {
     }
 
     private func choose(_ choice: ImportCategoryChoice, for prompt: ImportCategoryPrompt) {
+        guard !isAnalyzing else { return }
         var updated = overrides
         updated[prompt.key] = choice
         overrides = updated
-        do {
-            let refreshed = try app.importer.analyze(table: table, mapping: mapping,
-                                                     categoryChoices: updated)
-            analysis = refreshed
-        } catch {
-            errorMessage = error.localizedDescription
+        isAnalyzing = true
+        let service = app.importer
+        let capturedTable = table
+        let capturedMapping = mapping
+        let fallback: String? = capturedMapping.currency == nil ? defaultCurrency : nil
+        Task { @MainActor in
+            await Task.yield()
+            do {
+                let refreshed = try await Task.detached(priority: .userInitiated) {
+                    try service.analyze(table: capturedTable, mapping: capturedMapping,
+                                        categoryChoices: updated, defaultCurrency: fallback)
+                }.value
+                analysis = refreshed
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            isAnalyzing = false
         }
     }
 
     private func confirmBar(_ analysis: ImportAnalysis) -> some View {
-        let count = analysis.importableCount(skippingDuplicates: skipDuplicates)
+        let count = analysis.importableCount(skippingPossibleDuplicates: skipPossibleDuplicates)
         let blockedByInvalid = analysis.invalidCount > 0 && !excludeInvalid
         return VStack(spacing: 7) {
             if blockedByInvalid {
@@ -510,14 +615,19 @@ struct ImportFlowView: View {
                 execute(analysis)
             } label: {
                 HStack(spacing: 8) {
-                    if isWorking { ProgressView().tint(.white) }
-                    Text(isWorking ? "正在写入…" : "确认并导入 \(count) 条")
-                        .font(.headline)
+                    if isWorking || isAnalyzing { ProgressView().tint(.white) }
+                    if isWorking {
+                        Text("正在写入…").font(.headline)
+                    } else if isAnalyzing {
+                        Text("正在重新检查…").font(.headline)
+                    } else {
+                        Text("确认并导入 \(count) 条").font(.headline)
+                    }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
             }
             .buttonStyle(.borderedProminent)
-            .disabled(isWorking || count == 0 || blockedByInvalid)
+            .disabled(isWorking || isAnalyzing || count == 0 || blockedByInvalid)
             .accessibilityIdentifier("import.confirm")
         }
         .padding(.horizontal, 16)
@@ -529,15 +639,17 @@ struct ImportFlowView: View {
         guard !isWorking else { return }
         isWorking = true
         let service = app.importer
-        let skip = skipDuplicates
+        let skip = skipPossibleDuplicates
         let exclude = excludeInvalid
         Task { @MainActor in
             await Task.yield()
             do {
                 let result = try await Task.detached(priority: .userInitiated) {
-                    try service.execute(analysis, skippingDuplicates: skip, excludingInvalid: exclude)
+                    try service.execute(analysis, skippingPossibleDuplicates: skip,
+                                        excludingInvalid: exclude)
                 }.value
                 app.dataDidChange()
+                resultDataVersion = app.dataVersion
                 report = result
                 withAnimation { step = .result }
             } catch {
@@ -567,7 +679,9 @@ struct ImportFlowView: View {
                 VStack(spacing: 0) {
                     resultRow("成功导入", "\(report.importedCount) 笔")
                     Divider()
-                    resultRow("跳过疑似重复", "\(report.skippedDuplicateCount) 条")
+                    resultRow("跳过确定重复", "\(report.skippedCertainDuplicateCount) 条")
+                    Divider()
+                    resultRow("跳过疑似重复", "\(report.skippedPossibleDuplicateCount) 条")
                     Divider()
                     resultRow("排除异常记录", "\(report.invalidCount) 条")
                     Divider()
@@ -578,6 +692,31 @@ struct ImportFlowView: View {
                 .padding(.horizontal, 14)
                 .background(Color(uiColor: .secondarySystemBackground),
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                if let safety = report.safetyBackupURL {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("导入前已创建安全副本", systemImage: "checkmark.shield")
+                            .font(.subheadline.weight(.medium))
+                        Text(safety.lastPathComponent)
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                        Text("如果导入结果不符合预期，可使用导入前的这份安全副本回滚。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button {
+                            showSafetyBackups = true
+                        } label: {
+                            Label("查看安全副本 / 回滚…", systemImage: "arrow.counterclockwise")
+                        }
+                        .accessibilityIdentifier("import.safetyBackups")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(Color(uiColor: .tertiarySystemBackground),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
 
                 if report.invalidCount > 0 {
                     VStack(alignment: .leading, spacing: 6) {

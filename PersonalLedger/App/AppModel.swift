@@ -16,6 +16,7 @@ final class AppModel {
     let currencyMigration: CurrencyMigrationService
     let importer: ImportService
     let autoBackup: AutoBackupController
+    let backupReminder: BackupReminderController
     let appLock: AppLockController
     let pro: ProStore
 
@@ -40,6 +41,8 @@ final class AppModel {
         self.manager = manager
         let proStore = proStore ?? ProStore()
         self.pro = proStore
+        let reminder = BackupReminderController(defaults: preferencesDefaults)
+        self.backupReminder = reminder
         let settingsRepository = SettingsRepository(manager: manager)
         self.transactions = TransactionRepository(manager: manager)
         self.categories = CategoryRepository(manager: manager)
@@ -56,6 +59,9 @@ final class AppModel {
             localDirectory: autoBackupLocalDirectory,
             isFeatureAllowed: {
                 FeatureAccessPolicy.current.allows(.automaticBackup, isPro: proStore.isPro)
+            },
+            onExternalBackupSucceeded: {
+                reminder.recordIndependentBackup(.externalFolderSnapshot)
             }
         )
         self.appLock = AppLockController(defaults: preferencesDefaults,
@@ -81,6 +87,17 @@ final class AppModel {
     /// the device region.
     var locale: Locale {
         AppLanguage.resolvedLocale(stored: appSettings.language)
+    }
+
+    /// Updates only the backup-reminder period. Unlike dataDidChange this does
+    /// not count as a ledger data change and does not trigger a new auto backup.
+    func updateBackupReminderDays(_ days: Int) throws {
+        guard BackupReminderController.intervalOptions.contains(days) else { return }
+        var updated = try settings.fetch()
+        updated.backupReminderDays = days
+        let saved = try settings.update(updated)
+        appSettings = saved
+        backupReminder.clearSnooze()
     }
 
     func dataDidChange() {
@@ -129,10 +146,12 @@ final class AppModel {
         let seedDemo = defaults.bool(forKey: "seedDemo")
         let seedEmpty = defaults.bool(forKey: "seedEmpty")
         let seedPerformance = defaults.bool(forKey: "seedPerformance")
+        let seedSafetyBackup = defaults.bool(forKey: "seedSafetyBackup")
         let proUnlocked = defaults.bool(forKey: "proUnlocked")
         if uiTesting {
             return makeUITestModel(reset: reset, seedDemo: seedDemo, seedEmpty: seedEmpty,
-                                   seedPerformance: seedPerformance, proUnlocked: proUnlocked)
+                                   seedPerformance: seedPerformance, proUnlocked: proUnlocked,
+                                   seedSafetyBackup: seedSafetyBackup)
         }
 #endif
         do {
@@ -160,7 +179,8 @@ final class AppModel {
     }
 
     private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool,
-                                        seedPerformance: Bool, proUnlocked: Bool) -> AppModel {
+                                        seedPerformance: Bool, proUnlocked: Bool,
+                                        seedSafetyBackup: Bool = false) -> AppModel {
         do {
             let directory = FileManager.default.temporaryDirectory
                 .appendingPathComponent("PersonalLedgerUITest", isDirectory: true)
@@ -187,6 +207,11 @@ final class AppModel {
                     try db.execute(sql: "DELETE FROM transaction_tags")
                     try db.execute(sql: "DELETE FROM transactions")
                 }
+            }
+            if seedSafetyBackup {
+                // Test-only fixture for the safety-copy browser UI. Still goes
+                // through the same writer used by restore/import.
+                _ = try BackupService.writeSafetyBackup(manager: manager)
             }
             return AppModel(manager: manager, preferencesDefaults: testDefaults,
                             autoBackupLocalDirectory: directory.appendingPathComponent("AutoBackups", isDirectory: true),

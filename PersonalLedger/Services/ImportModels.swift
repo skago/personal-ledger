@@ -1,19 +1,26 @@
 import Foundation
 
 enum ImportField: String, CaseIterable, Identifiable {
-    case date, type, amount, category, subcategory, merchant, note, tags, sourceId
+    case date, type, amount, currency, baseCurrency, baseAmount, exchangeRate,
+         conversionStatus, category, subcategory, merchant, note, tags, recordId, sourceId
 
     var id: String { rawValue }
     var title: String {
         switch self {
         case .date: "日期"
         case .type: "收支类型"
-        case .amount: "金额"
+        case .amount: "原始金额"
+        case .currency: "原始币种"
+        case .baseCurrency: "基准币种"
+        case .baseAmount: "基准金额"
+        case .exchangeRate: "汇率"
+        case .conversionStatus: "换算状态"
         case .category: "一级分类"
         case .subcategory: "二级分类"
         case .merchant: "商户 / 对象"
         case .note: "备注"
         case .tags: "标签"
+        case .recordId: "记录 ID"
         case .sourceId: "来源记录 ID"
         }
     }
@@ -24,11 +31,17 @@ struct ImportColumnMapping: Equatable {
     var date: String?
     var type: String?
     var amount: String?
+    var currency: String?
+    var baseCurrency: String?
+    var baseAmount: String?
+    var exchangeRate: String?
+    var conversionStatus: String?
     var category: String?
     var subcategory: String?
     var merchant: String?
     var note: String?
     var tags: String?
+    var recordId: String?
     var sourceId: String?
 
     func column(for field: ImportField) -> String? {
@@ -36,11 +49,17 @@ struct ImportColumnMapping: Equatable {
         case .date: date
         case .type: type
         case .amount: amount
+        case .currency: currency
+        case .baseCurrency: baseCurrency
+        case .baseAmount: baseAmount
+        case .exchangeRate: exchangeRate
+        case .conversionStatus: conversionStatus
         case .category: category
         case .subcategory: subcategory
         case .merchant: merchant
         case .note: note
         case .tags: tags
+        case .recordId: recordId
         case .sourceId: sourceId
         }
     }
@@ -50,11 +69,17 @@ struct ImportColumnMapping: Equatable {
         case .date: date = column
         case .type: type = column
         case .amount: amount = column
+        case .currency: currency = column
+        case .baseCurrency: baseCurrency = column
+        case .baseAmount: baseAmount = column
+        case .exchangeRate: exchangeRate = column
+        case .conversionStatus: conversionStatus = column
         case .category: category = column
         case .subcategory: subcategory = column
         case .merchant: merchant = column
         case .note: note = column
         case .tags: tags = column
+        case .recordId: recordId = column
         case .sourceId: sourceId = column
         }
     }
@@ -67,13 +92,19 @@ struct ImportColumnMapping: Equatable {
         let synonyms: [ImportField: Set<String>] = [
             .date: ["日期", "交易日期", "交易时间", "时间", "记账日期", "发生日期", "入账日期", "date", "transactiondate", "occurredat"],
             .type: ["类型", "收支类型", "收支", "交易类型", "方向", "收支方向", "type", "inouttype"],
-            .amount: ["金额", "交易金额", "金额元", "金额人民币", "发生额", "amount", "money"],
+            .amount: ["金额", "原始金额", "交易金额", "金额元", "金额人民币", "发生额", "amount", "money", "originalamount"],
+            .currency: ["原始币种", "交易币种", "币种", "货币", "币别", "currency", "originalcurrency", "transactioncurrency"],
+            .baseCurrency: ["基准币种", "基准货币", "本币", "basecurrency", "homecurrency"],
+            .baseAmount: ["基准金额", "基准货币金额", "换算金额", "折算金额", "baseamount", "convertedamount", "basecurrencyamount"],
+            .exchangeRate: ["汇率", "交易汇率", "汇率快照", "exchangerate", "rate", "fxrate"],
+            .conversionStatus: ["换算状态", "转换状态", "conversionstatus"],
             .category: ["一级分类", "分类", "类别", "账目分类", "父分类", "category", "parentcategory"],
             .subcategory: ["二级分类", "子分类", "子类别", "细分类", "subcategory"],
             .merchant: ["商户", "商家", "交易对方", "交易对象", "对方", "商户对象", "merchant", "payee", "counterparty"],
             .note: ["备注", "说明", "描述", "note", "description", "memo", "remark"],
             .tags: ["标签", "标记", "tags", "tag"],
-            .sourceId: ["记录id", "来源id", "原始id", "来源唯一id", "交易单号", "订单号", "原记录id", "sourceid", "id", "transactionid", "externalid"]
+            .recordId: ["记录id", "交易id", "交易记录id", "transactionid", "recordid", "ledgerid", "uuid"],
+            .sourceId: ["来源id", "来源记录id", "原始id", "来源唯一id", "交易单号", "订单号", "原记录id", "sourceid", "id", "externalid"]
         ]
         var mapping = ImportColumnMapping()
         var used = Set<String>()
@@ -120,7 +151,14 @@ struct ImportCandidate: Identifiable, Equatable {
     var note: String?
     var tagNames: [String]
     var sourceRecordId: String?
+    var recordId: String?
+    var originalCurrency: String
+    var baseCurrency: String
+    var baseAmountMinor: Int64?
+    var exchangeRate: String?
+    var conversionStatus: String
     var isDuplicate: Bool
+    var isCertainDuplicate: Bool
     var duplicateReason: String?
     var categoryChoice: ImportCategoryChoice
 
@@ -154,18 +192,29 @@ struct ImportAnalysis: Equatable {
     let categoriesToCreate: [CategoryRecord]
     let categoryTargetByKey: [String: String]
     let newTagNames: [String]
+    let baseCurrency: String
 
     var invalidCount: Int { issues.count }
     var duplicateCount: Int { validRows.filter(\.isDuplicate).count }
+    var certainDuplicateCount: Int { validRows.filter { $0.isDuplicate && $0.isCertainDuplicate }.count }
+    var possibleDuplicateCount: Int { validRows.filter { $0.isDuplicate && !$0.isCertainDuplicate }.count }
+    var unconvertedCount: Int { validRows.filter { $0.conversionStatus == "unconverted" }.count }
     var newCategoryCount: Int { categoriesToCreate.count }
     var validCount: Int { validRows.count }
 
-    func importableCount(skippingDuplicates: Bool) -> Int {
-        validRows.filter { !skippingDuplicates || !$0.isDuplicate }.count
+    /// Certain duplicate IDs are always skipped. Content-only suspects are
+    /// skipped only by explicit user choice; identical real purchases remain
+    /// importable.
+    func importableCount(skippingPossibleDuplicates: Bool) -> Int {
+        validRows.filter { row in
+            if row.isDuplicate && row.isCertainDuplicate { return false }
+            if row.isDuplicate && skippingPossibleDuplicates { return false }
+            return true
+        }.count
     }
 
-    func skippedDuplicateCount(skippingDuplicates: Bool) -> Int {
-        skippingDuplicates ? duplicateCount : 0
+    func skippedDuplicateCount(skippingPossibleDuplicates: Bool) -> Int {
+        validRows.count - importableCount(skippingPossibleDuplicates: skippingPossibleDuplicates)
     }
 }
 
@@ -174,9 +223,12 @@ struct ImportReport: Equatable {
     let totalRowCount: Int
     let importedCount: Int
     let skippedDuplicateCount: Int
+    let skippedCertainDuplicateCount: Int
+    let skippedPossibleDuplicateCount: Int
     let invalidCount: Int
     let createdCategoryCount: Int
     let createdTagCount: Int
     let issues: [ImportIssue]
     let fileName: String
+    let safetyBackupURL: URL?
 }

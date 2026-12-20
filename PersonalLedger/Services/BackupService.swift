@@ -427,9 +427,17 @@ enum BackupService {
         return backup
     }
 
+    /// Serializes full restores in-process. The UI prevents double taps; this
+    /// gate also protects callers using the service from other screens.
+    static func restore(data: Data, manager: DatabaseManager) throws -> RestoreResult {
+        try LocalDataOperationGate.run {
+            try restoreWithoutGate(data: data, manager: manager)
+        }
+    }
+
     /// Writes a pre-restore safety JSON and then performs the atomic replacement.
     /// If anything fails before replacement, the original database is untouched.
-    static func restore(data: Data, manager: DatabaseManager) throws -> RestoreResult {
+    private static func restoreWithoutGate(data: Data, manager: DatabaseManager) throws -> RestoreResult {
         guard let databaseURL = manager.url else { throw DatabaseManagerError.fileDatabaseRequired }
         let backup = try validate(data: data)
         guard backup.formatVersion == formatVersion else {
@@ -490,12 +498,10 @@ enum BackupService {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = .current
         formatter.dateFormat = "yyyyMMdd-HHmmss"
-        var name = "PersonalLedger_PreRestore_\(formatter.string(from: Date())).json"
-        var url = directory.appendingPathComponent(name)
-        if FileManager.default.fileExists(atPath: url.path) {
-            name = "PersonalLedger_PreRestore_\(formatter.string(from: Date()))_\(UUID().uuidString.prefix(6)).json"
-            url = directory.appendingPathComponent(name)
-        }
+        // Always add a unique suffix. This preserves the old prefix used by
+        // SafetyBackupStore while making same-second collisions impossible.
+        let name = "PersonalLedger_PreRestore_\(formatter.string(from: Date()))_\(UUID().uuidString.prefix(8)).json"
+        let url = directory.appendingPathComponent(name)
         let current = try makeBackup(manager: manager)
         let data = try encode(current)
         try data.write(to: url, options: .atomic)

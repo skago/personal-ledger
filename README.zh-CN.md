@@ -1,20 +1,20 @@
 # 账页 / Ledger
 
-> **P0/P1 已按负责人 2026-12-20 决定实施（1.8.6）：所有现有功能免费；Pro 暂未开放购买。** 详情：[产品章程](docs/product/PRODUCT.md) · [工程差异审计](docs/product/ENGINEERING-AUDIT.md)。
+> **P0–P2 已实施，当前为 1.8.7：所有现有功能免费；Pro 暂未开放购买。** 详情：[P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [产品章程](docs/product/PRODUCT.md) · [工程差异审计](docs/product/ENGINEERING-AUDIT.md)。
 
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 
 [English](README.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [支持](docs/support/zh-Hans/index.md) · [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布审计](docs/product/RELEASE.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档索引](docs/README.zh-CN.md) · [架构](ARCHITECTURE.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT](LICENSE)
 
-> **发布状态（2026-12-20）：尚未上架。** 当前是 **1.8.6 (Build 19)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
+> **发布状态（2026-12-20）：尚未上架。** 当前是 **1.8.7 (Build 20)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
 
 <p align="center">
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="账页 1.8.6 明细首页"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="账页 1.8.6 单页记一笔"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="账页 1.8.6 分类统计饼图"></a>
 </p>
-<p align="center"><sub>当前 V1.8.6 界面 · iPhone 17 Pro 模拟器 · 隔离的演示数据 · <a href="docs/screenshots/app-store/">全部截图</a></sub></p>
+<p align="center"><sub>当前界面 · iPhone 17 Pro 模拟器 · 隔离的演示数据 · <a href="docs/screenshots/app-store/">全部截图</a> · <a href="docs/screenshots/p2-data-safety/">P2 数据安全界面</a></sub></p>
 
 ## 为什么是本地优先
 
@@ -33,6 +33,9 @@
 - **搜索**：关键词、收支类型、分类、标签和金额上下限；筛选状态跨详情保留，分页加载。
 - **多币种**：ISO 4217 交易货币、币种小数位、手动汇率快照、已存汇率预填、未换算金额单独展示、基准货币切换（schema v7）。**交易货币输入默认隐藏**，要在「我的 → 货币与汇率 → 记一笔时显示交易货币」里开启；开启前新账只用基准货币。
 - **数据与备份（免费）**：完整 JSON 导出 / 完整替换恢复；自定义范围备份与选择性合并（同 ID 默认跳过，可选覆盖）；`.plbackup` 压缩快照恢复。分类、标签、常用配置、设置、汇率和分类图标都包含在完整备份里。范围合并要求同基准货币且只支持 schema v7 备份，按交易 ID 判重。
+- **安全副本与回滚（1.8.7）**：恢复或导入前先生成一份新安全副本；「数据管理 → 安全副本」可查看大小、可读账单数、日期范围和详情，并支持导出、用所选副本恢复、二次确认删除。损坏文件逐条隔离；历史副本从不自动删除。安全副本只在 App 沙盒，不能当独立备份。
+- **CSV 导出 / 导入（1.8.7，免费）**：导出保留原始 / 基准金额、币种、历史汇率快照和未换算状态；导入提供字段映射、显式默认币种确认、带行号的错误、预览计数、确定 / 疑似重复控制、保留记录 ID、导入前安全副本和单个原子事务。CSV 是可读迁移格式，不是完整应用备份。
+- **应用内备份提醒（1.8.7）**：只在数据管理内的非阻断卡片，默认 30 天（7 / 30 / 90 / 关闭），可稍后 7 天提醒，直接导出完整备份。本机快照、CSV、范围备份、安全副本不算；不申请通知权限、不推送。
 - **自动备份（免费）**：可选地把压缩快照写到本机、iCloud Drive 或系统「文件」选择器中的其他文件夹；可保留最近 5 / 10 / 20 份；支持合并触发与手动「立即备份」。这是快照，不是多设备合并同步。
 - **应用锁**：打开 App 时使用 Face ID、Touch ID 或设备密码验证；离开后台后可立即 / 1 分钟 / 5 分钟重新验证；App 切换器中遮挡账本内容。不是 App 专用 PIN，也不加密数据库。
 - **语言**：界面文字可在简体中文 / English 间即时切换，日期和数字跟随 locale。用户数据（包括预置分类名）不会自动翻译。
@@ -48,9 +51,9 @@
 | GitHub Releases | 记录版本说明和 tag；不提供可安装的 iOS 包。请用 Xcode 自行构建。 |
 | 源码 | [github.com/skago/personal-ledger](https://github.com/skago/personal-ledger) |
 
-当前版本：**1.8.6 (Build 19)**。V1.8.6 按负责人决定，移除 1.8.5 中未经批准的收费门禁：所有现有功能免费；Pro 保留一次买断模式与 StoreKit 基础设施，但当前没有可售 Pro 权益、暂不开放购买。详细变化见[更新日志](CHANGELOG.zh-CN.md)。
+当前版本：**1.8.7 (Build 20)**。1.8.7 在 1.8.6 免费基线上增加安全副本回滚、多币种 CSV 导出 / 导入与应用内备份提醒；所有现有功能仍免费，Pro 仍留待未来获批的权益，暂不开放购买。详细变化见[更新日志](CHANGELOG.zh-CN.md)。
 
-> 真机与商店状态：本轮之前，v1.8.3 (Build 16) 曾在真实 iPhone 15 Pro 上覆盖安装、启动并复核版本 / 账本 / 崩溃日志。2026-12-20 本次只读复核时设备仍为 v1.8.3 (16)，只读复制的 `ledger.sqlite` 仍为 9,059 笔交易 / 163 个分类，SHA-256 `39c753bc…728319`；没有写入真实账本，临时副本核对后已删除。**1.8.6 真机验收尚未做**，最近的真机验收没有完整跑 UI 自动化；真实 App Store Connect / StoreKit Sandbox 交易**尚未验证**。模拟器回归基线见下文。
+> 真机与商店状态：本轮之前，v1.8.3 (Build 16) 曾在真实 iPhone 15 Pro 上覆盖安装、启动并复核版本 / 账本 / 崩溃日志。2026-12-20 本次只读复核时设备仍为 v1.8.3 (16)，只读复制的 `ledger.sqlite` 仍为 9,059 笔交易 / 163 个分类，SHA-256 `39c753bc…728319`；没有写入真实账本，临时副本核对后已删除。**1.8.7 真机验收尚未做**，最近的真机验收没有完整跑 UI 自动化；真实 App Store Connect / StoreKit Sandbox 交易**尚未验证**。模拟器回归基线见下文。
 
 ## 运行
 

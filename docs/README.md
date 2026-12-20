@@ -1,15 +1,16 @@
 # Documentation
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](product/PRODUCT.md) and [engineering audit](product/ENGINEERING-AUDIT.md).
+> **P0–P2 were implemented for 1.8.7: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](product/P2-DATA-SAFETY.md), [product charter](product/PRODUCT.md) and [engineering audit](product/ENGINEERING-AUDIT.md).
 
 > **English** · [简体中文](README.zh-CN.md)
 
-- [Product plan (owner decisions recorded, P0/P1 implemented)](product/PRODUCT.md): charter, monetization, brand, P0–P8 roadmap, release audit, operations and engineering audit.
+- [Product plan (owner decisions recorded, P0–P2 implemented)](product/PRODUCT.md): charter, monetization, brand, P0–P8 roadmap, release audit, operations and engineering audit.
+- [P2 data safety delivery report](product/P2-DATA-SAFETY.md) · [P2 data screenshots](screenshots/p2-data-safety/)
 - [Public privacy policy](privacy/index.md) · [Public support page](support/index.md)
 - [App Store submission pack](app-store/README.md)
-- [Current release audit (after 1.8.6 P1)](product/RELEASE.md) · [v1.8.5 historical checklist](release-checklist-v1.8.5.md)
+- [Current release audit (after 1.8.7 P2)](product/RELEASE.md) · [v1.8.5 historical checklist](release-checklist-v1.8.5.md)
 - [Marketing kit](marketing/README.md)
-- [Current V1.8.5 screenshots (not recaptured for 1.8.6)](screenshots/app-store/) · [V1.3 historical GIF](screenshots/feature-tour.gif)
+- [Current App Store screenshots (1.8.6 UI; P2 data screens separate)](screenshots/app-store/) · [P2 data screenshots](screenshots/p2-data-safety/) · [V1.3 historical GIF](screenshots/feature-tour.gif)
 - [Automatic Backup and App Lock](auto-backup-and-app-lock.md)
 - [Custom Backup and Merge Restore](custom-backup-and-merge-restore.md)
 - [V1.6 Performance & UX Optimization Report](performance-and-ux-report-v1.6.md)

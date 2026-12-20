@@ -134,6 +134,57 @@ final class AutoBackupV14Tests: XCTestCase {
         XCTAssertEqual(files.count, 2)
     }
 
+    @MainActor
+    func testExternalFolderSuccessCallbackOnlyForFolderSnapshots() async throws {
+        var callbackCount = 0
+        let local = directory.appendingPathComponent("callback-local", isDirectory: true)
+        let localController = AutoBackupController(
+            manager: manager, defaults: defaults, localDirectory: local,
+            onExternalBackupSucceeded: { callbackCount += 1 }
+        )
+        await localController.setEnabled(true)
+        XCTAssertEqual(callbackCount, 0, "a sandbox-local automatic snapshot is not an independent backup")
+
+        let secondSuite = "AutoBackupCallback-\(UUID().uuidString)"
+        let secondDefaults = UserDefaults(suiteName: secondSuite)!
+        defer { secondDefaults.removePersistentDomain(forName: secondSuite) }
+        let root = directory.appendingPathComponent("callback-cloud", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let folderController = AutoBackupController(
+            manager: manager, defaults: secondDefaults,
+            onExternalBackupSucceeded: { callbackCount += 1 }
+        )
+        try folderController.setFolder(root)
+        await folderController.setEnabled(true)
+        XCTAssertEqual(callbackCount, 1)
+    }
+
+    @MainActor
+    func testExternalFolderAccessFailureDoesNotRecordAnIndependentBackup() async throws {
+        let suite = "AutoBackupFolderFailure-\(UUID().uuidString)"
+        let failureDefaults = UserDefaults(suiteName: suite)!
+        defer { failureDefaults.removePersistentDomain(forName: suite) }
+        let root = directory.appendingPathComponent("broken-folder", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let selector = AutoBackupController(manager: manager, defaults: failureDefaults)
+        try selector.setFolder(root)
+
+        var preferences = AutoBackupPreferencesStore.load(from: failureDefaults)
+        preferences.folderBookmark = Data([0x00, 0x01, 0x02])
+        preferences.isEnabled = true
+        AutoBackupPreferencesStore.save(preferences, to: failureDefaults)
+
+        var callbackCount = 0
+        let controller = AutoBackupController(
+            manager: manager, defaults: failureDefaults,
+            onExternalBackupSucceeded: { callbackCount += 1 }
+        )
+        let didWrite = await controller.backupNow()
+        XCTAssertFalse(didWrite)
+        XCTAssertNotNil(controller.lastErrorMessage)
+        XCTAssertEqual(callbackCount, 0, "a failed folder write must never count as a backup")
+    }
+
     func testRetentionRemovesOnlyOlderAppBackups() throws {
         let local = directory.appendingPathComponent("retention", isDirectory: true)
         try FileManager.default.createDirectory(at: local, withIntermediateDirectories: true)

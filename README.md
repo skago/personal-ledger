@@ -1,20 +1,20 @@
 # 账页 / Ledger
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](docs/product/PRODUCT.md) and [engineering audit](docs/product/ENGINEERING-AUDIT.md).
+> **P0–P2 were implemented for 1.8.7: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](docs/product/P2-DATA-SAFETY.md), [product charter](docs/product/PRODUCT.md) and [engineering audit](docs/product/ENGINEERING-AUDIT.md).
 
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 
 [简体中文](README.zh-CN.md) · [Privacy Policy](docs/privacy/index.md) · [Support](docs/support/index.md) · [App Store submission pack](docs/app-store/README.md) · [Release audit](docs/product/RELEASE.md) · [Changelog](CHANGELOG.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-> **Release status (2026-12-20): not yet available.** This is the **1.8.6 (Build 19)** release candidate, database schema v7. There is no public App Store or TestFlight listing yet, so there is no download link below. The repository, Xcode project and target are still named `Personal Ledger`; the user-visible app name is 账页 / Ledger.
+> **Release status (2026-12-20): not yet available.** This is the **1.8.7 (Build 20)** release candidate, database schema v7. There is no public App Store or TestFlight listing yet, so there is no download link below. The repository, Xcode project and target are still named `Personal Ledger`; the user-visible app name is 账页 / Ledger.
 
 <p align="center">
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="Ledger 1.8.6 home screen"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="Ledger 1.8.6 one-page quick entry"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="Ledger 1.8.6 category pie chart"></a>
 </p>
-<p align="center"><sub>Current V1.8.6 UI · iPhone 17 Pro simulator · isolated demo data · <a href="docs/screenshots/app-store/">all screenshots</a></sub></p>
+<p align="center"><sub>Current UI · iPhone 17 Pro simulator · isolated demo data · <a href="docs/screenshots/app-store/">all screenshots</a> · <a href="docs/screenshots/p2-data-safety/">P2 data screens</a></sub></p>
 
 ## Why local-first
 
@@ -33,6 +33,9 @@ App Lock (Face ID / Touch ID / device passcode) is an iOS-authenticated UI gate,
 - **Search** — keyword, type, category, tag and amount bounds; filter state survives detail navigation; paginated results.
 - **Multi-currency** — ISO 4217 transaction currencies, per-currency decimal places, manual exchange-rate snapshots, saved rates, explicitly unconverted amounts and base-currency changes (schema v7). **Transaction-currency input is hidden by default**; enable it under Me → Currency & rates → “Show transaction currency when recording”. Until then new entries use the base currency.
 - **Data and backup (free)** — full JSON export and full-replace restore; custom scoped backups and selective merge (same-ID rows skipped by default, with optional overwrite); `.plbackup` compressed snapshot restore. A full backup includes categories, tags, favourite configuration, settings, rates and category icons. Scope merge requires the same base currency and schema v7 backups, and resolves duplicates by transaction ID.
+- **Safety copies and rollback (1.8.7)** — restore or import first writes a new safety copy; Data Management → Safety copies lists them with size, readable count, date range and details, and supports export, restore-from-copy and confirmed deletion. Corrupt files are isolated; old copies are never auto-deleted. Safety copies live only in this app sandbox and are not an independent backup.
+- **CSV export / import (1.8.7, free)** — export keeps original / base amounts, currencies, historical rate snapshot and unconverted state; import offers field mapping, explicit default-currency confirmation, row-numbered errors, preview counts, certain-vs-suspected duplicate control, preserved record IDs, a pre-import safety copy and one atomic transaction. CSV is for readable migration, not a full application backup.
+- **In-app backup reminder (1.8.7)** — a non-blocking Data Management card only, default 30 days (7 / 30 / 90 / off), 7-day snooze, direct export button. Local snapshots, CSV, scoped backups and safety copies do not count; no notification permission or remote push is requested.
 - **Automatic backup (free)** — optional compressed snapshots to this device, iCloud Drive or another folder chosen with the system Files picker; retain the latest 5 / 10 / 20; coalesced saves and a manual “Back Up Now”. These are snapshots, not multi-device sync.
 - **App Lock** — require Face ID, Touch ID or the device passcode when opening the app; lock immediately or after 1 / 5 minutes in the background; cover ledger content in the App Switcher. This is not an app-specific PIN and does not encrypt the database.
 - **Language** — switch the interface between Simplified Chinese and English immediately; dates and numbers follow the locale. User data (including seeded category names) is not machine-translated.
@@ -48,9 +51,9 @@ App Lock (Face ID / Touch ID / device passcode) is an iOS-authenticated UI gate,
 | GitHub Releases | Records version notes and tags; does not distribute an installable iOS build. Build from source in Xcode. |
 | Source | [github.com/skago/personal-ledger](https://github.com/skago/personal-ledger) |
 
-Current version: **1.8.6 (Build 19)**. Per the owner decision, V1.8.6 removes the unapproved v1.8.5 payment gates: all current features are free. Pro keeps the one-time model and StoreKit infrastructure, but there is no approved Pro-only benefit yet, so Pro is not for sale. See the [changelog](CHANGELOG.md).
+Current version: **1.8.7 (Build 20)**. 1.8.7 adds safety-copy rollback, multi-currency CSV export / import and the in-app backup reminder on the 1.8.6 free baseline. All current features remain free; Pro is kept for a future approved benefit and is not for sale. See the [changelog](CHANGELOG.md).
 
-> Device/store status: before this round, v1.8.3 (Build 16) was installed over the previous build on a physical iPhone 15 Pro and its version, ledger and crash logs were checked. A read-only recheck on 2026-12-20 found the device still on v1.8.3 (16); the copied `ledger.sqlite` still had 9,059 transactions / 163 categories and SHA-256 `39c753bc…728319`. Nothing wrote to the real ledger, and the temporary copy was deleted after checking. **Physical-device 1.8.6 acceptance has not been done**; the recent device acceptance did not include full UI automation, and real App Store Connect / StoreKit Sandbox purchases are **not verified**. The simulator regression baseline is below.
+> Device/store status: before this round, v1.8.3 (Build 16) was installed over the previous build on a physical iPhone 15 Pro and its version, ledger and crash logs were checked. A read-only recheck on 2026-12-20 found the device still on v1.8.3 (16); the copied `ledger.sqlite` still had 9,059 transactions / 163 categories and SHA-256 `39c753bc…728319`. Nothing wrote to the real ledger, and the temporary copy was deleted after checking. **Physical-device 1.8.7 acceptance has not been done**; the recent device acceptance did not include full UI automation, and real App Store Connect / StoreKit Sandbox purchases are **not verified**. The simulator regression baseline is below.
 
 ## Requirements and build
 

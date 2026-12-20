@@ -64,6 +64,13 @@ enum BackupMergeService {
     @discardableResult
     static func merge(backup: LedgerBackup, scope: BackupExportScope,
                       policy: BackupMergePolicy, manager: DatabaseManager) throws -> RestoreResult {
+        try LocalDataOperationGate.run {
+            try mergeWithoutGate(backup: backup, scope: scope, policy: policy, manager: manager)
+        }
+    }
+
+    private static func mergeWithoutGate(backup: LedgerBackup, scope: BackupExportScope,
+                                         policy: BackupMergePolicy, manager: DatabaseManager) throws -> RestoreResult {
         try BackupService.validate(backup)
         guard backup.schemaVersion == Migrations.currentSchemaVersion else {
             throw LedgerError.file("选择性合并只支持当前 schema v7 的备份；更旧的备份请使用完整替换升级数据。")

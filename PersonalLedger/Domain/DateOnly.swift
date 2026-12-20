@@ -263,4 +263,22 @@ enum DateDisplay {
         formatter.timeStyle = .short
         return formatter.string(from: date)
     }
+
+    /// Localized date + time for a Date value (used by safety-copy metadata
+    /// and backup-reminder text). The backup file values still remain ISO text.
+    static func dateTime(_ date: Date) -> String {
+        if isChinese {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "zh_CN")
+            formatter.timeZone = .current
+            formatter.dateFormat = "yyyy年M月d日 HH:mm"
+            return formatter.string(from: date)
+        }
+        let formatter = DateFormatter()
+        formatter.locale = L10n.locale
+        formatter.timeZone = .current
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
 }

@@ -1,15 +1,16 @@
 # 文档
 
-> **P0/P1 已按负责人 2026-12-20 决定实施（1.8.6）：现有功能全部免费；Pro 暂未开放购买。** 详见[产品章程](product/PRODUCT.md)与[工程差异审计](product/ENGINEERING-AUDIT.md)。
+> **P0–P2 已实施，当前为 1.8.7：现有功能全部免费；Pro 暂未开放购买。** 详见 [P2 数据安全报告](product/P2-DATA-SAFETY.md)、[产品章程](product/PRODUCT.md)与[工程差异审计](product/ENGINEERING-AUDIT.md)。
 
 > [English](README.md) · **简体中文**
 
-- [产品规划（负责人决定已记录，P0/P1 已实施）](product/PRODUCT.md)：产品章程、商业模式、品牌、P0–P8 路线图、发布审计、运营与工程差异审计。
+- [产品规划（负责人决定已记录，P0–P2 已实施）](product/PRODUCT.md)：产品章程、商业模式、品牌、P0–P8 路线图、发布审计、运营与工程差异审计。
+- [P2 数据安全交付报告](product/P2-DATA-SAFETY.md) · [P2 数据界面截图](screenshots/p2-data-safety/)
 - [公开隐私政策](privacy/zh-Hans/index.md) · [公开支持页面](support/zh-Hans/index.md)
 - [App Store 提交材料](app-store/README.zh-CN.md)
-- [当前发布审计（1.8.6 P1 后）](product/RELEASE.md) · [v1.8.5 历史发布清单](release-checklist-v1.8.5.zh-CN.md)
+- [当前发布审计（1.8.7 P2 后）](product/RELEASE.md) · [v1.8.5 历史发布清单](release-checklist-v1.8.5.zh-CN.md)
 - [推广素材包](marketing/README.zh-CN.md)
-- [V1.8.5 当前截图（1.8.6 尚未重截）](screenshots/app-store/) · [V1.3 历史动图](screenshots/feature-tour.gif)
+- [当前 App Store 截图（1.8.6 UI；P2 数据界面另列）](screenshots/app-store/) · [P2 数据界面截图](screenshots/p2-data-safety/) · [V1.3 历史动图](screenshots/feature-tour.gif)
 - [自动备份与应用锁](auto-backup-and-app-lock.zh-CN.md)
 - [自定义备份与合并恢复](custom-backup-and-merge-restore.zh-CN.md)
 - [V1.6 性能与用户体验优化报告](performance-and-ux-report-v1.6.zh-CN.md)

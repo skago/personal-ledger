@@ -148,4 +148,36 @@ enum CSVCodec {
         }
         return "\"\(raw.replacingOccurrences(of: "\"", with: "\"\""))\""
     }
+
+    /// Spreadsheet programs may evaluate a text cell as a formula when it
+    /// starts with = + - @ (optionally after spaces) or with a tab / CR / LF.
+    /// Prefix one apostrophe for such user text and for user text that already
+    /// starts with an apostrophe. `restoreSpreadsheetText` reverses exactly
+    /// this convention, so exported and re-imported notes keep their text.
+    static func escapeSpreadsheetText(_ raw: String) -> String {
+        if raw.hasPrefix("'") { return "'" + raw }
+        if isSpreadsheetDangerous(raw) { return "'" + raw }
+        return raw
+    }
+
+    /// Reverses `escapeSpreadsheetText`. Values from other applications that
+    /// start with a literal apostrophe are preserved unless they look like
+    /// this app's spreadsheet protection around a dangerous prefix.
+    static func restoreSpreadsheetText(_ raw: String) -> String {
+        if raw.hasPrefix("''") { return String(raw.dropFirst()) }
+        if raw.hasPrefix("'") {
+            let remainder = String(raw.dropFirst())
+            if isSpreadsheetDangerous(remainder) { return remainder }
+        }
+        return raw
+    }
+
+    static func isSpreadsheetDangerous(_ raw: String) -> Bool {
+        if let first = raw.first, first == "\t" || first == "\r" || first == "\n" {
+            return true
+        }
+        let withoutLeadingSpaces = raw.drop(while: { $0 == " " || $0 == "\t" })
+        guard let first = withoutLeadingSpaces.first else { return false }
+        return first == "=" || first == "+" || first == "-" || first == "@"
+    }
 }

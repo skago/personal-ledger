@@ -518,13 +518,12 @@ struct AnalyticsView: View {
                 .foregroundStyle(.tertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("analytics.category.shareNote")
-            if categoryScope == nil && categoryChartStyle == .pie {
-                HStack(spacing: 14) {
-                    categoryLegendDot(title: "收入", type: .income)
-                    categoryLegendDot(title: "支出", type: .expense)
-                    Spacer(minLength: 0)
-                }
-                .accessibilityIdentifier("analytics.category.legend")
+            if categoryScope == nil {
+                Text("色块按分类区分，不表示收入或支出。")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityIdentifier("analytics.category.legend")
             }
 
             if categoryStats.isEmpty {
@@ -557,17 +556,6 @@ struct AnalyticsView: View {
             return "支出分类占比 = 分类金额 ÷ 当前时间范围的总支出。"
         case .income?:
             return "收入分类占比 = 分类金额 ÷ 当前时间范围的总收入。"
-        }
-    }
-
-    private func categoryLegendDot(title: String, type: TransactionType) -> some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(type.tint)
-                .frame(width: 8, height: 8)
-            Text(L10n.localized(title))
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
         }
     }
 
@@ -659,8 +647,11 @@ struct AnalyticsView: View {
         Double(categoryStats.reduce(Int64(0)) { $0 + $1.breakdown.amountMinor })
     }
 
-    private func chartColor(_ stat: AnalyticsCategoryStat) -> Color {
-        categoryScope == nil ? stat.type.tint : Color(hex: stat.breakdown.color)
+    private var categoryChartColors: [String: Color] {
+        let preferences = categoryStats.map {
+            CategoryChartColorPolicy.Preference(id: $0.id, color: $0.breakdown.color)
+        }
+        return CategoryChartColorPolicy.assignments(for: preferences).mapValues { Color(hex: $0) }
     }
 
     /// Put the center of the largest slice under the fixed bottom pointer.
@@ -673,6 +664,7 @@ struct AnalyticsView: View {
     private var categoryPieSlices: [CategoryPieSlice] {
         let total = categoryPieTotalAmount
         guard total > 0 else { return [] }
+        let colors = categoryChartColors
         var cursor = -90 + defaultPieRotationDegrees + pieRotationOffsetDegrees
         return categoryStats.map { stat in
             let span = 360 * Double(stat.breakdown.amountMinor) / total
@@ -681,7 +673,7 @@ struct AnalyticsView: View {
                 id: stat.id,
                 startAngle: cursor + gap,
                 endAngle: cursor + span - gap,
-                color: chartColor(stat)
+                color: colors[stat.id] ?? Color(hex: stat.breakdown.color)
             )
             cursor += span
             return slice
@@ -791,7 +783,7 @@ struct AnalyticsView: View {
     }
 
     private func categoryPieSelectionSummary(_ stat: AnalyticsCategoryStat) -> some View {
-        let tint = chartColor(stat)
+        let tint = categoryChartColors[stat.id] ?? Color(hex: stat.breakdown.color)
         return VStack(spacing: 10) {
             Text(Money.percentage(stat.share))
                 .font(.title3.weight(.semibold))
@@ -827,6 +819,7 @@ struct AnalyticsView: View {
 
     private var categoryBarRanking: some View {
         let maximum = max(1, categoryStats.map(\.breakdown.amountMinor).max() ?? 1)
+        let colors = categoryChartColors
         return VStack(alignment: .leading, spacing: 4) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(L10n.localized(categoryScope == nil ? "总发生额" : "总\(categoryScope!.title)"))
@@ -840,7 +833,8 @@ struct AnalyticsView: View {
             .accessibilityIdentifier("analytics.chart.barTotal")
             VStack(spacing: 0) {
                 ForEach(categoryStats) { stat in
-                    categoryBarRow(stat, maximum: maximum)
+                    categoryBarRow(stat, maximum: maximum,
+                                   tint: colors[stat.id] ?? Color(hex: stat.breakdown.color))
                     if stat.id != categoryStats.last?.id {
                         Divider().padding(.leading, 46)
                     }
@@ -851,9 +845,8 @@ struct AnalyticsView: View {
         .accessibilityIdentifier("analytics.chart.barView")
     }
 
-    private func categoryBarRow(_ stat: AnalyticsCategoryStat, maximum: Int64) -> some View {
+    private func categoryBarRow(_ stat: AnalyticsCategoryStat, maximum: Int64, tint: Color) -> some View {
         let category = stat.breakdown
-        let tint = Color(hex: category.color)
         let ratio = CGFloat(Double(category.amountMinor) / Double(maximum))
         return Button {
             drill(stat)

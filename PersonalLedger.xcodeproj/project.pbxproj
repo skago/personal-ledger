@@ -12,6 +12,7 @@
 		0310FF67D0044EA906021D98 /* CategoryRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92DD66EFBC79FDC4D1F9ACE /* CategoryRepository.swift */; };
 		04F577BA9EF910569129C542 /* CategoryDeletionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC1E5350C6C479E42E6CA2E /* CategoryDeletionViews.swift */; };
 		0760E3FC58C9B3F040CC8945 /* UXV12Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F4918CABE35380E3F5C8570 /* UXV12Tests.swift */; };
+		089EF5683F33878C83E9D9AB /* CategoryChartColorPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6392F9B0147E19EA8F75237 /* CategoryChartColorPolicyTests.swift */; };
 		0A52420D279EA06AAA720E68 /* EntryFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21515A34FD6CA071749801D8 /* EntryFlowView.swift */; };
 		0C1D4902C2233455265E92A1 /* Migrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45709D624421FE9733AB503 /* Migrations.swift */; };
 		0DFDA2526F986328BB1C6EB4 /* CoreDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA3BB7FB22793E996EA69E27 /* CoreDomainTests.swift */; };
@@ -78,6 +79,7 @@
 		AA0546C5C2E71B4A576F7881 /* UnconvertedCurrencySummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57786997506B682689392B1 /* UnconvertedCurrencySummary.swift */; };
 		AB7B384FB74AC5920748DD6A /* ManageHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02E0BA703AFCB3208611E9C7 /* ManageHomeView.swift */; };
 		ABC0FFB1B142E1C7BCC0A83F /* import-valid.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 7BFC0248224BD831B524487B /* import-valid.xlsx */; };
+		ABD00DB479CFA9EA772D4A3A /* CategoryChartColorPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 775E1F34EED7FF3021FC6D5F /* CategoryChartColorPolicy.swift */; };
 		AD090B08D5D9B0AC90F645A1 /* UXBatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95BE99AB8A2B239AFD277FC0 /* UXBatchTests.swift */; };
 		AF7D8CB6B4FB0E3BDEB28FFF /* SettingsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2983EF5857FB04B4EB025B50 /* SettingsViews.swift */; };
 		AFE4764093DA52784808A9BF /* UXV13Batch1Tests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60B21CB6EEE6F4F0BB0CCA96 /* UXV13Batch1Tests.swift */; };
@@ -190,6 +192,7 @@
 		6F059D39C5A79EA4EBC06DA2 /* PersonalLedgerPerformanceUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalLedgerPerformanceUITests.swift; sourceTree = "<group>"; };
 		74BC992F7AF14760815C33B4 /* BackupScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupScope.swift; sourceTree = "<group>"; };
 		74CAA3432037C0D0CF1DAB24 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		775E1F34EED7FF3021FC6D5F /* CategoryChartColorPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryChartColorPolicy.swift; sourceTree = "<group>"; };
 		791B4283661C89A6963BBBA9 /* ManageMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManageMetrics.swift; sourceTree = "<group>"; };
 		7A05A90B944A0B64D0D78FA7 /* TagRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagRepository.swift; sourceTree = "<group>"; };
 		7A4ADB043E7F131E07690FE2 /* LocalizationFallback.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = LocalizationFallback.json; sourceTree = "<group>"; };
@@ -249,6 +252,7 @@
 		E6EEA3ACFE6D70C1E1795664 /* CategoryEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryEditorView.swift; sourceTree = "<group>"; };
 		F19DD246EA7EFEDF1BB351C9 /* CurrencySettingsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencySettingsViews.swift; sourceTree = "<group>"; };
 		F57786997506B682689392B1 /* UnconvertedCurrencySummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnconvertedCurrencySummary.swift; sourceTree = "<group>"; };
+		F6392F9B0147E19EA8F75237 /* CategoryChartColorPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryChartColorPolicyTests.swift; sourceTree = "<group>"; };
 		F70CCAEDEACDAD5423FFFEB0 /* PersonalLedgerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PersonalLedgerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F7208F8BE16D92F0879B881E /* CategoryPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryPickerView.swift; sourceTree = "<group>"; };
 		F738A0B0C9DEB074038E4C02 /* CurrencyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurrencyModels.swift; sourceTree = "<group>"; };
@@ -405,6 +409,7 @@
 				1B775FBCCDD1BDC9EB993A38 /* AppLanguage.swift */,
 				74BC992F7AF14760815C33B4 /* BackupScope.swift */,
 				DECD71A8EF2F0CCA3A3B59AA /* CalculatorEngine.swift */,
+				775E1F34EED7FF3021FC6D5F /* CategoryChartColorPolicy.swift */,
 				F738A0B0C9DEB074038E4C02 /* CurrencyModels.swift */,
 				13CA031B7BC43D70222AFDB2 /* DateOnly.swift */,
 				CA13A2C2B5F766DB2FF22D4B /* EntryCurrencyPreference.swift */,
@@ -452,6 +457,7 @@
 				8F4CBB33FD29FE93A7B711B1 /* AutoBackupAndAppLockTests.swift */,
 				193B89AAFF2972A86E406A23 /* BackupScopeV15Tests.swift */,
 				C033A0D750EFFEB5F0C31EFE /* BackupTests.swift */,
+				F6392F9B0147E19EA8F75237 /* CategoryChartColorPolicyTests.swift */,
 				BA3BB7FB22793E996EA69E27 /* CoreDomainTests.swift */,
 				2690BD304D11ADF63B5F9601 /* FrequentConfigTests.swift */,
 				E3B3537BEDA15E8AA355FC31 /* ImportTests.swift */,
@@ -714,6 +720,7 @@
 				E84CD6572B2F004A0CF028CA /* AutoBackupAndAppLockTests.swift in Sources */,
 				34AB0E57D8C48EB90B7A4B74 /* BackupScopeV15Tests.swift in Sources */,
 				0E74B78FD4D359F871169C36 /* BackupTests.swift in Sources */,
+				089EF5683F33878C83E9D9AB /* CategoryChartColorPolicyTests.swift in Sources */,
 				0DFDA2526F986328BB1C6EB4 /* CoreDomainTests.swift in Sources */,
 				788AA64D1182D694E78A47A9 /* FrequentConfigTests.swift in Sources */,
 				85004B807A9165ACA3FE60F0 /* ImportTests.swift in Sources */,
@@ -755,6 +762,7 @@
 				1CB83AA1439026EE0DA719D8 /* BackupService.swift in Sources */,
 				FE24EA3086D1B2D34A567869 /* CSVExportService.swift in Sources */,
 				C44030C33ABE5293F191AC1E /* CalculatorEngine.swift in Sources */,
+				ABD00DB479CFA9EA772D4A3A /* CategoryChartColorPolicy.swift in Sources */,
 				04F577BA9EF910569129C542 /* CategoryDeletionViews.swift in Sources */,
 				2431A771F54DB9017231537C /* CategoryEditorView.swift in Sources */,
 				CCAA243A47A11BD3F68D2A83 /* CategoryIcon.swift in Sources */,
@@ -891,7 +899,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -899,7 +907,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.2;
+				MARKETING_VERSION = 1.8.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;
@@ -1018,7 +1026,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 15;
+				CURRENT_PROJECT_VERSION = 16;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1026,7 +1034,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.2;
+				MARKETING_VERSION = 1.8.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;

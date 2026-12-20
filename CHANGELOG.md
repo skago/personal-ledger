@@ -6,6 +6,12 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.3 — 2026-12-20
+
+- Category-chart colors now identify categories rather than the two income/expense types. Each category prefers its configured color; collisions in the current chart get unused entries from a fixed categorical fallback palette, with golden-angle generation only after the palette is exhausted.
+- The same color assignment drives the pie slices, bar progress bars and selected-category percentage pill for the current scope and hierarchy level. The old income/expense color legend is replaced by a note that colors distinguish categories only.
+- Added 3 unit tests for preferred colors, collision resolution, large category sets and deterministic assignment. Full suite: 108 unit + 46 UI tests.
+
 ## 1.8.2 — 2026-12-20
 
 - Pie and bar category statistics now follow the supplied 随手记 screen recording. The pie is a genuinely rotatable ring: the center stays on 总计/total, a fixed six-o'clock pointer selects the slice, and the area below shows the colored percentage pill plus that category's name, amount and chevron for drilldown. The duplicate category list is gone from pie mode.

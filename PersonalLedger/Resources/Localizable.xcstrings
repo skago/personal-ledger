@@ -9180,6 +9180,26 @@
           }
         }
       }
+    },
+    "总计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total"
+          }
+        }
+      }
+    },
+    "色块按分类区分，不表示收入或支出。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colors distinguish categories; they do not encode income or expense."
+          }
+        }
+      }
     }
   },
   "version": "1.3"

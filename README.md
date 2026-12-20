@@ -89,7 +89,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-Simulator full UI tests have long used iPhone 17 Pro (iOS 26.5) and unit tests use iPhone 17 (iOS 26.2). `.github/workflows/ci.yml` runs `xcodegen generate` and the unit suite on push/PR. The hosted run on 2026-12-20 (Xcode 26.6, iOS 26.2 simulator, `-testLanguage zh-Hans -testRegion CN`) passed 110 tests: <https://github.com/skago/personal-ledger/actions/runs/50580609384>. Real-device UI testing also requires enabling UI Automation in iPhone Settings → Developer and keeping the device unlocked. Earlier attempts hit XCTest runner handshake code 74 / auto-lock, so simulator results are not presented as physical-device UI verification.
+Simulator full UI tests have long used iPhone 17 Pro (iOS 26.5) and unit tests use iPhone 17 (iOS 26.2). `.github/workflows/ci.yml` runs `xcodegen generate` and the unit suite on push/PR. The hosted run on 2026-12-20 (Xcode 26.6, iOS 26.2 simulator, `-testLanguage zh-Hans -testRegion CN`) passed 110 tests: <https://github.com/skago/personal-ledger/actions/runs/50591263475>. Real-device UI testing also requires enabling UI Automation in iPhone Settings → Developer and keeping the device unlocked. Earlier attempts hit XCTest runner handshake code 74 / auto-lock, so simulator results are not presented as physical-device UI verification.
 
 ## Technical structure
 

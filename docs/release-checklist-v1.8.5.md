@@ -15,7 +15,7 @@ Legend: **Done** = repository change with a reviewable result; **Owner action** 
 - [x] Version **1.8.5 (Build 18)** and bilingual CHANGELOG entry; schema remains v7. `v1.8.3` / `v1.8.4` commits and tags unchanged.
 - [x] GitHub Actions unit-test CI (XcodeGen + iOS 26.2 simulator + `PersonalLedgerTests`) configured; the 1.8.5 hosted result is recorded at the end. The workflow pins `-testLanguage zh-Hans -testRegion CN` and prefers iOS 26.2 (the default-English locale and the iOS 26.5 simulator xcodebuild StoreKit-config regression previously failed the suite).
 - [x] GitHub Pages is enabled and built (`docs/_config.yml`, `docs/_layouts/default.html`, `docs/privacy/`, `docs/support/`, `docs/index.md`): on 2026-12-20 the landing page and the English / Chinese privacy and support pages all returned 200; the internal link check passed. They can be entered in App Store Connect.
-- [x] main pushed to origin; the historical `v1.8.3` tag and the new `v1.8.5` tag are pushed; a [GitHub Release v1.8.5](https://github.com/skago/personal-ledger/releases/tag/v1.8.5) exists; repository description / homepage / topics are updated. Social preview has no public API and still needs a manual upload (B7).
+- [x] main pushed to origin; the historical `v1.8.3` / `v1.8.4` tags and the new `v1.8.5` tag are pushed; a [GitHub Release v1.8.5](https://github.com/skago/personal-ledger/releases/tag/v1.8.5) exists; repository description / homepage / topics are updated. Social preview has no public API and still needs a manual upload (B7).
 
 ### Local verification record
 
@@ -124,7 +124,8 @@ shasum -a 256 ./ledger-readonly-before/ledger.sqlite
 
 ## D. Delivery record (update before each release)
 
-- Version / build **1.8.5 (18)**; the planned tag is `v1.8.5`; `v1.8.4` / `v1.8.3` stay at their original commits.
+- Version / build **1.8.5 (18)**; the `v1.8.5` tag is pushed and a GitHub Release exists; `v1.8.4` / `v1.8.3` stay at their original commits.
+- Hosted CI on 2026-12-20: **110 unit tests passed**: <https://github.com/skago/personal-ledger/actions/runs/50591263475>.
 - Push state: see `git log --decorate -3` and `git show-ref --tags`. No force push or history tag move was performed.
 - Local unit-test log: `.build/verify-v185-unit.log`; final full UI log: `.build/verify-v185-ui.log` (results recorded in the final delivery message).
 - Unfinished external work: whatever remains unchecked in B. **This executable checklist is not a submitted app review.**

@@ -88,7 +88,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-模拟器全量 UI 测试长期使用 iPhone 17 Pro（iOS 26.5），单元测试使用 iPhone 17（iOS 26.2）。`.github/workflows/ci.yml` 在 push / PR 时运行 `xcodegen generate` 和单元测试；2026-12-20 的 GitHub 托管运行（Xcode 26.6，iOS 26.2 模拟器，`-testLanguage zh-Hans -testRegion CN`）110 项通过：<https://github.com/skago/personal-ledger/actions/runs/50580609384>。真机 UI 测试还需要 iPhone「设置 → 开发者 → 启用 UI 自动化」并保持解锁；此前多次遇到 XCTest runner 握手 code 74 / 自动锁屏，因此不能把模拟器结果当成真机 UI 已验证。
+模拟器全量 UI 测试长期使用 iPhone 17 Pro（iOS 26.5），单元测试使用 iPhone 17（iOS 26.2）。`.github/workflows/ci.yml` 在 push / PR 时运行 `xcodegen generate` 和单元测试；2026-12-20 的 GitHub 托管运行（Xcode 26.6，iOS 26.2 模拟器，`-testLanguage zh-Hans -testRegion CN`）110 项通过：<https://github.com/skago/personal-ledger/actions/runs/50591263475>。真机 UI 测试还需要 iPhone「设置 → 开发者 → 启用 UI 自动化」并保持解锁；此前多次遇到 XCTest runner 握手 code 74 / 自动锁屏，因此不能把模拟器结果当成真机 UI 已验证。
 
 ## 技术结构
 

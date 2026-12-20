@@ -15,7 +15,7 @@
 - [x] 版本号 **1.8.5 (Build 18)**，schema v7；CHANGELOG 中英文更新。`v1.8.3` / `v1.8.4` 的 commit/tag 保持不变。
 - [x] GitHub Actions 单元测试 CI（XcodeGen + iOS 26.2 模拟器 + `PersonalLedgerTests`）已配置；本轮 1.8.5 的 hosted 结果见文末交付记录。工作流固定 `-testLanguage zh-Hans -testRegion CN` 并优先 iOS 26.2（英语默认 locale 与 iOS 26.5 模拟器的 xcodebuild StoreKit 配置回退曾导致测试失败）。
 - [x] GitHub Pages 已启用并构建成功（`docs/_config.yml`、`docs/_layouts/default.html`、`docs/privacy/`、`docs/support/`、`docs/index.md`）：2026-12-20 首页、英文 / 中文隐私政策、英文 / 中文支持页五个 URL 均返回 200；站内链接检查通过。可以填写到 App Store Connect。
-- [x] main 已推送到 origin；历史 `v1.8.3` 与新的 `v1.8.5` tag 已推送；[GitHub Release v1.8.5](https://github.com/skago/personal-ledger/releases/tag/v1.8.5) 已创建；仓库 description / homepage / topics 已更新。Social preview 无公开 API，仍需你手动上传（见 B7）。
+- [x] main 已推送到 origin；`v1.8.3` / `v1.8.4` 历史 tag 与新的 `v1.8.5` tag 已推送；[GitHub Release v1.8.5](https://github.com/skago/personal-ledger/releases/tag/v1.8.5) 已创建；仓库 description / homepage / topics 已更新。Social preview 无公开 API，仍需你手动上传（见 B7）。
 
 ### 本地验证记录
 
@@ -124,7 +124,8 @@ shasum -a 256 ./ledger-readonly-before/ledger.sqlite
 
 ## D. 交付记录（每次发布前更新）
 
-- 版本 / 构建：**1.8.5 (18)**；tag 计划为 `v1.8.5`；保留 `v1.8.4` / `v1.8.3` 在原提交。
+- 版本 / 构建：**1.8.5 (18)**；`v1.8.5` tag 已推送，GitHub Release 已创建；保留 `v1.8.4` / `v1.8.3` 在原提交。
+- 2026-12-20 托管 CI：**110 个单元测试通过**：<https://github.com/skago/personal-ledger/actions/runs/50591263475>。
 - 提交与推送：见 `git log --decorate -3`、`git show-ref --tags`；本次没有 force push / 改历史 tag。
 - 本地单元测试日志：`.build/verify-v185-unit.log`；UI 最终全量：`.build/verify-v185-ui.log`（结果在最终交付消息中补记）。
 - 未完成的外部项：以 B 部分的未勾选状态为准。**不要把这一份“可执行清单”理解为已经提交审核。**

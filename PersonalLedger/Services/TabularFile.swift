@@ -113,6 +113,7 @@ enum CSVCodec {
             case unterminatedQuote
             case quoteInUnquotedField
             case invalidCharacterAfterClosingQuote
+            case inconsistentFieldCount
         }
 
         let kind: Kind
@@ -121,6 +122,18 @@ enum CSVCodec {
         /// 1-based physical file line where the problem begins.
         let physicalLine: Int
         let detail: String
+        let expectedColumnCount: Int?
+        let actualColumnCount: Int?
+
+        init(kind: Kind, recordNumber: Int, physicalLine: Int, detail: String,
+             expectedColumnCount: Int? = nil, actualColumnCount: Int? = nil) {
+            self.kind = kind
+            self.recordNumber = recordNumber
+            self.physicalLine = physicalLine
+            self.detail = detail
+            self.expectedColumnCount = expectedColumnCount
+            self.actualColumnCount = actualColumnCount
+        }
 
         var errorDescription: String? { detail }
     }
@@ -136,11 +149,13 @@ enum CSVCodec {
         let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")
         var rows: [[String]] = []
+        var rowStartLines: [Int] = []
         var row: [String] = []
         var field = ""
         var inQuotes = false
         var justClosedQuote = false
         var quoteStartLine = 1
+        var recordStartLine = 1
         var line = 1
         var index = normalized.startIndex
         let end = normalized.endIndex
@@ -180,9 +195,11 @@ enum CSVCodec {
                     row.append(field)
                     field = ""
                     rows.append(row)
+                    rowStartLines.append(recordStartLine)
                     row = []
                     justClosedQuote = false
                     line += 1
+                    recordStartLine = line
                     index = normalized.index(after: index)
                     continue
                 }
@@ -214,8 +231,10 @@ enum CSVCodec {
                 row.append(field)
                 field = ""
                 rows.append(row)
+                rowStartLines.append(recordStartLine)
                 row = []
                 line += 1
+                recordStartLine = line
             } else {
                 field.append(character)
             }
@@ -232,11 +251,34 @@ enum CSVCodec {
         if !field.isEmpty || !row.isEmpty || justClosedQuote {
             row.append(field)
             rows.append(row)
+            rowStartLines.append(recordStartLine)
         }
         // A final line ending produces no extra empty row above. Drop wholly empty
         // trailing rows left by some spreadsheet exporters.
         while let last = rows.last, last.allSatisfy({ $0.trimmed.isEmpty }) {
             rows.removeLast()
+            rowStartLines.removeLast()
+        }
+        // File-level guard before TabularFile.make normalizes rectangles. A
+        // header/data width mismatch is exactly how an unquoted comma in an
+        // amount becomes a plausible-looking wrong amount. Reject the whole
+        // file instead of padding/generating extra columns.
+        if let headerIndex = rows.firstIndex(where: { !$0.allSatisfy({ $0.trimmed.isEmpty }) }) {
+            let expected = rows[headerIndex].count
+            for index in (headerIndex + 1)..<rows.count {
+                let current = rows[index]
+                if current.allSatisfy({ $0.trimmed.isEmpty }) { continue }
+                guard current.count == expected else {
+                    let recordNumber = index + 1
+                    let lineNumber = rowStartLines[index]
+                    throw ParseError(
+                        kind: .inconsistentFieldCount,
+                        recordNumber: recordNumber, physicalLine: lineNumber,
+                        detail: "CSV 文件第 \(recordNumber) 个逻辑记录（第 \(lineNumber) 个物理行）有 \(current.count) 列，但表头有 \(expected) 列。字段数量不一致可能让金额、币种或备注错位；请给包含逗号的字段加双引号，或修正分隔符。已停止导入，未写入任何账单。",
+                        expectedColumnCount: expected, actualColumnCount: current.count
+                    )
+                }
+            }
         }
         return rows
     }

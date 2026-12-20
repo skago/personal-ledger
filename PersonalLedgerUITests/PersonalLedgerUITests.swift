@@ -6,7 +6,8 @@ final class PersonalLedgerUITests: XCTestCase {
     }
 
     private func launch(seedDemo: Bool = true, reset: Bool = true,
-                        seedSafetyBackup: Bool = false) -> XCUIApplication {
+                        seedSafetyBackup: Bool = false,
+                        seedImportReview: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         var arguments = [
             "-uiTesting", "YES",
@@ -16,6 +17,7 @@ final class PersonalLedgerUITests: XCTestCase {
             "-AppleLocale", "zh_CN"
         ]
         if seedSafetyBackup { arguments += ["-seedSafetyBackup", "YES"] }
+        if seedImportReview { arguments += ["-seedImportReview", "YES"] }
         app.launchArguments = arguments
         app.launch()
         return app
@@ -46,6 +48,43 @@ final class PersonalLedgerUITests: XCTestCase {
             count += 1
         }
         XCTAssertTrue(element.exists && element.isHittable, "Element should be reachable by scrolling")
+    }
+
+    /// Bring a list row into a safe middle band using small drags so a fast
+    /// swipe does not overshoot the row or leave deceleration active. This is
+    /// used by the long duplicate-review list where the bottom confirm bar can
+    /// otherwise eat a switch tap.
+    private func scrollToMiddle(_ element: XCUIElement, app: XCUIApplication) {
+        let height = app.frame.height
+        for _ in 0..<28 {
+            if element.exists {
+                let middle = element.frame.midY
+                if middle >= height * 0.22 && middle <= height * 0.60 {
+                    Thread.sleep(forTimeInterval: 0.6)
+                    let settled = element.frame.midY
+                    if settled >= height * 0.18 && settled <= height * 0.66 { return }
+                    continue
+                }
+                let draggingUp = middle > height * 0.60
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: draggingUp ? 0.62 : 0.42))
+                let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: draggingUp ? 0.54 : 0.50))
+                from.press(forDuration: 0.05, thenDragTo: to)
+                Thread.sleep(forTimeInterval: 0.45)
+            } else {
+                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62))
+                let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.54))
+                from.press(forDuration: 0.05, thenDragTo: to)
+                Thread.sleep(forTimeInterval: 0.45)
+            }
+        }
+        XCTFail("Could not bring \(element.identifier) into the safe middle band")
+    }
+
+    /// SwiftUI's Toggle accessibility frame can span the whole row. Tap the
+    /// trailing switch control rather than the row's geometric center (which
+    /// may be on the label and not mutate the Toggle).
+    private func tapSwitch(_ element: XCUIElement) {
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.5)).tap()
     }
 
     private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval = 10) {
@@ -683,6 +722,110 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["categories.sort"].exists)
         XCTAssertTrue(app.staticTexts["餐饮"].exists)
         attach("14-categories")
+    }
+
+    func testDuplicateReviewUsesPerRowDecisionsAndResetsAfterMappingChange() {
+        let app = launch(seedDemo: false, seedImportReview: true)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        let dataLink = app.buttons["manage.data"]
+        scrollToHittable(dataLink, app: app)
+        dataLink.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
+
+        // The DEBUG-only fixture opens the import sheet once. The file has
+        // 11 valid rows: 2 ordinary, 7 source-ID suspects, 1 ID conflict,
+        // 1 certain duplicate. Default import count must be 2 + 7 = 9.
+        XCTAssertTrue(app.buttons["import.next"].waitForExistence(timeout: 20))
+        app.buttons["import.next"].tap()
+        XCTAssertTrue(app.buttons["import.confirm"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 9 条"),
+                      "defaults: 2 ordinary + 7 suspected; conflict and certain excluded")
+
+        // Defaults and per-row decisions: suspected rows are retained by
+        // default; the same-ID content conflict is not. Skip two suspected rows.
+        let suspected2 = app.switches["import.duplicate.include.2"]
+        scrollToMiddle(suspected2, app: app)
+        XCTAssertEqual(suspected2.value as? String, "1", "suspected duplicates are retained by default")
+        let conflict3 = app.switches["import.duplicate.include.3"]
+        scrollToMiddle(conflict3, app: app)
+        XCTAssertEqual(conflict3.value as? String, "0", "same-ID content conflicts are not imported by default")
+        tapSwitch(conflict3)
+        XCTAssertEqual(conflict3.value as? String, "1")
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 10 条"))
+        let suspected5 = app.switches["import.duplicate.include.5"]
+        scrollToMiddle(suspected5, app: app)
+        XCTAssertEqual(suspected5.value as? String, "1")
+        tapSwitch(suspected5)
+        XCTAssertEqual(suspected5.value as? String, "0")
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 9 条"))
+        let suspected6 = app.switches["import.duplicate.include.6"]
+        scrollToMiddle(suspected6, app: app)
+        tapSwitch(suspected6)
+        XCTAssertEqual(suspected6.value as? String, "0")
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 8 条"))
+        let lastReviewRow = app.switches["import.duplicate.include.10"]
+        scrollToMiddle(lastReviewRow, app: app)
+        XCTAssertTrue(lastReviewRow.exists, "all duplicate/conflict rows must be reachable, not just the first five")
+        attach("p26-duplicate-review-row10")
+
+        // Return to field mapping, deliberately unmap 备注, and review again.
+        // Decisions made for the previous analysis must not be reused.
+        app.buttons["import.back"].tap()
+        XCTAssertTrue(app.buttons["import.next"].waitForExistence(timeout: 20))
+        let notePicker = app.buttons["import.mapping.note"]
+        scrollToMiddle(notePicker, app: app)
+        notePicker.tap()
+        let unmapped = app.buttons["未映射"].firstMatch
+        XCTAssertTrue(unmapped.waitForExistence(timeout: 5))
+        unmapped.tap()
+        app.buttons["import.next"].tap()
+        XCTAssertTrue(app.buttons["import.confirm"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 9 条"),
+                      "mapping change resets decisions to defaults")
+        let suspectedAfterBack = app.switches["import.duplicate.include.2"]
+        scrollToMiddle(suspectedAfterBack, app: app)
+        XCTAssertEqual(suspectedAfterBack.value as? String, "1", "suspected rows return to default retain")
+        let conflictAfterBack = app.switches["import.duplicate.include.3"]
+        scrollToMiddle(conflictAfterBack, app: app)
+        XCTAssertEqual(conflictAfterBack.value as? String, "0", "old conflict-retain decision must not carry over")
+
+        // Make the same per-row choices on the new analysis and import 8 rows.
+        tapSwitch(conflictAfterBack)
+        XCTAssertEqual(conflictAfterBack.value as? String, "1")
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 10 条"))
+        let suspected5AfterBack = app.switches["import.duplicate.include.5"]
+        scrollToMiddle(suspected5AfterBack, app: app)
+        XCTAssertEqual(suspected5AfterBack.value as? String, "1")
+        tapSwitch(suspected5AfterBack)
+        XCTAssertEqual(suspected5AfterBack.value as? String, "0")
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 9 条"))
+        let suspected6AfterBack = app.switches["import.duplicate.include.6"]
+        scrollToMiddle(suspected6AfterBack, app: app)
+        tapSwitch(suspected6AfterBack)
+        XCTAssertEqual(suspected6AfterBack.value as? String, "0")
+        XCTAssertTrue(app.buttons["import.confirm"].label.contains("确认并导入 8 条"))
+        app.buttons["import.confirm"].tap()
+        XCTAssertTrue(app.staticTexts["导入完成"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.staticTexts["8 笔"].waitForExistence(timeout: 5),
+                      "preview count and result count must agree")
+        attach("p26-duplicate-review-result")
+
+        // The existing fixture row with note 原冲突保留 must still be there;
+        // retaining the conflict created a new row instead of overwriting it.
+        app.buttons["import.done"].tap()
+        openTab("明细", app: app)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        app.buttons["home.search"].tap()
+        XCTAssertTrue(app.navigationBars["搜索账单"].waitForExistence(timeout: 10))
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("原冲突保留\n")
+        let count = app.staticTexts["search.count"]
+        XCTAssertTrue(count.waitForExistence(timeout: 10))
+        waitForLabel(count, "共 1 笔")
     }
 
     func testDataManagementP2SafetyCopyAndCSVEntryPoints() {

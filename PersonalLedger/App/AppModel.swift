@@ -19,6 +19,10 @@ final class AppModel {
     let backupReminder: BackupReminderController
     let appLock: AppLockController
     let pro: ProStore
+    /// DEBUG UI-test only: when non-nil, Data Management opens this table in
+    /// the import review sheet once so duplicate per-row controls can be tested
+    /// without automating the system Files picker. Production builds pass nil.
+    let uiTestImportReviewTable: TabularFile?
 
     /// Any mutation increments this value. Views observe it in `.task(id:)` and
     /// re-query the single SQLite source of truth.
@@ -37,8 +41,10 @@ final class AppModel {
     init(manager: DatabaseManager, preferencesDefaults: UserDefaults = .standard,
          autoBackupLocalDirectory: URL? = nil,
          appLockAuthenticator: DeviceAuthenticating = LocalDeviceAuthenticator(),
-         proStore: ProStore? = nil) {
+         proStore: ProStore? = nil,
+         uiTestImportReviewTable: TabularFile? = nil) {
         self.manager = manager
+        self.uiTestImportReviewTable = uiTestImportReviewTable
         let proStore = proStore ?? ProStore()
         self.pro = proStore
         let reminder = BackupReminderController(defaults: preferencesDefaults)
@@ -147,11 +153,13 @@ final class AppModel {
         let seedEmpty = defaults.bool(forKey: "seedEmpty")
         let seedPerformance = defaults.bool(forKey: "seedPerformance")
         let seedSafetyBackup = defaults.bool(forKey: "seedSafetyBackup")
+        let seedImportReview = defaults.bool(forKey: "seedImportReview")
         let proUnlocked = defaults.bool(forKey: "proUnlocked")
         if uiTesting {
             return makeUITestModel(reset: reset, seedDemo: seedDemo, seedEmpty: seedEmpty,
                                    seedPerformance: seedPerformance, proUnlocked: proUnlocked,
-                                   seedSafetyBackup: seedSafetyBackup)
+                                   seedSafetyBackup: seedSafetyBackup,
+                                   seedImportReview: seedImportReview)
         }
 #endif
         do {
@@ -180,7 +188,8 @@ final class AppModel {
 
     private static func makeUITestModel(reset: Bool, seedDemo: Bool, seedEmpty: Bool,
                                         seedPerformance: Bool, proUnlocked: Bool,
-                                        seedSafetyBackup: Bool = false) -> AppModel {
+                                        seedSafetyBackup: Bool = false,
+                                        seedImportReview: Bool = false) -> AppModel {
         do {
             let directory = FileManager.default.temporaryDirectory
                 .appendingPathComponent("PersonalLedgerUITest", isDirectory: true)
@@ -213,10 +222,15 @@ final class AppModel {
                 // through the same writer used by restore/import.
                 _ = try BackupService.writeSafetyBackup(manager: manager)
             }
+            var importReviewTable: TabularFile?
+            if seedImportReview {
+                importReviewTable = try P26ImportReviewFixture.install(manager: manager)
+            }
             return AppModel(manager: manager, preferencesDefaults: testDefaults,
                             autoBackupLocalDirectory: directory.appendingPathComponent("AutoBackups", isDirectory: true),
                             appLockAuthenticator: UITestingDeviceAuthenticator(),
-                            proStore: ProStore(entitlementOverride: proUnlocked))
+                            proStore: ProStore(entitlementOverride: proUnlocked),
+                            uiTestImportReviewTable: importReviewTable)
         } catch {
             let memory = try! DatabaseManager(inMemory: true)
             let model = AppModel(manager: memory)

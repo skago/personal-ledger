@@ -28,6 +28,7 @@ struct DataManagementView: View {
     @State private var showImportPicker = false
     @State private var importTable: ImportTableSource?
     @State private var isReadingImport = false
+    @State private var didAutoOpenUITestImport = false
 
     var body: some View {
         List {
@@ -166,7 +167,16 @@ struct DataManagementView: View {
         .listStyle(.insetGrouped)
         .navigationTitle("数据管理")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: app.dataVersion) { await load() }
+        .task(id: app.dataVersion) {
+            await load()
+            // DEBUG UI-test hook: open the deterministic duplicate-review
+            // fixture once without automating the system Files picker. This is
+            // nil for every production / ordinary test launch.
+            if !didAutoOpenUITestImport, let table = app.uiTestImportReviewTable {
+                didAutoOpenUITestImport = true
+                importTable = ImportTableSource(table: table)
+            }
+        }
         .fileImporter(isPresented: $showRestorePicker, allowedContentTypes: [.json, BackupFileCodec.compressedContentType]) { result in
             switch result {
             case .success(let url): loadRestoreFile(url)

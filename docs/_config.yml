@@ -1,0 +1,12 @@
+title: "账页 / Ledger"
+description: "A local-first personal ledger for iPhone · 本地优先的个人记账 App"
+lang: zh-Hans
+baseurl: "/personal-ledger"
+url: "https://skago.github.io"
+markdown: kramdown
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default

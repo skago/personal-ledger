@@ -213,7 +213,7 @@ struct AboutTipView: View {
                     factRow(icon: "iphone", title: "保存在当前设备", text: "账单、分类、标签和设置保存在这台 iPhone。")
                     factRow(icon: "person.crop.circle.badge.xmark", title: "不需要账号", text: "无需注册或登录；当前版本不提供云端同步。")
                     factRow(icon: "nosign", title: "没有广告", text: "没有广告，也没有第三方行为追踪 SDK。")
-                    factRow(icon: "externaldrive", title: "备份由你掌握", text: "在「数据管理」可导出 CSV 或完整 JSON 备份，并在本机恢复。")
+                    factRow(icon: "externaldrive", title: "备份由你掌握", text: "在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。")
                     factRow(icon: "lock.open", title: "功能保持开放", text: "不设置会员等级，也不用付费解锁核心功能。")
                     factRow(icon: "heart", title: "打赏完全自愿", text: "打赏不影响任何功能和使用体验。")
                 }

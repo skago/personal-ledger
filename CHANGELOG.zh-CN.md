@@ -4,6 +4,15 @@
 
 Personal Ledger 面向用户的显著变化。版本号以 `project.yml` 的 `MARKETING_VERSION` 为准；数据库 schema 版本单独标注。
 
+## 1.8.4 — 2026-12-20
+
+- **隐私清单补齐 required-reason API。** `PrivacyInfo.xcprivacy` 现在声明 `NSPrivacyAccessedAPICategoryUserDefaults` / `CA92.1`，覆盖本 App 自己的 `UserDefaults` 与 `@AppStorage` 偏好、时间范围、自动备份状态/书签和应用锁开关。经逐类审计，App 自身代码未使用文件时间戳、磁盘空间、启动时间或输入法列表 API；没有新增追踪或数据收集。新增 `PrivacyManifestTests` 守住清单与追踪声明，并补了中英文审计文档。
+- **公开隐私政策与支持页面。** 新增中英文隐私政策和支持页面（GitHub Pages，`docs/privacy/`、`docs/support/`），说明本地存储、仅在用户操作时写出的备份、StoreKit 打赏、面容 ID/触控 ID/密码和应用锁边界、导出/恢复/删除路径及联系方式。
+- **App Store 上架材料。** 新增中英文商店元数据、App 审核备注、隐私标签建议、截图计划与 required-reason 审计；补齐 1.8.4 当前界面的截图，README 改名为「账页 / Ledger」并更新过时的图表、备份和隐私描述。
+- **修正「关于账页」的过时说明。** 删除当前没有用户入口的 CSV 导出措辞，改为完整 JSON 备份与 JSON / .plbackup 恢复。更新中英文文案与 fallback；没有修改账本格式或业务数据。
+- 版本号升至 **1.8.4 (Build 17)**；schema 仍为 v7。此版本不新增产品功能；隐私清单变化改变二进制，因此保留 v1.8.3 的 tag/提交不动。
+- 新增最小 GitHub Actions CI（XcodeGen + 单元测试）；完整模拟器回归：**109 个单元测试 + 46 个 UI 测试**通过。
+
 ## 1.8.3 — 2026-12-20
 
 - 分类图表颜色改为按分类区分，不再只按收入/支出两种 tint。每个分类优先使用分类配置的颜色；同一图表内发生撞色时，按金额排序第一个保留原色，其余从固定 fallback 调色板取未使用颜色（不足时用黄金角生成新色）。

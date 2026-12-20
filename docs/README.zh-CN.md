@@ -2,7 +2,11 @@
 
 > [English](README.md) · **简体中文**
 
-- [功能演示动图](screenshots/feature-tour.gif)
+- [公开隐私政策](privacy/zh-Hans/index.md) · [公开支持页面](support/zh-Hans/index.md)
+- [App Store 提交材料](app-store/README.zh-CN.md)
+- [v1.8.4 发布清单](release-checklist-v1.8.4.zh-CN.md)
+- [推广素材包](marketing/README.zh-CN.md)
+- [V1.8.4 当前截图](screenshots/app-store/) · [V1.3 历史动图](screenshots/feature-tour.gif)
 - [自动备份与应用锁](auto-backup-and-app-lock.zh-CN.md)
 - [自定义备份与合并恢复](custom-backup-and-merge-restore.zh-CN.md)
 - [V1.6 性能与用户体验优化报告](performance-and-ux-report-v1.6.zh-CN.md)

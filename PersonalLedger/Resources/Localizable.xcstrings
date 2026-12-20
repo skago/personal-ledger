@@ -4991,12 +4991,12 @@
         }
       }
     },
-    "在「数据管理」可导出 CSV 或完整 JSON 备份，并在本机恢复。": {
+    "在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Export a CSV or full JSON backup in Data management and restore it on this device."
+            "value": "Export a full JSON backup in Data management and restore JSON or .plbackup backups on this device."
           }
         }
       }

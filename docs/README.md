@@ -2,7 +2,11 @@
 
 > **English** · [简体中文](README.zh-CN.md)
 
-- [Feature tour GIF](screenshots/feature-tour.gif)
+- [Public privacy policy](privacy/index.md) · [Public support page](support/index.md)
+- [App Store submission pack](app-store/README.md)
+- [v1.8.4 release checklist](release-checklist-v1.8.4.md)
+- [Marketing kit](marketing/README.md)
+- [Current V1.8.4 screenshots](screenshots/app-store/) · [V1.3 historical GIF](screenshots/feature-tour.gif)
 - [Automatic Backup and App Lock](auto-backup-and-app-lock.md)
 - [Custom Backup and Merge Restore](custom-backup-and-merge-restore.md)
 - [V1.6 Performance & UX Optimization Report](performance-and-ux-report-v1.6.md)

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="{{ page.lang | default: site.lang | default: 'zh-Hans' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }} · {{ site.title | escape }}</title>
+  <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fbfaf6;
+      --foreground: #1d1d1b;
+      --muted: #64645f;
+      --accent: #1f5d4c;
+      --border: #dedcd4;
+      --surface: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151614;
+        --foreground: #f2f0e9;
+        --muted: #aaa9a0;
+        --accent: #8dc8b3;
+        --border: #363832;
+        --surface: #1d1f1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--background); }
+    body {
+      margin: 0;
+      color: var(--foreground);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    .site-header, main, .site-footer {
+      width: min(100% - 2.5rem, 46rem);
+      margin-inline: auto;
+    }
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-block: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      color: var(--foreground);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.92rem; }
+    main { padding-block: 1.2rem 3.5rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.55rem); line-height: 1.2; letter-spacing: -0.02em; margin: 1.2rem 0 0.7rem; }
+    h2 { font-size: 1.3rem; line-height: 1.35; margin-top: 2.6rem; }
+    h3 { font-size: 1.05rem; line-height: 1.45; margin-top: 1.7rem; }
+    p, li { overflow-wrap: anywhere; }
+    li { margin-block: 0.35rem; }
+    hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.1rem; }
+    blockquote { margin: 1.3rem 0; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+    code { padding: 0.1em 0.35em; border-radius: 0.3em; background: var(--surface); border: 1px solid var(--border); font-size: 0.9em; overflow-wrap: anywhere; }
+    .lead { font-size: 1.15rem; color: var(--muted); }
+    .cards { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); margin-block: 1.8rem; }
+    .card { padding: 1rem 1.15rem; background: var(--surface); border: 1px solid var(--border); border-radius: 0.8rem; }
+    .card h2 { margin: 0 0 0.45rem; font-size: 1.08rem; }
+    .card p { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.95rem; }
+    .button { display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; font-weight: 600; text-decoration: none; }
+    .button.primary { color: var(--background); background: var(--accent); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); padding-block: 1.4rem 2.4rem; color: var(--muted); font-size: 0.9rem; }
+    .site-footer p { margin-block: 0.25rem; }
+    @media (prefers-reduced-motion: no-preference) { a { transition: color 120ms ease; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ '/' | relative_url }}">账页 / Ledger</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="{{ '/privacy/' | relative_url }}">Privacy</a>
+      <a href="{{ '/privacy/zh-Hans/' | relative_url }}">隐私政策</a>
+      <a href="{{ '/support/' | relative_url }}">Support</a>
+      <a href="{{ '/support/zh-Hans/' | relative_url }}">支持</a>
+      <a href="https://github.com/skago/personal-ledger">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <p>账页 / Ledger · 本地优先的个人记账 App for iPhone.</p>
+    <p>© 2026 skago · <a href="https://github.com/skago/personal-ledger/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/skago/personal-ledger">Source</a></p>
+  </footer>
+</body>
+</html>

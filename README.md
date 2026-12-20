@@ -1,38 +1,59 @@
-# Personal Ledger
+# 账页 / Ledger
 
-**Simple. Private. Yours.** A local-first personal ledger for iPhone. No account, no ads, no tracking — your records stay on this device unless you explicitly turn on a backup to a folder you choose.
+**A local-first personal ledger for iPhone. No account, no ads, no tracking.**
+**本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 
-[简体中文](README.zh-CN.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [UX specification V1.3](docs/ux-interaction-spec-v1.3.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+[简体中文](README.zh-CN.md) · [Privacy Policy](docs/privacy/index.md) · [Support](docs/support/index.md) · [App Store submission pack](docs/app-store/README.md) · [Release checklist](docs/release-checklist-v1.8.4.md) · [Changelog](CHANGELOG.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
+
+> **Release status (2026-12-20): not yet available.** This is the **1.8.4 (Build 17)** release candidate, database schema v7. There is no public App Store or TestFlight listing yet, so there is no download link below. The repository, Xcode project and target are still named `Personal Ledger`; the user-visible app name is 账页 / Ledger.
 
 <p align="center">
-  <img src="docs/screenshots/feature-tour.gif" width="340" alt="Animated tour of Personal Ledger: ledger, time spans, analytics, entry, multi-currency, search, automatic backup, app lock, and language switching">
+  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="Ledger 1.8.4 home screen"></a>
+  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="Ledger 1.8.4 one-page quick entry"></a>
+  <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="Ledger 1.8.4 category pie chart"></a>
 </p>
+<p align="center"><sub>Current V1.8.4 UI · iPhone 17 Pro simulator · isolated demo data · <a href="docs/screenshots/app-store/">all screenshots</a></sub></p>
 
-*A 20-second tour of the main features · [static home screen](docs/screenshots/home-v1.3.png)*
+## Why local-first
 
-## Highlights
+The ledger stays on this device by default. No account, no ads, no analytics or tracking SDK, no developer server, no CloudKit, and no business network request. Data leaves the app sandbox only when you export it or turn on a backup to a folder you choose.
 
-- **Fast entry on one page** — income/expense, amount keypad with a Decimal expression calculator, a category-picker sheet, favourite/recent shortcuts, wheel date picker, tags, merchant and note.
-- **Ledger** — mixed income/expense timeline; year, quarter, month, week and custom ranges with width-adaptive horizontal span shortcuts and an overflow menu; day/week/month/quarter/year grouping.
-- **Analytics** — income and expense line-and-point trend, tap a bucket to focus totals/details, sortable detail list; full category statistics open from the always-visible top-right More menu in a dedicated sheet with type/level switches, legend, bar and pie views.
-- **Search** — keyword, type, category, tag and amount filters, saved filter state across navigation, and paginated results.
-- **Multi-currency** — ISO 4217 transaction currencies, per-currency decimal places, manual exchange-rate snapshots, saved rates, explicit unconverted amounts and safe base-currency migration (schema v7).
-- **Your data** — JSON full backup/restore with validation and atomic replacement; custom category icons; favorites; merchant presets.
-- **Automatic backups** — optional compressed snapshots to this device, iCloud Drive or another folder exposed by the system Files picker, with 5/10/20-backup retention, coalesced saves and a manual “Back Up Now” action. Restore accepts both JSON and `.plbackup`.
-- **Custom export and selective restore** — export only a date range, one income/expense type or selected categories as a scoped backup (v2). With any backup, choose a range and either merge it into the current ledger (same-ID rows skipped by default, optional overwrite) or use the complete backup’s Full Replace path. Merge never deletes data outside the range or changes app settings.
-- **App Lock** — require Face ID, Touch ID or the iPhone passcode when opening the app; lock immediately or after 1 or 5 minutes in the background; hide ledger content from the App Switcher. This uses iOS device authentication, not a separate app PIN.
-- **In your language** — 简体中文 / English with immediate switching; dates and numbers follow the locale.
-- **Customizable** — choose the top metrics on Me (1–4), restore display defaults without deleting data.
-- **Optional tipping** — four StoreKit consumable tips. Tips unlock nothing; every feature works without paying.
+Automatic backup is a **snapshot**, not cloud sync: full JSON backups and compressed `.plbackup` snapshots can be restored; when you choose an iCloud Drive or third-party folder, syncing and storage belong to iOS and your own cloud account. No developer server receives your ledger.
 
-## Requirements
+App Lock (Face ID / Touch ID / device passcode) is an iOS-authenticated UI gate, **not database encryption**. JSON and `.plbackup` backups are plaintext (compression is not encryption); the app relies on the iOS app sandbox and device data protection. Read the [Privacy Policy](docs/privacy/index.md) and [Security Policy](SECURITY.md) for the full boundaries.
 
-- iOS 17.0 or later; built for iPhone.
-- macOS with **Xcode 27.2** (the toolchain used for 1.6.0) and the iOS simulator runtime.
-- [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.49.1 to generate the Xcode project from `project.yml`.
-- Swift Package dependencies are resolved by Xcode: GRDB 7.12.1, ZIPFoundation (XLSX reader).
+## Features
 
-## Build and run
+- **One-page quick entry** — income/expense, an amount keypad that supports + and − expressions, a category picker with favourite/recent shortcuts, wheel date picker, tags, merchant and note. Opening Add starts with the amount, not a separate category-first page.
+- **Ledger** — mixed income/expense timeline; year, quarter, month, week and custom ranges; day/week/month/quarter/year grouping.
+- **Charts** — income/expense line-and-point trend; tap a bucket to focus totals and details. The always-visible **pie-chart button** at top right opens category statistics directly (it is not a More menu). Category statistics always show a chart with a visible Bar / Pie switch: the pie is a draggable rotatable ring with a six-o’clock pointer, the center always shows the total, and the selected category’s share, amount and detail link sit beneath; the bar view is an amount-ranked list with colored progress bars whose rows open that category’s transactions directly.
+- **Category chart colors** — each category prefers its configured color. When colors collide in the current chart, amount order decides who keeps it and unused fallback palette colors are assigned. Colors distinguish categories, not income/expense.
+- **Search** — keyword, type, category, tag and amount bounds; filter state survives detail navigation; paginated results.
+- **Multi-currency** — ISO 4217 transaction currencies, per-currency decimal places, manual exchange-rate snapshots, saved rates, explicitly unconverted amounts and base-currency changes (schema v7). **Transaction-currency input is hidden by default**; enable it under Me → Currency & rates → “Show transaction currency when recording”. Until then new entries use the base currency.
+- **Data and backup** — full JSON export/restore; custom scoped backups; full replace or range merge (same-ID rows skipped by default, with optional overwrite); `.plbackup` compressed snapshot restore. A full backup includes categories, tags, favourite configuration, settings, rates and category icons. Scope merge requires the same base currency and schema v7 backups, and resolves duplicates by transaction ID.
+- **Automatic backup** — optional compressed snapshots to this device, iCloud Drive or another folder chosen with the system Files picker; retain the latest 5 / 10 / 20; coalesced saves and a manual “Back Up Now”. These are snapshots, not multi-device sync.
+- **App Lock** — require Face ID, Touch ID or the device passcode when opening the app; lock immediately or after 1 / 5 minutes in the background; cover ledger content in the App Switcher. This is not an app-specific PIN and does not encrypt the database.
+- **Language** — switch the interface between Simplified Chinese and English immediately; dates and numbers follow the locale. User data (including seeded category names) is not machine-translated.
+- **Me** — choose 1–4 headline metrics; customise categories, tags, favourite merchants and category icons; restore display defaults without deleting business data.
+- **Optional tipping** — four StoreKit consumable products (`coffee.small`, `coffee.medium`, `coffee.large`, `coffee.support`). Tips unlock nothing. StoreKit is only queried when you tap “View tip tiers”.
+
+## Download and release status
+
+| Channel | Current status |
+| --- | --- |
+| App Store | **Not listed yet**; there is no store link. Only a real link will be added when one exists. |
+| TestFlight | **Not open yet**; no public invite link. |
+| GitHub Releases | Records version notes and tags; does not distribute an installable iOS build. Build from source in Xcode. |
+| Source | [github.com/skago/personal-ledger](https://github.com/skago/personal-ledger) |
+
+Current version: **1.8.4 (Build 17)**. V1.8.4 prepares for submission: it completes the privacy manifest’s UserDefaults required-reason declaration, corrects stale CSV-export wording on the About page, and adds public privacy/support pages and App Store material. See the [changelog](CHANGELOG.md) for the V1.8.0–V1.8.3 chart, amount-display, one-page entry and category changes.
+
+> Device/store status: before this round, v1.8.3 (Build 16) was installed over the previous build on a physical iPhone 15 Pro and its version, ledger and crash logs were checked. A read-only recheck on 2026-12-20 found the device still on v1.8.3 (16); the copied `ledger.sqlite` still had 9,059 transactions / 163 categories and SHA-256 `39c753bc…728319`. Nothing wrote to the real ledger, and the temporary copy was deleted after checking. **Physical-device 1.8.4 acceptance has not been done**; the recent device acceptance did not include full UI automation, and real App Store Connect / StoreKit Sandbox purchases are **not verified**. The simulator regression baseline is below.
+
+## Requirements and build
+
+- macOS with **Xcode 27.2**, an iOS 17+ simulator; [XcodeGen](https://github.com/yonaskolb/XcodeGen) 2.49.1.
+- SwiftPM dependencies: GRDB 7.12.1 and ZIPFoundation 0.9.21 (used by the legacy XLSX reader, which has no current user-facing entry).
 
 ```bash
 git clone https://github.com/skago/personal-ledger.git
@@ -41,67 +62,73 @@ xcodegen generate
 open PersonalLedger.xcodeproj
 ```
 
-Choose a simulator and run the **PersonalLedger** scheme. `project.yml` is the source of truth for sources, resources and settings; re-run `xcodegen generate` after adding/removing files. The generated `PersonalLedger.xcodeproj` is committed for convenience.
-
-For a simulator-only build from the command line:
+`project.yml` is the source of truth for sources, resources and settings; re-run `xcodegen generate` after adding/removing files. Choose a simulator and run the **PersonalLedger** scheme. For a real iPhone, select your own Development Team in Xcode: `DEVELOPMENT_TEAM` is intentionally empty in the repository. Change `PRODUCT_BUNDLE_IDENTIFIER` if `com.personalledger.ios` is already registered to someone else on your team. Never commit your Team ID, profiles or device identifiers.
 
 ```bash
+# Simulator-only build
 xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData CODE_SIGNING_ALLOWED=NO
 ```
 
-For a real iPhone, select your own Development Team in Xcode (or pass `DEVELOPMENT_TEAM=<YOUR_TEAM> CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates` to xcodebuild). `DEVELOPMENT_TEAM` is intentionally empty in the repository. Change `PRODUCT_BUNDLE_IDENTIFIER` if `com.personalledger.ios` is already registered to someone else on your team. Never commit your Team ID, profiles or device identifiers.
-
 ## Tests
 
-The current iOS Simulator suite passes **108 unit tests + 46 UI tests** (41 functional flows and 5 performance flows). The UI tests use an isolated temporary database via the `-uiTesting` launch arguments and do not touch a real ledger; automatic-backup and app-lock preferences also use an isolated test suite. See the [V1.6 Performance & UX report](docs/performance-and-ux-report-v1.6.md) for measured baselines and remaining device work.
+The 2026-12-20 simulator baseline is **109 unit tests + 46 UI tests** (41 functional flows plus 5 performance flows), all passing. UI tests use an isolated temporary database and test preferences via `-uiTesting` and do not touch a real ledger; automatic-backup and App Lock preferences also use a separate suite. See the [development/testing conventions](docs/development-testing-conventions.md) and [release checklist](docs/release-checklist-v1.8.4.md) for the baseline and device work still pending. `PrivacyManifestTests` checks the privacy manifest bundled in the app.
 
 ```bash
-# Unit tests (includes StoreKit Testing, performance baseline and migration/backup tests)
+# Unit tests (iPhone 17, iOS 26.2)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI tests
+# UI tests (iPhone 17 Pro, iOS 26.5)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-Real-device UI testing also requires enabling **UI Automation** in iPhone Settings → Developer and an unlocked device. Our test device had an XCTest runner handshake issue (code 74), so physical-device UI automation is not claimed to work out of the box; the simulator suite is the project’s CI baseline.
+Simulator full UI tests have long used iPhone 17 Pro (iOS 26.5) and unit tests use iPhone 17 (iOS 26.2). `.github/workflows/ci.yml` runs `xcodegen generate` and the unit suite on push/PR; see Actions for the first hosted-runner result. Real-device UI testing also requires enabling UI Automation in iPhone Settings → Developer and keeping the device unlocked. Earlier attempts hit XCTest runner handshake code 74 / auto-lock, so simulator results are not presented as physical-device UI verification.
 
 ## Technical structure
-
-The app is a small SwiftUI + Observation project with one dependency direction:
 
 ```text
 Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Domain  →  SQLite (GRDB)
 ```
 
-Personal data lives in a local SQLite database (`ledger.sqlite`, schema v7) in the app sandbox; a backup contains all records, settings, icons and exchange-rate history. There is no server, CloudKit or analytics SDK, and the app makes no business network request. If Automatic Backup is enabled, files are written only to this device or to the folder chosen through the system Files picker (iCloud Drive or another provider); sync is handled by iOS and the provider. StoreKit is queried only when the user opens the tip page.
+Personal data lives in a local SQLite database (`ledger.sqlite`, schema v7) inside the app sandbox; a full backup contains the ledger, settings, icons and exchange-rate history. There is no account, developer server, CloudKit, advertising/analytics SDK or business network request. StoreKit is queried only after the user opens the tip tiers. Automatic-backup writes happen only in the destination the user chooses.
 
-See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants, common change recipes and known structural debt. The full interaction spec through v1.3 is in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md); the v1.4 additions are covered in [Automatic Backup and App Lock](docs/auto-backup-and-app-lock.md); selective backup/restore is described in [Custom Backup and Merge Restore](docs/custom-backup-and-merge-restore.md).
+See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database invariants and change recipes; the interaction spec through v1.3 is in [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md); v1.4 additions are in [Automatic Backup and App Lock](docs/auto-backup-and-app-lock.md); scoped backup/merge is described in [Custom Backup and Merge Restore](docs/custom-backup-and-merge-restore.md).
 
-### Privacy and security
+## Privacy and security
 
-- No account, no ads, no analytics/tracking SDK, no developer server, no CloudKit and no business network request.
-- Ledger entries stay on the device and are protected by the iOS app sandbox and device data protection. The app does not add separate database encryption. JSON exports and compressed `.plbackup` files are still plaintext data (compression is not encryption); iCloud Drive or a third-party folder is governed by that provider and your account.
-- App Lock is an iOS device-authentication UI gate. It does not encrypt `ledger.sqlite`; see [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability privately.
+- No account, ads/tracking SDK, developer server, CloudKit or business network request. Data stays on this device by default.
+- Backups are written only after a user action; JSON / `.plbackup` are still plaintext data (compression is not encryption). iCloud Drive or a third-party folder is governed by that provider and your account.
+- App Lock is an iOS device-authentication UI gate and **does not encrypt `ledger.sqlite`**. See [SECURITY.md](SECURITY.md) for the threat model and private vulnerability reporting. Do not post real ledger content or device identifiers in a public issue.
+- The category-by-category required-reason API audit is in the [privacy manifest audit](docs/app-store/privacy-manifest-audit.md). The current privacy-label recommendation is “Data Not Collected”, but the final answer is whatever you confirm and enter in App Store Connect.
 
-## Status and limitations
+## Known limitations
 
-- This repository corresponds to **1.8.3 (Build 16)**, database schema v7. V1.8.0 unified amount/date presentation, restored category-statistics drilldown return state, added long-range trend expansion, badged built-in categories, made the entry currency field opt-in, and split top-metric options into shown/not shown. V1.8.1 aligned the Analytics date strip with Ledger. V1.8.3 makes category-chart colors category-specific and collision-safe (category colors first, unused palette colors for duplicates) instead of two income/expense tints. V1.8.2 followed the supplied 随手记 interaction: the pie rotates under a fixed pointer with the total at its center and the selected category/amount beneath; the bar mode is a ranked colored-progress-bar list whose rows open details directly. V1.7.0 refined the bookkeeping-first Home and V1.7.1 made quick entry a one-page workspace; V1.6.1 fixed a real-device Swift Charts crash; see the [V1.6.1 real-device acceptance report](docs/v1.6.1-device-acceptance-report.md) and the [development/testing conventions](docs/development-testing-conventions.md).
-- Exchange rates are **manual only**; the app does not fetch rates automatically and makes no network request at launch. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
-- Legacy CSV/XLSX import and CSV export implementation and tests remain for compatibility, but they have no current user-facing entry points.
-- There is no cloud sync or account system; automatic backups are snapshots, not multi-device merging. Folder backup uses the system Files picker (iCloud Drive or a third-party provider); compatibility with every provider should be checked on a real device.
-- Selective Merge requires the backup and current ledger to use the same base currency, and only supports schema v7 backups. Older backups should be upgraded with Full Replace. Merge conflict detection is by transaction ID; it does not guess duplicates by amount/date.
-- There is no App Store/TestFlight listing yet. Real App Store/Sandbox purchases and physical-device UI automation have not been fully verified.
+- iOS 17+, iPhone only (`TARGETED_DEVICE_FAMILY = 1`), no iPad/Mac app; schema v7.
+- **Exchange rates are manual**; the app does not fetch them. A future provider interface is reserved in `Domain/CurrencyModels.swift`.
+- **No cloud sync or account system.** Automatic backup is a snapshot, not multi-device merge; folder backup relies on the system Files picker and provider compatibility needs checking on a real device.
+- Legacy CSV/XLSX import and CSV export code/tests remain for compatibility but have **no current user-facing entry**. Manual export today is the full JSON backup and custom scoped backups.
+- Selective merge requires the backup and current ledger to use the same base currency and only supports schema v7 backups; older backups need Full Replace. Duplicates are resolved by transaction ID, not guessed by amount/date.
+- The interface switches languages immediately; user data (including seeded category names) is not automatically translated.
+- **No App Store / TestFlight listing yet**; real App Store/Sandbox purchases and the latest real-device UI automation remain unverified. App Review still needs the owner to complete account, product, China filing and submission actions.
+- Data safety: do not uninstall the main app or wipe a real ledger for testing. UI tests use only their isolated `-uiTesting` database.
+
+## Documentation
+
+- [Privacy Policy](docs/privacy/index.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [Support](docs/support/index.md) · [支持](docs/support/zh-Hans/index.md)
+- [App Store submission pack](docs/app-store/README.md) · [v1.8.4 release checklist](docs/release-checklist-v1.8.4.md) · [Marketing kit](docs/marketing/README.md)
+- [Docs index](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [Development / testing conventions](docs/development-testing-conventions.md)
+
+Once GitHub Pages is live, the public site is `https://skago.github.io/personal-ledger/` (privacy: `/privacy/`; support: `/support/`).
 
 ## Contributing and license
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting; the short version: keep changes focused, run the tests, and preserve backward compatibility for database backups.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before starting; keep changes focused, run the affected tests, and preserve backward compatibility for database and backups.
 
 **License:** [MIT](LICENSE) © 2026 skago. You may use, modify and redistribute the code, including commercially, provided the copyright and license notice are retained.

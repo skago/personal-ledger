@@ -1,4 +1,4 @@
-# 为 Personal Ledger 做贡献
+# 为 账页 / Ledger 做贡献
 
 > [English](CONTRIBUTING.md) · **简体中文**
 
@@ -13,7 +13,7 @@
 
 ## 开发
 
-要求：macOS、Xcode 27.2（1.3.0 构建所用版本）、iOS 17+ 模拟器，以及 [XcodeGen](https://github.com/yonaskolb/XcodeGen)（仓库内工程由 2.49.1 生成）。
+要求：macOS、Xcode 27.2（1.8.4 构建所用版本）、iOS 17+ 模拟器，以及 [XcodeGen](https://github.com/yonaskolb/XcodeGen)（仓库内工程由 2.49.1 生成）。
 
 ```bash
 xcodegen generate
@@ -25,13 +25,13 @@ open PersonalLedger.xcodeproj
 ## 测试
 
 ```bash
-# 单元测试（v1.8.3 共 108 项；包含 StoreKit Testing 与万行性能基线）
+# 单元测试（v1.8.4 共 109 项；包含 StoreKit Testing 与万行性能基线）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI 测试（v1.8.3 共 46 项；通过 -uiTesting 使用隔离数据目录）
+# UI 测试（v1.8.4 共 46 项；通过 -uiTesting 使用隔离数据目录）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \

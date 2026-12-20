@@ -498,7 +498,7 @@
   "没有广告": "No ads",
   "没有广告，也没有第三方行为追踪 SDK。": "No ads and no third-party tracking SDKs.",
   "备份由你掌握": "You control your backups",
-  "在「数据管理」可导出 CSV 或完整 JSON 备份，并在本机恢复。": "Export a CSV or full JSON backup in Data management and restore it on this device.",
+  "在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。": "Export a full JSON backup in Data management and restore JSON or .plbackup backups on this device.",
   "功能保持开放": "Features stay available",
   "不设置会员等级，也不用付费解锁核心功能。": "No membership tiers, and no paid unlocks for core features.",
   "打赏完全自愿": "Tipping is completely voluntary",

@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.8.3 (Build 16)，数据库 schema v7，iOS 17+。
+> 适用于 V1.8.4 (Build 17)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂
@@ -43,7 +43,7 @@ SQLite (GRDB) + UserDefaults(只存首页时跨) + local files
 | `PersonalLedger/Features` | ~9.2k | 页面；顶层目录 = 功能边界：Home、Entry、Search、Analytics、Manage、Data、Settings。 |
 | `PersonalLedger/Components` | ~0.9k | 可复用视图：`MoneyText`、时间范围控件、滚轮、主题、未换算区块、`AppLockScreen`/`PrivacyShieldView`。 |
 | `PersonalLedgerTests` | ~2.7k | 单元测试与性能基线；`Fixtures/` 是 CSV/XLSX 样例；`AutoBackupAndAppLockTests.swift` 覆盖 v1.4 功能；`BackupScopeV15Tests.swift` 覆盖范围导出/合并。 |
-| `PersonalLedgerUITests` | ~1.3k | 37 条 XCUITest，集中在单一 `PersonalLedgerUITests.swift`。 |
+| `PersonalLedgerUITests` | ~1.7k | 46 条 XCUITest：41 个功能流程在 `PersonalLedgerUITests.swift`，5 个性能流程在 `PersonalLedgerPerformanceUITests.swift`。 |
 
 当前 Swift 代码约 **1.9 万行（含测试）**，App 源码约 1.6 万行。没有 `.xcodeproj` 之外的手写工程状态：`project.yml` 是工程定义源，`PersonalLedger.xcodeproj` 由 XcodeGen 生成。**不要直接长期编辑 pbxproj；改 `project.yml` 后重新 `xcodegen generate`。**
 
@@ -141,7 +141,7 @@ PersonalLedgerApp
 - 交易必须挂**可选的叶子分类**；`CategoryRepository` 校验父子级与停用状态。系统的「待分类」不是可选的记账叶子分类；模板/旧分类数据兼容要保留。
 - 搜索条件 `SearchFilter` 是不可变语义的 Hashable 值（日期、类型、分类、标签、金额、排序）。金额上下限包含边界；同维度 OR、不同维度 AND。搜索汇总/按金额排序按**基准金额**，未换算不参与金额过滤。
 - 明细与图表时间范围限制为年/季/月/周/自定义；搜索保留更宽的 V1.1 范围。不要把 `HomeTimeRangePreference` 和搜索范围混在一起。
-- 图表分类统计是通过右上角常驻工具栏菜单打开的二级 sheet；主图表滚动区只放汇总、趋势和明细。分类下钻会关闭 sheet 并 push 搜索页，同时保留范围/趋势选中/排序/分类状态。`TimeRangeBar` 用 `ViewThatFits` 横排快捷跨度：可见的胶囊用 `timeRange.quick.<kind>`，溢出菜单中的隐藏项复用同样标识。
+- 图表分类统计由右上角常驻的直接饼图按钮打开一个二级 sheet（不是“更多”菜单）；主图表滚动区只放汇总、趋势和明细。分类统计始终显示图表，可在条形图 / 饼图间切换；饼图拖动选分类，条形图点分类行直接进明细。分类下钻会关闭 sheet 并 push 搜索页，同时保留范围/趋势选中/排序/分类状态。`TimeRangeBar` 用 `ViewThatFits` 横排快捷跨度：可见的胶囊用 `timeRange.quick.<kind>`，溢出菜单中的隐藏项复用同样标识。
 
 ## 5. 主要功能实现位置
 
@@ -187,8 +187,8 @@ PersonalLedgerApp
 
 | 命令 | 作用 |
 | --- | --- |
-| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 105 个单元测试（含 5 个 StoreKit Testing、性能基准、可靠性/性能回归、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。 |
-| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 42 个 UI 测试：37 个功能流程 + 5 个性能指标流程（启动、首屏、热恢复、搜索快速筛选、滚动内存/CPU）。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerTests` | 109 个单元测试（含 privacy manifest 检查、5 个 StoreKit Testing、性能基准、可靠性/性能回归、旧导入 fixture、迁移/备份、自动备份/应用锁、`BackupScopeV15Tests`）。 |
+| `xcodebuild test ... -only-testing:PersonalLedgerUITests` | 46 个 UI 测试：41 个功能流程 + 5 个性能指标流程（启动、首屏、热恢复、搜索快速筛选、滚动内存/CPU）。 |
 | `xcodebuild test ...` | 全量 147 项。 |
 | `xcodebuild build ... -configuration Release` | 模拟器 Release 体积检查。 |
 
@@ -244,4 +244,4 @@ PersonalLedgerApp
 
 ---
 
-*本文件以 2026-12-17 的 V1.3 代码为准。若代码改了而文档没改，以源码/测试为准，并在同一 PR 更新本文件。*
+*本文件以 2026-12-20 的 V1.8.4 代码为准（完整的 V1.3 交互规格仍是历史参考）。若代码改了而文档没改，以源码 / 测试为准，并在同一 PR 更新本文件。*

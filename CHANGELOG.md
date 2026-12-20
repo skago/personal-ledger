@@ -6,6 +6,15 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.4 — 2026-12-20
+
+- **Privacy manifest now covers required-reason API use.** `PrivacyInfo.xcprivacy` declares `NSPrivacyAccessedAPICategoryUserDefaults` / `CA92.1` for the app's own `UserDefaults` and `@AppStorage` preferences, time-range selection, automatic-backup status/bookmarks and App Lock flags. A category-by-category audit found no app use of file-timestamp, disk-space, boot-time or active-keyboard APIs. No tracking or data collection was added. Added `PrivacyManifestTests` and the bilingual audit document.
+- **Public privacy policy and support pages.** Added English and Simplified Chinese pages (GitHub Pages, `docs/privacy/`, `docs/support/`) covering local storage, user-initiated backups, StoreKit tips, Face ID/Touch ID/passcode and App Lock limits, export/restore/delete paths, and contact routes.
+- **App Store submission pack.** Added bilingual store metadata, App Review notes, the privacy-label recommendation, a screenshot plan and the required-reason audit; refreshed the 1.8.4 screenshot set. Renamed the READMEs to “账页 / Ledger” and updated outdated chart, backup and privacy text.
+- **Fixed stale About copy.** Removed the CSV-export wording for a feature that has no user-facing entry; the About page now describes full JSON backup and JSON / .plbackup restore. Updated English and fallback strings. No ledger-format or business-data change.
+- Version bumped to **1.8.4 (Build 17)**; schema remains v7. No new product features; the privacy-manifest change alters the binary, so the v1.8.3 tag/commit were left untouched.
+- Added a minimal GitHub Actions CI workflow (XcodeGen + unit tests). Full simulator regression: **109 unit tests + 46 UI tests** passed.
+
 ## 1.8.3 — 2026-12-20
 
 - Category-chart colors now identify categories rather than the two income/expense types. Each category prefers its configured color; collisions in the current chart get unused entries from a fixed categorical fallback palette, with golden-angle generation only after the palette is exhausted.

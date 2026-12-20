@@ -205,6 +205,7 @@ final class PersonalLedgerUITests: XCTestCase {
         let amount = app.staticTexts["quickEntry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: 5))
         waitForLabel(amount, "金额 25.50")
+        attach("06b-quick-entry-filled")
         app.buttons["quickEntry.key.done"].tap()
 
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
@@ -981,6 +982,8 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["不需要账号"].exists)
         XCTAssertTrue(app.staticTexts["没有广告"].exists)
         XCTAssertFalse(app.staticTexts["永久免费"].exists)
+        XCTAssertTrue(app.staticTexts["在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。"].exists)
+        XCTAssertFalse(app.staticTexts["在「数据管理」可导出 CSV 或完整 JSON 备份，并在本机恢复。"].exists)
         XCTAssertTrue(app.buttons["tip.load"].exists)
         attach("15-about")
         app.navigationBars.buttons.element(boundBy: 0).tap()

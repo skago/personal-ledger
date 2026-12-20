@@ -1,4 +1,4 @@
-# Contributing to Personal Ledger
+# Contributing to 账页 / Ledger
 
 > **English** · [简体中文](CONTRIBUTING.zh-CN.md)
 
@@ -19,7 +19,7 @@ review.
 
 ## Development
 
-Requirements: macOS, Xcode 27.2 (the version used for the 1.3.0 build),
+Requirements: macOS, Xcode 27.2 (the version used for the 1.8.4 build),
 iOS 17+ simulator and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (2.49.1 was used for the checked-in project).
 
@@ -37,13 +37,13 @@ commit personal signing identities, provisioning profiles or device UDIDs.
 ## Tests
 
 ```bash
-# Unit tests (108 at v1.8.3; includes StoreKit Testing, 10k-row performance baseline)
+# Unit tests (109 at v1.8.4; includes StoreKit Testing, 10k-row performance baseline)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI tests (46 at v1.8.3; uses the isolated -uiTesting data directory)
+# UI tests (46 at v1.8.4; uses the isolated -uiTesting data directory)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \

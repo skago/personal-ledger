@@ -17,10 +17,11 @@ enum LedgerProConfiguration {
     }
 }
 
-/// The one-time purchase that unlocks optional conveniences. Core bookkeeping
-/// and full manual JSON backup/restore stay free. Entitlements come from
-/// StoreKit's current entitlements rather than a local "unlocked" flag, so a
-/// restore on a new device works with the same Apple Account.
+/// Retained one-time Ledger Pro StoreKit infrastructure. P1 removed every
+/// Pro gate from existing features and there is no approved Pro-only benefit
+/// yet, so this store is observed but not offered for sale by the UI.
+/// Entitlements come from StoreKit's current entitlements rather than a local
+/// "unlocked" flag, so a future restore can use the same Apple Account.
 @MainActor
 @Observable
 final class ProStore {

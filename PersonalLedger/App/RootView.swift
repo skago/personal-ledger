@@ -75,11 +75,13 @@ struct RootView: View {
             app.toastMessage = nil
         }
         .task {
-            await app.pro.start()
             app.autoBackup.appDidBecomeActive()
         }
-        .onChange(of: app.pro.isPro) { _, isPro in
-            if isPro { app.autoBackup.appDidBecomeActive() }
+        .task {
+            // Entitlement observation stays alive for the reusable StoreKit
+            // infrastructure, but no launch / foreground / backup path waits
+            // for it. All current features are available without it.
+            await app.pro.start()
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {

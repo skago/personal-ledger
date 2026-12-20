@@ -13,7 +13,7 @@
 
 ## 开发
 
-要求：macOS、Xcode 27.2（1.8.5 构建所用版本）、iOS 17+ 模拟器，以及 [XcodeGen](https://github.com/yonaskolb/XcodeGen)（仓库内工程由 2.49.1 生成）。
+要求：macOS、Xcode 27.2（1.8.6 构建所用版本）、iOS 17+ 模拟器，以及 [XcodeGen](https://github.com/yonaskolb/XcodeGen)（仓库内工程由 2.49.1 生成）。
 
 ```bash
 xcodegen generate
@@ -25,13 +25,13 @@ open PersonalLedger.xcodeproj
 ## 测试
 
 ```bash
-# 单元测试（v1.8.5 共 110 项；包含 StoreKit Testing 与万行性能基线）
+# 单元测试（v1.8.6 共 115 项；包含 StoreKit Testing 与万行性能基线）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI 测试（v1.8.5 共 47 项；通过 -uiTesting 使用隔离数据目录）
+# UI 测试（v1.8.6 共 48 项；通过 -uiTesting 使用隔离数据目录）
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \
@@ -47,7 +47,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 - **保持备份兼容。** 旧账本与旧备份必须仍能恢复。字段变更时同步修改 `Services/BackupService.swift` 与其测试。
 - **本地化：** 每个新可见字符串都要在 `Resources/Localizable.xcstrings` 中填英文，并同步 `Resources/LocalizationFallback.json` 以支持动态/模板字符串。业务数据不翻译。
 - **UI 流程：** 沿用现有的返回/导航约定；页面状态放在 SwiftUI 中，用 `AppModel.dataDidChange` 作为刷新总线。不要只是为了形式而再引入一层架构。
-- **隐私/网络：** 不要新增分析、追踪或网络请求。App 是 local-first；StoreKit 账页 Pro 购买是唯一可选的 Apple 服务。
+- **隐私/网络：** 不要新增分析、追踪或网络请求。App 是 local-first；StoreKit Pro 权益检查是唯一可选的 Apple 服务（当前未开放购买）。
 
 ## Pull Request
 

@@ -113,16 +113,25 @@ final class AutoBackupV14Tests: XCTestCase {
     }
 
     @MainActor
-    func testEntitlementGateBlocksEnablingAutomaticBackup() async throws {
-        let local = directory.appendingPathComponent("pro-required", isDirectory: true)
-        let controller = AutoBackupController(manager: manager, defaults: defaults,
-                                               localDirectory: local,
-                                               isEntitled: { false })
+    func testAutomaticBackupIsAvailableWithoutProEntitlement() async throws {
+        let local = directory.appendingPathComponent("pro-free-auto", isDirectory: true)
+        // P1: automatic backup is configured for everyone. Its access must not
+        // depend on the StoreKit entitlement state.
+        let controller = AutoBackupController(
+            manager: manager, defaults: defaults, localDirectory: local,
+            isFeatureAllowed: {
+                FeatureAccessPolicy.current.allows(.automaticBackup, isPro: false)
+            }
+        )
         await controller.setEnabled(true)
-        XCTAssertFalse(controller.isEnabled)
-        XCTAssertFalse(FileManager.default.fileExists(atPath: local.path))
+        XCTAssertTrue(controller.isEnabled)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: local.path))
         let ran = await controller.backupNow(reason: .manual)
-        XCTAssertFalse(ran)
+        XCTAssertTrue(ran)
+        let files = try FileManager.default.contentsOfDirectory(
+            at: local, includingPropertiesForKeys: nil
+        ).filter { $0.lastPathComponent.hasPrefix(AutoBackupController.filePrefix) }
+        XCTAssertEqual(files.count, 2)
     }
 
     func testRetentionRemovesOnlyOlderAppBackups() throws {

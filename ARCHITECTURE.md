@@ -2,7 +2,7 @@
 
 > **English** · [简体中文](ARCHITECTURE.zh-CN.md)
 
-> Applies to V1.8.5 (Build 18), database schema v7, iOS 17+.
+> Applies to V1.8.6 (Build 19), database schema v7, iOS 17+.
 > Intended for developers maintaining this repository. This document covers only **how the current code actually works** and does not repeat the product spec; for interaction rules, see [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.md).
 
 ## 1. At a Glance
@@ -15,8 +15,8 @@ Personal Ledger is a **local-first, single-device, account-free** iPhone bookkee
 - Files: full JSON backups, optional compressed automatic backups (`.plbackup`), photo-library icons (`CategoryIcons/`); ZIPFoundation is used only for reading legacy XLSX imports (currently no UI entry point).
 - Automatic backup: writes the same full snapshot to `Documents/AutoBackups` or a user-selected Files folder (iCloud Drive or another provider) through a security-scoped bookmark.
 - App Lock: optional `LocalAuthentication` device authentication (Face ID/Touch ID or iPhone passcode); a UI gate, not database encryption.
-- Purchase: one non-consumable, one-time StoreKit 2 Ledger Pro purchase (not a subscription). The free version keeps core bookkeeping; Pro unlocks automatic backup, scoped backup and selective merge, custom category icons and headline-metric customization. The entitlement is read from StoreKit current entitlements (`ProStore`), not a local boolean.
-- Network: no developer server, CloudKit or business network request. Files-provider sync (if the user selects such a folder) is handled by iOS; StoreKit checks the Pro entitlement at launch, loads the product only when the Pro screen is opened, and handles purchase/restore.
+- Purchase: Ledger Pro keeps a one-time, non-consumable StoreKit 2 model and infrastructure (not a subscription), but no Pro-only benefit is approved and accepted yet. Pro is not for sale and no purchase UI is shown. Access is decided by the central `FeatureAccessPolicy` (`Domain/FeatureAccess.swift`); all five legacy gates are `.everyone`. StoreKit supplies only the entitlement (`ProStore`), never a local boolean, and does not gate current features.
+- Network: no developer server, CloudKit or business network request. Files-provider sync (if the user selects such a folder) is handled by iOS; StoreKit observes the optional Pro entitlement at launch, but this version does not load a product or offer purchase.
 
 There is only one dependency direction; reverse references are prohibited:
 
@@ -246,4 +246,4 @@ Large changes not to make: rewriting the data layer, switching GRDB/SwiftData, c
 
 ---
 
-*This document reflects the V1.8.5 code as of 2026-12-20 (the full V1.3 interaction spec remains a historical reference). If the code has changed but the document has not, the source/tests are authoritative—update this file in the same PR.*
+*This document reflects the V1.8.6 code as of 2026-12-20 (the full V1.3 interaction spec remains a historical reference). If the code has changed but the document has not, the source/tests are authoritative—update this file in the same PR.*

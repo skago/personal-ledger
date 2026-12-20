@@ -1,4 +1,6 @@
-# App Store submission pack — 账页 / Ledger 1.8.5 (Build 18)
+# App Store submission pack — 账页 / Ledger 1.8.6 (Build 19)
+
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
 
 > **English** · [简体中文](README.zh-CN.md) · Prepared 2026-12-20
 
@@ -11,7 +13,7 @@ This directory holds the copy-paste material for the **first** App Store submiss
 | [metadata.en-US.md](metadata.en-US.md) · [metadata.zh-Hans.md](metadata.zh-Hans.md) | App name, subtitle, promotional text, description, keywords, what's new, URLs, category and copyright, with character counts. |
 | [app-review-notes.en.md](app-review-notes.en.md) · [app-review-notes.zh-Hans.md](app-review-notes.zh-Hans.md) | Reviewer walkthrough and the statements they need to test the app. |
 | [privacy-label.md](privacy-label.md) · [privacy-label.zh-CN.md](privacy-label.zh-CN.md) | Recommended answers for App Privacy (“Data Not Collected”) and the evidence behind them. |
-| [in-app-purchases.md](in-app-purchases.md) · [in-app-purchases.zh-CN.md](in-app-purchases.zh-CN.md) | One non-consumable Ledger Pro product, localizations, setup and the real-device Sandbox test matrix. |
+| [in-app-purchases.md](in-app-purchases.md) · [in-app-purchases.zh-CN.md](in-app-purchases.zh-CN.md) | Retained Pro StoreKit infrastructure, candidates and a future Sandbox matrix. **Pro is not for sale now; do not create/submit a product.** |
 | [screenshot-plan.md](screenshot-plan.md) · [screenshot-plan.zh-CN.md](screenshot-plan.zh-CN.md) | Current screenshot requirement, shot list, captions and capture rules. |
 | [privacy-manifest-audit.md](privacy-manifest-audit.md) · [privacy-manifest-audit.zh-CN.md](privacy-manifest-audit.zh-CN.md) | Required-reason API audit behind the manifest change. |
 
@@ -25,7 +27,7 @@ The public policy and support pages are live: [privacy policy](https://skago.git
 | Support URL | `https://skago.github.io/personal-ledger/support/` | `https://skago.github.io/personal-ledger/support/zh-Hans/` |
 | Marketing URL (optional) | `https://skago.github.io/personal-ledger/` | `https://skago.github.io/personal-ledger/` |
 
-GitHub Pages is live and all four URLs returned 200 on 2026-12-20. Re-check them before entering; a 404 is a blocker for submission.
+GitHub Pages is live and all five URLs returned 200 on 2026-12-20. Re-check them before entering; a 404 is a blocker for submission.
 
 ## Values that come from App Store Connect
 
@@ -35,12 +37,12 @@ GitHub Pages is live and all four URLs returned 200 on 2026-12-20. Re-check them
 - **Primary language**: Simplified Chinese.
 - **App name availability**: English “Ledger” is a generic word and several similar names are already public. If App Store Connect rejects “Ledger” (or a reviewer objects under Guideline 2.3.7), use “Ledger: Local-first ledger”. The in-app Home-screen name stays Ledger. A public iTunes Search API check on 2026-12-20 found no exact-name hit in the U.S. or China stores, but only App Store Connect's per-localization uniqueness check is authoritative.
 - **Review contact**: the developer must enter a real name, phone and email in App Store Connect. None is stored in this repository.
-- **In-App Purchase product**: one non-consumable, Ledger Pro, ID exactly `com.personalledger.ios.pro` (see the checklist).
+- **In-App Purchase product**: Pro is not for sale now and there is no approved, accepted Pro-only benefit. Keep the planned ID `com.personalledger.ios.pro`; **do not create/submit an IAP in App Store Connect this round** (D-02/D-03).
 
 ## Order of work
 
-1. Fix any remaining P0 items and run the real-device/StoreKit checks in [the release checklist](../release-checklist-v1.8.5.md).
-2. Create the App Store Connect record and the single non-consumable Ledger Pro product; upload the signed 1.8.5 (18) build.
-3. Enter the metadata from this directory, upload the screenshots and attach the build to a TestFlight group.
-4. After TestFlight, submit for review with the notes. Do not change sales regions or submit before the user decides to.
+1. Read the [product release audit](../product/RELEASE.md): P2/P3 items remain after P1, so this is not ready for submission.
+2. Create the App Store Connect record; **do not create a Pro product**. Upload the signed 1.8.6 (19) build.
+3. Update this directory’s copy, screenshots, privacy and review notes to the approved product decisions; the 1.8.5 materials must not be submitted as-is.
+4. After TestFlight / P6 quality checks, the owner decides whether and when to submit.
 5. Only after approval, publish and start community promotion using the [marketing kit](../marketing/README.md).

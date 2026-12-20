@@ -1,5 +1,7 @@
 # Launch and community kit — 账页 / Ledger
 
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+
 > [简体中文](README.zh-CN.md) · Drafts only · Prepared 2026-12-20
 
 **Do not start public promotion yet.** The app has no public TestFlight or App Store listing. Every draft here uses a placeholder for the listing link and must be checked against the live listing before posting. The right time to start is **after a TestFlight round and App Store approval**, not on the strength of the build alone.
@@ -32,7 +34,7 @@ The proof points are the app's actual behavior: one-page entry, a draggable cate
 - No review swaps, purchased reviews, upvote rings, fake accounts, keyword stuffing, competitor-name lists, or “please upvote” requests. Ask for feedback, not votes.
 - Use the app's own screenshots and App icon. Do not use third-party fonts, icons, stock photos or another app's UI. Do not show a real ledger, real notes, notifications, email addresses, account IDs or device identifiers; use the isolated demo data.
 - One channel, one honest version. Adapt the opening to the venue rather than copy-pasting one advert everywhere. Reply to questions, especially about limitations.
-- Don't post a price or availability you cannot honour; prices vary by storefront. The free version includes core bookkeeping; Ledger Pro is an optional one-time purchase for conveniences, not a subscription or membership.
+- Don't post a price or availability you cannot honour; prices vary by storefront. All current features are free; Ledger Pro keeps a one-time model but no Pro benefit is approved yet, so it is not for sale.
 
 ## Suggested order after approval
 
@@ -44,7 +46,7 @@ The proof points are the app's actual behavior: one-page entry, a draggable cate
 
 ## Pre-post check
 
-- [ ] The App Store or TestFlight link opens on a real phone and shows version **1.8.5** (or the actual live version).
+- [ ] The App Store or TestFlight link opens on a real phone and shows version **1.8.6** (or the actual live version).
 - [ ] The current App Store screenshots match the build; the V1.3 GIF is not used as current UI.
 - [ ] Claims match [Store metadata](../app-store/README.md), [privacy policy](../privacy/index.md) and [known limitations](../../README.md#known-limitations).
 - [ ] No real ledger data or personal identifier appears in the capture.

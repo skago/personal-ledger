@@ -138,7 +138,7 @@ final class AutoBackupController {
     @ObservationIgnored private let localDirectoryURL: URL?
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let debounceNanoseconds: UInt64
-    @ObservationIgnored private let isEntitled: () -> Bool
+    @ObservationIgnored private let isFeatureAllowed: () -> Bool
     @ObservationIgnored private var pendingBackupTask: Task<Void, Never>?
     @ObservationIgnored private var didRegisterBackgroundTask = false
 
@@ -148,14 +148,14 @@ final class AutoBackupController {
     init(manager: DatabaseManager, defaults: UserDefaults = .standard,
          fileManager: FileManager = .default, localDirectory: URL? = nil,
          debounceSeconds: TimeInterval = 30, now: @escaping () -> Date = Date.init,
-         isEntitled: @escaping () -> Bool = { true }) {
+         isFeatureAllowed: @escaping () -> Bool = { true }) {
         self.manager = manager
         self.defaults = defaults
         self.fileManager = fileManager
         self.localDirectoryURL = localDirectory
         self.now = now
         self.debounceNanoseconds = UInt64(max(0, debounceSeconds) * 1_000_000_000)
-        self.isEntitled = isEntitled
+        self.isFeatureAllowed = isFeatureAllowed
         self.preferences = AutoBackupPreferencesStore.load(from: defaults)
         if !Self.retentionOptions.contains(self.preferences.retainedCount) {
             self.preferences.retainedCount = 10
@@ -191,7 +191,7 @@ final class AutoBackupController {
     // MARK: - Settings
 
     func setEnabled(_ enabled: Bool) async {
-        if enabled, !isEntitled() { return }
+        if enabled, !isFeatureAllowed() { return }
         if enabled, preferences.destination == .folder, !hasFolderSelection {
             preferences.lastErrorMessage = L10n.localized("请先选择自动备份文件夹。")
             persist()
@@ -213,7 +213,7 @@ final class AutoBackupController {
     }
 
     func setDestinationToLocal() async {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         guard preferences.destination != .local else { return }
         preferences.destination = .local
         preferences.lastErrorMessage = nil
@@ -224,7 +224,7 @@ final class AutoBackupController {
     /// Called after a document-picker selection. The bookmark is device-local
     /// state and must never be included in the exported ledger backup.
     func setFolder(_ url: URL) throws {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         let started = url.startAccessingSecurityScopedResource()
         defer { if started { url.stopAccessingSecurityScopedResource() } }
         let values = try url.resourceValues(forKeys: [.isDirectoryKey])
@@ -243,7 +243,7 @@ final class AutoBackupController {
     }
 
     func setRetainedCount(_ count: Int) {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         guard Self.retentionOptions.contains(count), preferences.retainedCount != count else { return }
         preferences.retainedCount = count
         persist()
@@ -253,7 +253,7 @@ final class AutoBackupController {
 
     /// Coalesce bursts of saves into one snapshot after a short idle period.
     func noteDataChanged() {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         guard preferences.isEnabled else { return }
         cancelPending()
         pendingBackupTask = Task { [weak self] in
@@ -265,7 +265,7 @@ final class AutoBackupController {
     }
 
     func appDidBecomeActive() {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         guard preferences.isEnabled, !isBackingUp else { return }
         let isDue: Bool
         if let last = preferences.lastSuccessAt {
@@ -282,7 +282,7 @@ final class AutoBackupController {
     }
 
     func appDidEnterBackground() {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         guard preferences.isEnabled else { return }
         scheduleBackgroundRefreshIfNeeded()
         if pendingBackupTask != nil, !isBackingUp {
@@ -316,7 +316,7 @@ final class AutoBackupController {
     }
 
     private func scheduleBackgroundRefreshIfNeeded() {
-        guard isEntitled() else { return }
+        guard isFeatureAllowed() else { return }
         guard preferences.isEnabled else { return }
         let request = BGAppRefreshTaskRequest(identifier: Self.backgroundTaskIdentifier)
         request.earliestBeginDate = Date(timeIntervalSinceNow: 12 * 3600)
@@ -374,7 +374,7 @@ final class AutoBackupController {
     /// main actor. Returns true only after a validated snapshot was written.
     @discardableResult
     func backupNow(reason: AutoBackupReason = .manual) async -> Bool {
-        guard isEntitled() else { return false }
+        guard isFeatureAllowed() else { return false }
         guard !isBackingUp else { return false }
         guard preferences.isEnabled else { return false }
         cancelPending()

@@ -1,66 +1,68 @@
-# In-App Purchase — Ledger Pro setup sheet
+# Ledger Pro / StoreKit infrastructure and future IAP setup sheet
 
-> [简体中文](in-app-purchases.zh-CN.md) · Prepared 2026-12-20 for 1.8.5 (Build 18) · **one non-consumable product**
+> **Current state (2026-12-20, after P1 in 1.8.6): Pro is not for sale; do not create or submit an IAP product in App Store Connect.** All current features are free. There is no approved, implemented, accepted Pro-only benefit yet. See the [product charter](../product/PRODUCT.md) and [P1 audit](../product/ENGINEERING-AUDIT.md).
 >
-> This supersedes the earlier four-consumable tip sheet. The four tip products were never created in App Store Connect and are no longer referenced by the app.
+> [简体中文](in-app-purchases.zh-CN.md) · Retained one-time model: D-02; target price D-05; any new Pro feature needs separate approval and release-quality acceptance (product lifecycle).
 
-## Replacement decision
+## What to do now / what not to do
 
-The app is a **free download**. Core bookkeeping stays free: one-page entry, ledger, search, income/expense and category charts, manual multi-currency, full JSON backup and full-replace restore, App Lock, language and appearance.
+- **Do not** create or submit `com.personalledger.ios.pro` in App Store Connect, recreate the four old consumable tips, or add a purchase / Restore Purchases button to 1.8.6.
+- `1.8.6` has **no Pro sales entry**. `ProUpgradeView` is a “Pro plan / not for sale yet” explanation — no purchase, restore, price or product loading.
+- The retained `ProStore` / `LedgerPro.storekit` / `com.personalledger.ios.pro` are for a future approved real Pro benefit only; they are not a basis for revenue or a purchasable product today.
+- No real old tips or Pro product were ever created. The local StoreKit Testing price of 28.00 is a test value, not the App Store price.
 
-**Ledger Pro** is one optional **non-consumable, one-time In-App Purchase**. It is **not a subscription** and unlocks only convenience features: automatic backup, scoped backup and selective merge, custom category icons, and headline-metric customization. Keep these boundaries when editing copy or code.
+## Retained identifiers (do not change)
 
-## Product ID must match exactly
-
-| Field | Value |
+| Field | Retained value |
 | --- | --- |
 | Product ID | `com.personalledger.ios.pro` |
 | Type | **Non-Consumable** |
 | Reference name | Ledger Pro |
-| en-US display name | Ledger Pro |
-| zh-Hans display name | 账页 Pro |
-| en-US description | One-time purchase for automatic backup, scoped backup and merge, custom category icons and headline-metric customisation. Not a subscription. |
-| zh-Hans description | 一次购买，解锁自动备份、范围备份与合并、自定义分类图标和顶部指标自定义。不是订阅。 |
+| Display name | en-US: Ledger Pro; zh-Hans: 账页 Pro |
 
-The product ID is stored in `Info.plist` as `ProProductID` (and as `LedgerProConfiguration.fallbackProductID` in `ProStore.swift`). `PersonalLedger/Resources/LedgerPro.storekit` is the local StoreKit Testing configuration only; it does not create an App Store Connect product. It currently uses a 28.00 test price. **That is not a price commitment** — choose the actual App Store price in App Store Connect (the earlier advice suggested a one-time price around CNY 28 / US$3.99 as a starting point; you decide).
+- `ProProductID` in Info.plist and the fallback in `ProStore.swift` must match.
+- `PersonalLedger/Resources/LedgerPro.storekit` is local StoreKit Testing data only and creates no App Store Connect product.
+- **Do not use old product descriptions for P1.** Old copy called automatic backup, scoped backup/merge, custom photo icons and headline metrics Pro; all are now free and that copy is obsolete (D-01/D-03/D-04).
+- Any future real Pro product name / description / price must describe the specifically approved new benefit that is completed and accepted. Do not substitute “support the developer” for a concrete benefit or advertise unfinished work.
 
-## App Store Connect setup
+## Target price and precondition (not effective yet)
 
-1. Complete the Paid Applications agreement, tax and banking information if you have not already. The app has a paid IAP, so these are required even though the download is free.
-2. In the app record: **In-App Purchases → +**. Choose **Non-Consumable**. Enter the exact product ID above, the reference name, and the price.
-3. Add zh-Hans and en-US localizations (display name and description).
-4. Set availability for every storefront where you will sell the app — the planned set includes Mainland China, the U.S., Canada, the U.K./EU storefronts, Hong Kong, Taiwan, Japan and other countries where the app is available. A free app can be available in a storefront without the IAP; if you want Ledger Pro available there, include it.
-5. When submitting 1.8.5, add the **Ledger Pro** In-App Purchase to the version’s “In-App Purchases and Subscriptions” section. New IAPs are reviewed with the app version.
-6. Create Sandbox Testers under **Users and Access → Sandbox → Testers** (or the current App Store Connect path). Use dedicated test accounts; never store real Apple Account credentials in the repo or in a bug report.
+- D-05 target: Mainland China **CNY 28**, U.S. **USD 3.99**; other regions later according to App Store pricing. The official price is set in App Store Connect; not set this round.
+- Necessary conditions before sale: owner approves a candidate → development / internal validation → release-quality acceptance (G-12) → a real sellable benefit exists. Never use TestFlight, tester status or unfinished code as a Pro selling point.
+- Only after those conditions may an IAP be created, purchase / restore UI restored, and product attached to a version submission.
+- A real sellable benefit and removal of old free-feature `.pro` gates are required; there are no `.pro` rows now. Compliance, ICP, DSA and brand are independent tracks; see [ROADMAP](../product/ROADMAP.md).
 
-## Implementation contract
+## Future App Store Connect steps (when activated)
 
-- `ProStore` reads `Transaction.currentEntitlements` at launch and observes `Transaction.updates`. The product page is loaded only when the Ledger Pro screen opens (`Product.products`).
-- The purchase uses StoreKit 2 `Product.purchase()`; success finishes the verified transaction and refreshes current entitlements.
-- `AppStore.sync()` backs the visible **Restore Purchases** button. The UI must keep this button available to a free user, including after a reinstall.
-- Do not use a UserDefaults boolean as the source of entitlement. StoreKit current entitlements are the source of truth; an override exists only in the DEBUG UI-test app (`-proUnlocked YES`).
-- Refunds/revocations arrive through `Transaction.updates`; the store refreshes entitlements and hides the Pro features again if the entitlement disappears.
-- Automatic backup checks the entitlement closure in `AutoBackupController`; without it, enabling, scheduled snapshots, foreground/background triggers and manual backup all do nothing.
-- Gated UI entry points: Data management → Automatic Backup; Data management → Custom backup; restore sheet → selective merge; Category editor → photo icon; Me → customize headline metrics. Free UI paths remain: full JSON export, full-replace restore, system category icons, default headline metrics.
+1. Confirm Paid Applications agreement, tax and banking are valid (owner action).
+2. In-App Purchases → + → **Non-Consumable** with the exact ID, reference name and price; localized names/descriptions describe only the approved **new** Pro benefit.
+3. Set storefront availability; the owner decides whether Mainland China etc. are included. Do not select a storefront before its ICP/compliance is confirmed.
+4. Add the product to that version’s In-App Purchases submission section; create Sandbox testers.
+5. Update App Store metadata, Review notes, privacy/support pages and the in-app Pro page to describe that benefit exactly. Never present now-free features as Pro.
 
-## Test matrix (real device + Sandbox, before TestFlight)
+## Retained StoreKit infrastructure (P1)
 
-| Case | How | Expected in the current app |
-| --- | --- | --- |
-| Product loads | Open Me → Ledger Pro (also linked from About) with a valid Sandbox account and the product ready | One product with ID `com.personalledger.ios.pro`, localized name/description and storefront price. |
-| Purchase success | Tap Buy Pro and confirm in Sandbox | “账页 Pro 已解锁” state; Pro gates disappear; **free core remains free**. The UI reports the purchase; relaunching keeps Pro. |
-| Cancel | Open the purchase sheet, then Cancel | Still free; no success message; app usable. |
-| Failure | Use a reproducible StoreKit error such as simulated `productUnavailable` for local testing; a real network failure is a weaker Sandbox substitute | Error message; no unlock. Record exactly what happened. |
-| Restore after reinstall | Delete/reinstall the app (test device only), open Me → Ledger Pro → Restore Purchases with the same Apple Account | Pro returns; no second purchase. |
-| Restore with nothing owned | A Sandbox account with no purchase; tap Restore Purchases | “没有找到可恢复的购买。”; still free. |
-| Product unavailable | A storefront where the product is not available; or local StoreKit Testing with no matching product | “当前 App Store 地区没有返回可用的 Pro 商品，不影响任何功能。”; the free app still works. |
-| Free core | Free account, without buying | Entry, ledger, search, trend, category charts, manual multi-currency, full JSON export/full-replace restore, App Lock, language and appearance work. |
+- `ProStore`: non-consumable, `Transaction.currentEntitlements` for entitlement, `Transaction.updates` observation, `AppStore.sync()` restore, `Product.purchase()` and cancel/pending/failure handling.
+- `RootView` still starts entitlement observation but no current free feature or automatic backup waits for StoreKit.
+- Five StoreKit Testing `ProStoreTests` pass (single non-consumable load, purchase unlock, fresh instance entitlement restore, failure, cancel, storefront display price). **Not real Sandbox.**
+- All current features use `FeatureAccessPolicy` `.everyone` and do not depend on that entitlement. Before enabling sales, approved `.pro` benefits must be added and accepted.
 
-Existing unit tests use **StoreKit Testing**, not App Store Connect Sandbox: `ProStoreTests` verify one non-consumable product, purchase unlock, a fresh store reading the entitlement, a simulated failure, cancellation state and storefront display-price changes. They do **not** prove real Sandbox purchase success. Record real-device Sandbox results in the release checklist with OS, build, storefront, tester account type (not the account) and screenshots/logs.
+## Future real Silicon / Sandbox matrix
+
+| Scenario | Expected |
+| --- | --- |
+| Product loads | One `com.personalledger.ios.pro` Non-Consumable with localized name/description and storefront price |
+| Purchase success | Approved new benefit unlocks; current free features unchanged; Pro survives relaunch; not a subscription |
+| Cancel / failure / pending / offline / unavailable | Correct state, no false unlock, free features unaffected |
+| Reinstall restore | App Store.sync restores; no second charge |
+| Restore with nothing owned | No purchase found; still free |
+| Refund / revocation | currentEntitlements + updates re-read entitlement; future Pro stops, but all current free features and existing data continue to work |
+| Free legacy features | automatic backup (including 5/10/20), scoped backup / merge / retrieval, headline metrics, category photo icons remain free and entitlement-independent |
+| Partial Pro groups | Evaluated only, not implemented; local no-account/no-server cannot reliably identify the same subset across devices |
 
 ## Do not
 
-- Do not create the old four tip products or reuse the old IDs.
-- Do not add subscriptions, non-consumable tips, ads, external payment links, or lock core/data-portability features behind Pro.
-- Do not change the product ID after submission; `Info.plist`, the local `.storekit` file and App Store Connect must stay identical.
-- Do not put real Sandbox credentials, Apple Account details, device identifiers or receipts in the repository.
+- Do not create/submit IAP products or show Restore Purchases “for now”; do not show a purchasable product without an approved benefit.
+- Do not put any currently free feature back behind Pro (D-14).
+- Do not add subscriptions, tips, external payment links, ads or non-local services.
+- Never store real Sandbox credentials, Apple Account, receipts or device identifiers in the repo.

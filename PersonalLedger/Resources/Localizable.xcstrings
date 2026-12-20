@@ -7426,7 +7426,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Save full snapshots automatically to this device, iCloud Drive, or another cloud folder. Files are written only after you enable this."
+            "value": "Full snapshots can be saved on this device, iCloud Drive or another folder you choose; nothing is written until you enable it."
           }
         }
       }
@@ -8176,7 +8176,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full backups can replace everything, or be selectively merged by date, type, and category"
+            "value": "Full backups can replace everything; you can also selectively merge a backup by date, type or category"
           }
         }
       }
@@ -9567,6 +9567,226 @@
           "stringUnit": {
             "state": "translated",
             "value": "Selective merge restore is a Ledger Pro feature."
+          }
+        }
+      }
+    },
+    "当前版本没有已批准并完成验收的 Pro 专属权益，因此暂未开放购买。所有现有功能均可免费使用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version has no approved, accepted Pro-only benefits, so purchase is not available yet. All current features remain free."
+          }
+        }
+      }
+    },
+    "Pro 的用途": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What Pro supports"
+          }
+        }
+      }
+    },
+    "支持独立开发者持续维护和更新": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support ongoing development and maintenance by an independent developer"
+          }
+        }
+      }
+    },
+    "部分新增的正式功能可先向 Pro 用户开放": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some new, officially released features may be offered to Pro users first"
+          }
+        }
+      }
+    },
+    "部分确有额外价值的长期高级能力": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A small set of advanced capabilities with lasting extra value"
+          }
+        }
+      }
+    },
+    "开放原则": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening principles"
+          }
+        }
+      }
+    },
+    "新增功能先完成开发、测试和正式发布质量验收": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New features are developed, tested and accepted to release quality first"
+          }
+        }
+      }
+    },
+    "TestFlight 仅是发布测试，不作为 Pro 权益": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TestFlight is only for release testing, never a Pro benefit"
+          }
+        }
+      }
+    },
+    "不人为限制现有功能来制造 Pro 差异": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existing features are not limited to create a Pro difference"
+          }
+        }
+      }
+    },
+    "新功能是否收费、何时向全部用户免费，会按产品决定在发布说明中注明": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whether a new feature is paid and when it becomes free for everyone will be stated in release notes after a product decision"
+          }
+        }
+      }
+    },
+    "一次买断，不是订阅。新增 Pro 权益未来会在完成验收后公布。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase, not a subscription. Future Pro benefits will be announced after acceptance."
+          }
+        }
+      }
+    },
+    "现有功能全部免费": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All current features are free"
+          }
+        }
+      }
+    },
+    "所有现有记账、查询、备份与恢复、自动备份、个性化和应用锁功能均可免费使用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All current entry, search, backup and restore, automatic backup, personalization and App Lock features are free to use."
+          }
+        }
+      }
+    },
+    "准备中": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In preparation"
+          }
+        }
+      }
+    },
+    "账页 Pro 采用一次买断、非订阅。当前没有已批准并完成验收的 Pro 专属权益，因此暂未开放购买；所有现有功能仍可免费使用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger Pro is a one-time purchase, not a subscription. This version has no approved, accepted Pro-only benefits, so purchase is not available yet; all current features remain free."
+          }
+        }
+      }
+    },
+    "了解 Pro 计划": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About the Pro plan"
+          }
+        }
+      }
+    },
+    "所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON，也可启用自动备份。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All transactions and settings stay on this device; there is no cloud sync. You can export JSON manually or enable automatic backup."
+          }
+        }
+      }
+    },
+    "版本信息、本地数据说明与隐私": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version info, local data notes and privacy"
+          }
+        }
+      }
+    },
+    "自定义备份是范围备份（format_version 2），只含所选交易与引用数据；不含应用设置。可用它选择性合并恢复。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A custom backup is a scoped backup (format_version 2) with the selected transactions and referenced data, but no app settings. It can be selectively merged for restore."
+          }
+        }
+      }
+    },
+    "此功能当前不可用。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This feature is not available right now."
+          }
+        }
+      }
+    },
+    "选择性合并当前不可用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selective merge is not available right now"
+          }
+        }
+      }
+    },
+    "暂不可用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available"
           }
         }
       }

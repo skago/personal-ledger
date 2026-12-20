@@ -19,7 +19,7 @@ review.
 
 ## Development
 
-Requirements: macOS, Xcode 27.2 (the version used for the 1.8.5 build),
+Requirements: macOS, Xcode 27.2 (the version used for the 1.8.6 build),
 iOS 17+ simulator and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 (2.49.1 was used for the checked-in project).
 
@@ -37,13 +37,13 @@ commit personal signing identities, provisioning profiles or device UDIDs.
 ## Tests
 
 ```bash
-# Unit tests (110 at v1.8.5; includes StoreKit Testing, 10k-row performance baseline)
+# Unit tests (115 at v1.8.6; includes StoreKit Testing, 10k-row performance baseline)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerTests \
   CODE_SIGNING_ALLOWED=NO
 
-# UI tests (47 at v1.8.5; uses the isolated -uiTesting data directory)
+# UI tests (48 at v1.8.6; uses the isolated -uiTesting data directory)
 xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
   -derivedDataPath .build/DerivedData -only-testing:PersonalLedgerUITests \
@@ -74,7 +74,7 @@ successful-purchase tests use the local `LedgerPro.storekit` configuration.
   view's state in SwiftUI with `AppModel.dataDidChange` as the refresh bus.
   Do not add a second architecture layer just for its own sake.
 - **Privacy/network:** do not add analytics, tracking or new network calls.
-  The app is local-first; The optional StoreKit Ledger Pro purchase is the only optional Apple service.
+  The app is local-first; The optional StoreKit Pro entitlement check is the only optional Apple service (Pro is not for sale in this version).
 
 ## Pull requests
 

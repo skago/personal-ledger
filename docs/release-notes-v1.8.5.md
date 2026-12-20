@@ -1,5 +1,7 @@
 # 账页 / Ledger 1.8.5 (Build 18)
 
+> **历史记录：v1.8.5 的 Pro 门禁未经负责人批准，已由 1.8.6 P1 修正为现有功能全部免费。** 本页仅保留历史改动，不再代表当前行为。见[产品章程](product/PRODUCT.md)与[工程差异审计](product/ENGINEERING-AUDIT.md)。
+
 **状态：发布准备版本。App Store / TestFlight 尚未上架。** 这个 GitHub Release 只记录源码、文档与验证状态，不附带可安装的 iOS 包。
 
 ## 简体中文

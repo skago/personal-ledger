@@ -7,7 +7,7 @@ lang: en
 
 # Privacy Policy
 
-**Effective 20 December 2026 · Applies to 账页 / Ledger 1.8.5 (Build 18) and this website**
+**Effective 20 December 2026 · Applies to 账页 / Ledger 1.8.6 (Build 19) and this website**
 
 <p class="small"><a href="{{ '/privacy/zh-Hans/' | relative_url }}" lang="zh-Hans">简体中文</a> · <a href="{{ '/support/' | relative_url }}">Support</a></p>
 
@@ -33,11 +33,11 @@ If you choose a custom category icon from Photos, the system photo picker gives 
 
 We do not collect an account, name, email address, phone number, contacts, location, device identifier, advertising identifier, usage analytics, diagnostics or crash logs. The app contains no third-party analytics, advertising, attribution or crash-reporting SDK.
 
-The app has no developer server to receive data. Normal bookkeeping does not need a network connection and the app makes no business network request. The only network-related function is StoreKit: the app checks its optional Ledger Pro entitlement at launch, and loads the Pro product only when you open the Pro screen. Purchases and restores are handled by Apple.
+The app has no developer server to receive data. Normal bookkeeping does not need a network connection and the app makes no business network request. The only network-related function is StoreKit: the app checks its optional Ledger Pro entitlement at launch. This version has no Pro benefit for sale, does not load a product and does not show a purchasable product. If a paid Pro is offered in the future, purchases and restores are handled by Apple.
 
 ## 3. Backups and exports happen only when you choose them
 
-In **Me → Data management**, you can export a full JSON backup, create a scoped backup from selected transactions (Pro), and restore a backup. You can optionally turn on **Automatic Backup** (Pro). While enabled, the app writes compressed full snapshots (`.plbackup`) to:
+In **Me → Data management**, you can export a full JSON backup, create a scoped backup from selected transactions, and restore a backup. You can optionally turn on **Automatic Backup**. While enabled, the app writes compressed full snapshots (`.plbackup`) to:
 
 - this device's app Documents folder, or
 - a folder you select with the system Files picker, such as a folder in iCloud Drive or another provider.
@@ -46,11 +46,11 @@ This is **backup of your data, not cloud sync**: snapshots are not merged betwee
 
 **Backups are plaintext data.** JSON is readable text; `.plbackup` is zlib-compressed JSON, and compression is not encryption. Treat exports and backups as sensitive financial records.
 
-## 4. Optional Ledger Pro purchase (StoreKit)
+## 4. Optional Ledger Pro (StoreKit; not for sale yet)
 
-The app offers one optional **non-consumable, one-time Ledger Pro purchase** that unlocks convenience features such as automatic backup, scoped backup and merge, custom category icons and headline-metric customization. It is **not a subscription**. The free version keeps the core bookkeeping features, including manual JSON backup and restore.
+Ledger Pro keeps the **non-consumable, one-time purchase** model. It is **not a subscription**. This version has no approved, accepted Pro-only benefit for sale, so there is no purchase offering, no purchasable product and no price loaded. All current features are free to use.
 
-**Apple processes the purchase** through the App Store. We do not receive your name, Apple Account credentials or payment-card details; Apple may provide the developer with aggregate sales information that does not identify an individual customer. The app reads its Pro entitlement from StoreKit; there is no account, receipt server or developer copy of that purchase record. Apple's handling of App Store transactions is governed by Apple's privacy policy.
+If a paid Pro benefit is offered in the future, **Apple processes the purchase** through the App Store. We do not receive your name, Apple Account credentials or payment-card details; Apple may provide the developer with aggregate sales information that does not identify an individual customer. The app reads its Pro entitlement from StoreKit; there is no account, receipt server or developer copy of that purchase record. Apple's handling of App Store transactions is governed by Apple's privacy policy.
 
 ## 5. Face ID, Touch ID and device passcode
 
@@ -59,7 +59,7 @@ If you enable **App Lock**, iOS LocalAuthentication asks for Face ID, Touch ID o
 ## 6. Export, restore and delete your data
 
 - **Export:** Me → Data management → Export full JSON backup. You choose where the system stores the file.
-- **Restore:** Me → Data management → Restore from a backup. A full backup can replace the current ledger; a scoped backup can be selectively merged with Pro. Review the confirmation screen before proceeding.
+- **Restore:** Me → Data management → Restore from a backup. A full backup can replace the current ledger; a scoped backup can be selectively merged. Review the confirmation screen before proceeding.
 - **Delete some records:** you can delete transactions, categories (where not in use), tags and merchant presets inside the app.
 - **Delete all app data on this device:** delete the app from your iPhone. That removes its sandbox, including the local ledger database, preferences, local automatic backups in Documents and locally stored category icons.
 - **Files outside the app sandbox remain** until you delete them: this includes full JSON exports and any automatic backups in iCloud Drive or another folder you selected. Delete those from the Files app or the relevant provider. Deleting the app does not remove them.

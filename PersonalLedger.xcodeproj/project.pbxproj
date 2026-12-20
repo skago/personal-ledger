@@ -16,6 +16,7 @@
 		095CBF5F7D68A4AFB41038C2 /* ProUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE01F23B71243E58AB58CDA /* ProUpgradeView.swift */; };
 		0A52420D279EA06AAA720E68 /* EntryFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21515A34FD6CA071749801D8 /* EntryFlowView.swift */; };
 		0C1D4902C2233455265E92A1 /* Migrations.swift in Sources */ = {isa = PBXBuildFile; fileRef = C45709D624421FE9733AB503 /* Migrations.swift */; };
+		0D95DF1F169450551F32C671 /* FeatureAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F1DE2D24D1B11AEAE88189A /* FeatureAccess.swift */; };
 		0DFDA2526F986328BB1C6EB4 /* CoreDomainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA3BB7FB22793E996EA69E27 /* CoreDomainTests.swift */; };
 		0E74B78FD4D359F871169C36 /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C033A0D750EFFEB5F0C31EFE /* BackupTests.swift */; };
 		0F30A9BC622D7F334C642FEB /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4854B4C4018D537C91943785 /* TestSupport.swift */; };
@@ -41,6 +42,7 @@
 		43412C1FCE805EA02CD23B95 /* SettingsRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F60CC040D1F2E13CFA8CCA0 /* SettingsRepository.swift */; };
 		44D69AAA02E8BDCE067D2472 /* StoreKitTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 935CE06C269E7AF7465E1DA8 /* StoreKitTest.framework */; };
 		46B623E2F44253ADE4A849E4 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A77C7BC4A70539F3E4EEBB62 /* InfoPlist.strings */; };
+		49E27E6D7A988478DBD81B05 /* FeatureAccessPolicyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A9509834849ABAAC9597781 /* FeatureAccessPolicyTests.swift */; };
 		4CB7CAFE39691087A5BDF04A /* PrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD4C577F781712C67EB75023 /* PrivacyManifestTests.swift */; };
 		4F80B05BE71EE6BA58D5E3A1 /* XLSXReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A94C5D83B4B0E95953F892F /* XLSXReader.swift */; };
 		52D89BF09E305B06A2DBF9C1 /* DateOnly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13CA031B7BC43D70222AFDB2 /* DateOnly.swift */; };
@@ -152,6 +154,7 @@
 		08BF534F0E679BBCE647AAE2 /* ManagementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ManagementTests.swift; sourceTree = "<group>"; };
 		0D601833F24684DB43B93C45 /* DatabaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseManager.swift; sourceTree = "<group>"; };
 		0E5059909B6A7BE70A7AAD5A /* HistoricalImportAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoricalImportAdapters.swift; sourceTree = "<group>"; };
+		0F1DE2D24D1B11AEAE88189A /* FeatureAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureAccess.swift; sourceTree = "<group>"; };
 		114E2B4191B1EBDC505BFD76 /* CategoryIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryIcon.swift; sourceTree = "<group>"; };
 		11C66FC76FA0307175F041DA /* AnalyticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsView.swift; sourceTree = "<group>"; };
 		13CA031B7BC43D70222AFDB2 /* DateOnly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateOnly.swift; sourceTree = "<group>"; };
@@ -173,6 +176,7 @@
 		2EA9E07201ADCA595F23299A /* MoneyText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyText.swift; sourceTree = "<group>"; };
 		2F4918CABE35380E3F5C8570 /* UXV12Tests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UXV12Tests.swift; sourceTree = "<group>"; };
 		375572EE44C1998146AA5F01 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		3A9509834849ABAAC9597781 /* FeatureAccessPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureAccessPolicyTests.swift; sourceTree = "<group>"; };
 		3F50A9D7218180DE44BC4B72 /* PerformanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformanceTests.swift; sourceTree = "<group>"; };
 		41E7366BA7B1FCAB0282F543 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		45437BD042FB7800C855D16C /* import-valid.csv */ = {isa = PBXFileReference; path = "import-valid.csv"; sourceTree = "<group>"; };
@@ -417,6 +421,7 @@
 				F738A0B0C9DEB074038E4C02 /* CurrencyModels.swift */,
 				13CA031B7BC43D70222AFDB2 /* DateOnly.swift */,
 				CA13A2C2B5F766DB2FF22D4B /* EntryCurrencyPreference.swift */,
+				0F1DE2D24D1B11AEAE88189A /* FeatureAccess.swift */,
 				8C22A09A03571486837E4F94 /* LedgerError.swift */,
 				ABB095EB7D44027E3CCF27A4 /* Localization.swift */,
 				791B4283661C89A6963BBBA9 /* ManageMetrics.swift */,
@@ -463,6 +468,7 @@
 				C033A0D750EFFEB5F0C31EFE /* BackupTests.swift */,
 				F6392F9B0147E19EA8F75237 /* CategoryChartColorPolicyTests.swift */,
 				BA3BB7FB22793E996EA69E27 /* CoreDomainTests.swift */,
+				3A9509834849ABAAC9597781 /* FeatureAccessPolicyTests.swift */,
 				2690BD304D11ADF63B5F9601 /* FrequentConfigTests.swift */,
 				E3B3537BEDA15E8AA355FC31 /* ImportTests.swift */,
 				08BF534F0E679BBCE647AAE2 /* ManagementTests.swift */,
@@ -728,6 +734,7 @@
 				0E74B78FD4D359F871169C36 /* BackupTests.swift in Sources */,
 				089EF5683F33878C83E9D9AB /* CategoryChartColorPolicyTests.swift in Sources */,
 				0DFDA2526F986328BB1C6EB4 /* CoreDomainTests.swift in Sources */,
+				49E27E6D7A988478DBD81B05 /* FeatureAccessPolicyTests.swift in Sources */,
 				788AA64D1182D694E78A47A9 /* FrequentConfigTests.swift in Sources */,
 				85004B807A9165ACA3FE60F0 /* ImportTests.swift in Sources */,
 				7D6415FD0831E6361A3CFEB6 /* ManagementTests.swift in Sources */,
@@ -791,6 +798,7 @@
 				3A7C6F4FEE6E2165CE82CE3B /* EntryEditorView.swift in Sources */,
 				0A52420D279EA06AAA720E68 /* EntryFlowView.swift in Sources */,
 				8CD6BFB8CD03717C20A5A130 /* FavoriteCategoriesEditorView.swift in Sources */,
+				0D95DF1F169450551F32C671 /* FeatureAccess.swift in Sources */,
 				8080CB1AF311BF5BED5C5C2B /* FileDocuments.swift in Sources */,
 				77BA8F459617AC0CCB55DCCB /* HistoricalImportAdapters.swift in Sources */,
 				35534DA0054B14F22B246952 /* ImportFlowView.swift in Sources */,
@@ -907,7 +915,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -915,7 +923,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.5;
+				MARKETING_VERSION = 1.8.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;
@@ -1034,7 +1042,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 18;
+				CURRENT_PROJECT_VERSION = 19;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = PersonalLedger/Resources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -1042,7 +1050,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.5;
+				MARKETING_VERSION = 1.8.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.personalledger.ios;
 				PRODUCT_NAME = PersonalLedger;
 				SDKROOT = iphoneos;

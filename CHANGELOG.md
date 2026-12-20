@@ -6,6 +6,17 @@ All notable user-visible changes to Personal Ledger. Version numbers follow
 `MARKETING_VERSION` in `project.yml`; database schema versions are called out
 separately.
 
+## 1.8.6 — 2026-12-20
+
+- **Per the owner decision, all old Pro gates are removed.** Custom headline metrics, photo category icons, automatic backup (including 5/10/20 retention and Back Up Now), scoped backup export, selective merge and restoring already-generated scoped backups are all free. Free and Pro users no longer differ on these features. D-01–D-04, D-14.
+- **Central feature-access table.** Added `LedgerFeature` / `FeatureAccessPolicy` / `AppModel.canUse(_:)` (`Domain/FeatureAccess.swift`). StoreKit entitlement and feature access are separate; all five legacy gates are `.everyone` now. Future approved features can move to `.pro` and later to `.everyone` by changing this table and tests, without rewriting business code or data.
+- **Automatic backup no longer depends on entitlement.** `AutoBackupController` no longer uses a purchase check; old settings, folders, bookmarks and backup files stay intact. `RootView` no longer waits for StoreKit; StoreKit being unavailable, offline or absent does not affect current features.
+- **No empty Pro sale.** The `manage.pro` sales row is removed. The Pro page is now a “Pro plan / not for sale yet” explanation without purchase or restore buttons, product loading, or claims that now-free features are Pro. `ProStore`, the local `com.personalledger.ios.pro` non-consumable test configuration, currentEntitlements / Transaction.updates / AppStore.sync / purchase / restore and all five StoreKit Testing tests remain.
+- **Copy and tests.** About, data management, restore confirmation, category editor, Me and zh-Hans/English resources now reflect the actual free behaviour. Added central-policy tests, a no-entitlement auto-backup test and a free scoped-backup-restore test; replaced the old “entitlement blocks auto backup” assertion. **115 unit tests and 48 simulator UI tests pass**; the `v1.8.5` tag/history is unchanged.
+- **Not done in this pass:** CSV UI, safety-copy rollback UI, backup reminders, help/feedback, full Traditional Chinese, brand rename, new Pro features, tipping, user segmentation, App Store submission — all deferred.
+
+> The 1.8.5 Pro split was an unapproved pre-release experiment and is corrected by this version. The 1.8.5 tag, commit and public Release record remain historical.
+
 ## 1.8.5 — 2026-12-20
 
 - **Business model: free download + one non-consumable, one-time Ledger Pro purchase.** Removed the four consumable tip products (`coffee.*`), which were never created in App Store Connect, plus their code and local config. `ProProductID` in `Info.plist` and the local StoreKit config now agree on one `com.personalledger.ios.pro` (Non-Consumable; one-time, not a subscription).

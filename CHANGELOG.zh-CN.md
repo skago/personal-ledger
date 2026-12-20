@@ -4,6 +4,17 @@
 
 Personal Ledger 面向用户的显著变化。版本号以 `project.yml` 的 `MARKETING_VERSION` 为准；数据库 schema 版本单独标注。
 
+## 1.8.6 — 2026-12-20
+
+- **按负责人决定撤掉全部旧 Pro 权限门禁。** 顶部指标自定义、相册分类图标、自动备份（含 5/10/20 保留与手动立即备份）、范围备份导出、选择性合并、已生成范围备份恢复全部免费；免费用户与 Pro 用户不再有这些功能差异。D-01–D-04、D-14。
+- **集中式功能权限表。** 新增 `LedgerFeature` / `FeatureAccessPolicy` / `AppModel.canUse(_:)`（`Domain/FeatureAccess.swift`）。StoreKit 权益与功能访问分离；当前五个旧门禁都配置 `.everyone`。以后经批准的新功能可通过同一张表逐项改为 `.pro` 或在合适时转为 `.everyone`，不需要改业务实现或数据。
+- **自动备份解除权益依赖。** `AutoBackupController` 不再使用购买权益判断；旧设置 / 目录 / 书签 / 备份文件保留原样。`RootView` 启动不再等待 StoreKit；StoreKit 不可用、离线或无权益不影响现有功能。
+- **不售卖空 Pro。** `manage.pro` 销售入口移除；Pro 页改为“Pro 计划 / 暂未开放购买”，不显示购买 / 恢复按钮、不加载商品、不宣传已免费的能力。`ProStore`、本地的 `com.personalledger.ios.pro` 非消耗型测试配置、currentEntitlements / Transaction.updates / AppStore.sync / purchase / restore 和 5 项 StoreKit Testing 全部保留。
+- **文案与测试。** 关于页、数据管理、恢复确认、分类编辑、我的页与中英文资源改为实际免费行为。新增集中权限测试、无权益自动备份测试、已生成范围备份免费恢复测试，并替换了旧的“权益阻止自动备份”断言。单元 **115 项通过**，模拟器 UI **48 项通过**；`v1.8.5` tag / 历史未改。
+- **本轮未做：** CSV UI、安全副本回滚界面、备份提醒、帮助与反馈、繁体中文完整实现、品牌更名、新 Pro 功能、打赏、用户分群、App Store 提交；全部留给后续阶段。
+
+> 1.8.5 的 Pro 划分是未获负责人批准的发布前工程试验，已由本版本修正；1.8.5 的 tag、提交与公开 Release 记录保留作历史。
+
 ## 1.8.5 — 2026-12-20
 
 - **商业模式改为免费下载 + 一个非消耗型「账页 Pro」一次买断。** 移除从未在 App Store Connect 创建的四个消耗型打赏商品（`coffee.*`）及其代码 / 本地配置；`Info.plist` 的 `ProProductID` 与本地 StoreKit 配置统一为一个 `com.personalledger.ios.pro`（Non-Consumable，一次购买，不是订阅）。

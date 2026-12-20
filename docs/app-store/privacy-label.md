@@ -1,5 +1,7 @@
 # App Privacy label — recommended answers
 
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+
 > [简体中文](privacy-label.zh-CN.md) · Recommendation as of 2026-12-20 · Review before the App Store Connect questionnaire
 
 ## Recommended answer
@@ -20,7 +22,7 @@ The developer must still complete the questionnaire and confirm that the answers
 1. **No account or developer backend.** The app has no sign-up, no login, no developer-operated server, no CloudKit container and no business network request. Ledger data is stored locally in SQLite (schema v7) under the app sandbox.
 2. **No analytics, ads, attribution, crash-reporting SDK or tracking domain.** The SwiftPM dependencies are GRDB and ZIPFoundation; neither is an analytics SDK. The manifest declares no collected data types and no tracking.
 3. **Backups are user-initiated, not collection by the developer.** JSON exports and `.plbackup` snapshots are written to the device or a folder the user selects with the system Files picker (iCloud Drive or another provider). The developer has no server and cannot access those files. Provider handling is the user's own cloud account and the provider's terms.
-4. **The optional Ledger Pro purchase is processed by Apple.** The app reads StoreKit current entitlements at launch and loads the Pro product only when the Pro screen is opened. The developer does not receive a customer's name, Apple Account credentials or payment details. Apple may provide aggregate sales reports that do not identify a customer. No developer server receives purchase data.
+4. **StoreKit handles the optional Ledger Pro entitlement; it is not for sale yet.** The app reads StoreKit current entitlements at launch. This version has no Pro benefit for sale and does not load a product. If paid Pro is offered in the future, Apple processes the purchase; the developer does not receive a customer's name, Apple Account credentials or payment details. Apple may provide aggregate sales reports that do not identify a customer. No developer server receives purchase data.
 5. **Face ID / Touch ID / device passcode stay in the system.** LocalAuthentication returns only an authentication result; the app stores no biometric data.
 6. **Photos for a custom category icon.** The system PhotosPicker gives the app only the chosen image; the app stores that image locally and never uploads it. The app has no photo-library browsing permission or upload path.
 7. **No user data is logged or embedded credentials.** The source contains no API keys or third-party credentials.

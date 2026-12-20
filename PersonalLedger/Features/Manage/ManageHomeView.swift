@@ -11,7 +11,6 @@ enum ManageRoute: Hashable {
     case security
     case appearance
     case about
-    case pro
 }
 
 struct ManageHomeView: View {
@@ -107,7 +106,7 @@ struct ManageHomeView: View {
             } header: {
                 Text("数据与隐私")
             } footer: {
-                Text("所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON；自动备份为账页 Pro 功能。")
+                Text("所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON，也可启用自动备份。")
             }
 
             Section("应用设置") {
@@ -135,16 +134,10 @@ struct ManageHomeView: View {
                                   subtitle: "打开 App 时使用面容 ID、触控 ID 或 iPhone 密码")
                 }
                 .accessibilityIdentifier("manage.security")
-                NavigationLink(value: ManageRoute.pro) {
-                    ManageMenuRow(icon: "crown.fill", color: .orange,
-                                  title: "账页 Pro",
-                                  subtitle: "一次买断 · 自动备份、范围备份合并、自定义图标与顶部统计")
-                }
-                .accessibilityIdentifier("manage.pro")
                 NavigationLink(value: ManageRoute.about) {
                     ManageMenuRow(icon: "info.circle.fill", color: .brown,
                                   title: "关于账页",
-                                  subtitle: "版本信息、本地数据说明与账页 Pro")
+                                  subtitle: "版本信息、本地数据说明与隐私")
                 }
                 .accessibilityIdentifier("manage.about")
             }
@@ -244,13 +237,11 @@ struct ManageHomeView: View {
             AppLockSettingsView()
         case .about:
             AboutView()
-        case .pro:
-            ProUpgradeView()
         }
     }
 
     private func openMetricEditor() {
-        if app.pro.isPro {
+        if app.canUse(.headlineMetrics) {
             showMetricEditor = true
         } else {
             showProUpgrade = true

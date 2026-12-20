@@ -1,5 +1,7 @@
 # 账页 / Ledger 1.8.5 release checklist
 
+> **Historical file: this is the v1.8.5 checklist (its Pro split was not approved), superseded by v1.8.6 P1.** Its Pro gates, product-creation and acceptance text no longer describe current behaviour. Use [product charter](product/PRODUCT.md), [engineering audit](product/ENGINEERING-AUDIT.md) and [release audit](product/RELEASE.md).
+
 > [简体中文](release-checklist-v1.8.5.zh-CN.md) · As of 2026-12-20 · Bundle ID `com.personalledger.ios` · iOS 17+ · iPhone only · schema v7
 
 Legend: **Done** = repository change with a reviewable result; **Owner action** = needs an Apple account, a real device, a verification code, payment, a government filing or a formal submission — not performed here; **Blocker** = do not release / enable that region until this is complete.

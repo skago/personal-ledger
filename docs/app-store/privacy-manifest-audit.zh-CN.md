@@ -1,6 +1,8 @@
 # Required-reason API 隐私清单审计
 
-> [English](privacy-manifest-audit.md) · 审计日期：2026-12-20 · 适用版本：1.8.5 (Build 18) · 数据库 schema v7
+> **P0/P1 已按负责人 2026-12-20 决定实施（1.8.6）：现有功能全部免费；Pro 暂未开放购买。** 详见[产品章程](../product/PRODUCT.md)与[工程差异审计](../product/ENGINEERING-AUDIT.md)。
+
+> [English](privacy-manifest-audit.md) · 审计日期：2026-12-20 · 适用版本：1.8.6 (Build 19) · 数据库 schema v7
 
 ## 结论
 
@@ -46,7 +48,7 @@ App 自身代码只使用 **UserDefaults** 这一类需要声明原因的 API。
 
 - `plutil -lint PersonalLedger/Resources/PrivacyInfo.xcprivacy` 通过。
 - `PrivacyManifestTests.testUserDefaultsIsDeclaredAndNoDataIsCollectedOrTracked` 断言 App bundle 内的清单存在、只声明 UserDefaults/CA92.1、无追踪、无收集数据类型。
-- 模拟器构建产物的 `PersonalLedger.app/PrivacyInfo.xcprivacy` 与源码清单一致。测试运行结果记录在 v1.8.5 的交付报告中。
+- 模拟器构建产物的 `PersonalLedger.app/PrivacyInfo.xcprivacy` 与源码清单一致。测试运行结果记录在 v1.8.6 的交付报告中。
 
 ## 参考
 

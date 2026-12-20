@@ -1,6 +1,8 @@
 # App Store metadata — English (U.S.)
 
-> [简体中文元数据](metadata.zh-Hans.md) · Version 1.8.5 (Build 18) · 2026-12-20
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+
+> [简体中文元数据](metadata.zh-Hans.md) · Version 1.8.6 (Build 19) · 2026-12-20
 
 Plain UTF-8 text ready to paste into App Store Connect. Counts are Unicode character counts (not bytes). Apple's limits: name 30, subtitle 30, promotional text 170, keywords 100, description 4000, what's new 4000.
 
@@ -21,7 +23,7 @@ If App Store Connect rejects `Ledger` as already in use (or too similar to anoth
 ## Promotional text (170)
 
 ```text
-A local-first ledger: no account, no ads, no tracking. Core bookkeeping is free; optional Ledger Pro is a one-time purchase with automatic backup. Not a subscription.
+A local-first ledger: no account, no ads, no tracking. All current features are free: entry, search, charts, backup, automatic backup and customization.
 ```
 
 ## Description (4000)
@@ -39,23 +41,22 @@ See your ledger
 • Transactions grouped by day, week, month, quarter or year; year, quarter, month, week and custom ranges.
 • Search by keyword, type, category, tag and amount range.
 • Income/expense trend; category statistics as a rotatable donut chart or a colored progress-bar ranking. Tap a category to see its transactions.
-• Me shows common headline metrics by default; customizing 1–4 metrics is part of Pro.
+• Customize 1–4 headline metrics on Me.
 
 Your data, your choice
-• The ledger is stored in local SQLite; categories, tags, rate snapshots and system category icons stay on-device too.
-• The free version exports a full JSON backup and restores it with full replacement.
-• Ledger Pro unlocks automatic backup, scoped backups by date / type / category with selective merge, custom category icons and headline-metric customization.
+• The ledger is stored in local SQLite; categories, tags, rate snapshots and category icons stay on-device too.
+• Full JSON export with full-replace restore; scoped backups by date / type / category and selective merge.
 • Automatic backup writes compressed .plbackup snapshots to this device, iCloud Drive or another folder chosen with the system Files picker; keep 5, 10 or 20. It is a snapshot, not cloud sync.
 
-Free and Pro
-• Free download; core entry, ledger, search, income/expense trend, category charts, manual multi-currency, full JSON backup and restore, App Lock, language and appearance are available without paying.
-• Ledger Pro is a one-time, non-consumable In-App Purchase — not a subscription. Restore it on a new device with the same Apple Account.
+All current features are free
+• Free download; entry, ledger, search, income/expense trend, category charts, manual multi-currency, full JSON backup and restore, scoped backup and merge, automatic backup, custom category icons, headline metrics, App Lock, language and appearance are all free.
+• Ledger Pro keeps a one-time purchase model for future additions (not a subscription). There is no approved, accepted Pro-only benefit yet, so Pro is not for sale.
 
 Privacy and security
 • No account, no ads, no analytics/tracking SDK, no developer server and no business network request.
 • Face ID, Touch ID or device-passcode App Lock, with immediately / 1 minute / 5 minutes re-authentication and an App Switcher privacy cover.
 • App Lock is a UI gate, not database encryption.
-• Everyday bookkeeping needs no network. StoreKit is used only to check, purchase or restore optional Ledger Pro, and to load the product when you open the Pro screen.
+• Everyday bookkeeping needs no network. StoreKit is used only to check the optional Ledger Pro entitlement; this version does not sell Pro or load a product.
 
 Language
 • Switch between Simplified Chinese and English instantly.
@@ -75,7 +76,7 @@ expense tracker,bookkeeping,personal finance,offline,privacy,local first,multi c
 ## What's New in This Version (4000)
 
 ```text
-Replaced the four consumable tips with one non-consumable, one-time Ledger Pro purchase: the free version keeps core bookkeeping; Pro unlocks automatic backup, scoped backup and merge, custom category icons and headline-metric customization. Pro entitlement is read from StoreKit current entitlements and supports Restore Purchases. No ledger format or business-data changes.
+Per the owner decision, all current features are free: automatic backup, scoped backup and merge, custom category icons and headline metrics no longer need Pro. Ledger Pro keeps the one-time model and StoreKit infrastructure, but there is no approved Pro benefit yet, so Pro is not for sale. No ledger format or business-data changes.
 ```
 
 ## URLs

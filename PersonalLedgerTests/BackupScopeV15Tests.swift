@@ -258,4 +258,20 @@ final class BackupScopeV15Tests: XCTestCase {
         XCTAssertThrowsError(try BackupService.makeScopedBackup(manager: source, scope: scope))
         XCTAssertNotNil(scope.validationProblem())
     }
+
+    func testScopedBackupRestoreIsFreeRegardlessOfEntitlement() throws {
+        let original = try TestSupport.addTransaction(
+            manager: source, amount: 1890, date: "2024-03-12",
+            categoryId: "cat-expense-breakfast", note: "free scope restore"
+        )
+        let backup = try BackupService.makeScopedBackup(manager: source, scope: .all)
+        // The access table is the only feature-permission source. This table
+        // must stay free even when a person has no StoreKit entitlement.
+        XCTAssertTrue(FeatureAccessPolicy.current.allows(.selectiveMerge, isPro: false))
+        _ = try BackupMergeService.merge(
+            backup: backup, scope: .all, policy: .skipExisting, manager: target
+        )
+        XCTAssertNotNil(try TransactionRepository(manager: target).fetch(id: original.id))
+        XCTAssertEqual(try TransactionRepository(manager: target).totalCount(), 1)
+    }
 }

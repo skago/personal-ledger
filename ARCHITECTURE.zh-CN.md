@@ -2,7 +2,7 @@
 
 > [English](ARCHITECTURE.md) · **简体中文**
 
-> 适用于 V1.8.5 (Build 18)，数据库 schema v7，iOS 17+。
+> 适用于 V1.8.6 (Build 19)，数据库 schema v7，iOS 17+。
 > 目标读者是维护这个仓库的开发者。这里只讲**当前代码实际怎么工作**，不重复产品规格；交互规则见 [UX Interaction Specification V1.3](docs/ux-interaction-spec-v1.3.zh-CN.md)。
 
 ## 1. 一眼看懂
@@ -13,8 +13,8 @@ Personal Ledger 是一个**本地优先、单机、无账号**的 iPhone 记账 
 - 持久化：SQLite，通过 GRDB 7.12.1 访问；业务数据在 Application Support 下的 `ledger.sqlite`。
 - 图表：Swift Charts（两折线 + 点）。
 - 文件：JSON 完整备份、相册图标（`CategoryIcons/`）；ZIPFoundation 仅用于旧 XLSX 导入的读取（当前无 UI 入口）。
-- 购买：StoreKit 2 的一个非消耗型「账页 Pro」一次买断（不是订阅）。免费版保留核心记账功能；Pro 解锁自动备份、范围备份与选择性合并、自定义分类图标、顶部指标自定义。权益从 StoreKit 当前权益读取（`ProStore`），不靠本地布尔值。
-- 网络：无业务网络请求；StoreKit 在启动时检查 Pro 权益、仅在打开 Pro 页时加载商品，并处理购买 / 恢复。
+- 购买：账页 Pro 保留 StoreKit 2 的非消耗型一次买断模式与基础设施（不是订阅），但当前没有已批准并验收的 Pro 专属权益；不售卖 Pro，也不展示购买 UI。功能访问由集中式 `FeatureAccessPolicy` 决定（`Domain/FeatureAccess.swift`），五个旧门禁均为 `.everyone`。StoreKit 只提供购买权益（`ProStore`），不靠本地布尔值，也不门禁当前功能。
+- 网络：无业务网络请求；StoreKit 在启动时只观察可选 Pro 权益；当前版本不加载商品、不开放购买。
 
 依赖方向只有一个方向，禁止反向引用：
 
@@ -244,4 +244,4 @@ PersonalLedgerApp
 
 ---
 
-*本文件以 2026-12-20 的 V1.8.5 代码为准（完整的 V1.3 交互规格仍是历史参考）。若代码改了而文档没改，以源码 / 测试为准，并在同一 PR 更新本文件。*
+*本文件以 2026-12-20 的 V1.8.6 代码为准（完整的 V1.3 交互规格仍是历史参考）。若代码改了而文档没改，以源码 / 测试为准，并在同一 PR 更新本文件。*

@@ -51,9 +51,13 @@ final class AppModel {
         self.exchangeRates = ExchangeRateRepository(manager: manager)
         self.currencyMigration = CurrencyMigrationService(manager: manager)
         self.importer = ImportService(manager: manager)
-        self.autoBackup = AutoBackupController(manager: manager, defaults: preferencesDefaults,
-                                                localDirectory: autoBackupLocalDirectory,
-                                                isEntitled: { proStore.isPro })
+        self.autoBackup = AutoBackupController(
+            manager: manager, defaults: preferencesDefaults,
+            localDirectory: autoBackupLocalDirectory,
+            isFeatureAllowed: {
+                FeatureAccessPolicy.current.allows(.automaticBackup, isPro: proStore.isPro)
+            }
+        )
         self.appLock = AppLockController(defaults: preferencesDefaults,
                                          authenticator: appLockAuthenticator)
         self.appSettings = (try? settingsRepository.fetch())

@@ -130,7 +130,7 @@ struct CategoryEditorView: View {
             Section {
                 HStack(alignment: .center, spacing: 14) {
                     Button {
-                        if app.pro.isPro {
+                        if app.canUse(.categoryPhotoIcon) {
                             showPhotoPicker = true
                         } else {
                             showProUpgrade = true
@@ -154,8 +154,8 @@ struct CategoryEditorView: View {
                         HStack(spacing: 6) {
                             Text("自定义图标")
                                 .font(.subheadline.weight(.medium))
-                            if !app.pro.isPro {
-                                Text("Pro")
+                            if !app.canUse(.categoryPhotoIcon) {
+                                Text("暂不可用")
                                     .font(.caption2.weight(.bold))
                                     .foregroundStyle(.orange)
                             }
@@ -278,7 +278,7 @@ struct CategoryEditorView: View {
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhoto, matching: .images)
         .navigationDestination(isPresented: $showProUpgrade) {
-            ProUpgradeView(featureTitle: "自定义分类图标")
+            ProUpgradeView()
         }
         .onChange(of: selectedPhoto) { _, item in
             guard let item else { return }

@@ -1,5 +1,7 @@
 # 账页 / Ledger 1.8.5 发布清单
 
+> **历史文件：这是 v1.8.5（Pro 划分尚未批准）的发布清单，已被 v1.8.6 P1 取代。** 其中的 Pro 门禁、商品创建与验收描述不再代表当前行为；以 [产品章程](product/PRODUCT.md)、[工程差异审计](product/ENGINEERING-AUDIT.md) 与 [发布审计](product/RELEASE.md) 为准。
+
 > [English](release-checklist-v1.8.5.md) · 截至 2026-12-20 · Bundle ID `com.personalledger.ios` · iOS 17+ · iPhone only · schema v7
 
 图例：**已完成** = 本仓库里已经有可复查的改动 / 结果；**需要你操作** = 需要 Apple 账号、真实设备、验证码、付费、备案或正式提交，本次没有替你执行；**阻塞风险** = 未完成前不应上架或不应开启对应地区。

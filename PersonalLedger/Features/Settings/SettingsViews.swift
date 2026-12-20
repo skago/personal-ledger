@@ -178,8 +178,6 @@ struct AppearanceSettingsView: View {
 }
 
 struct AboutView: View {
-    @Environment(AppModel.self) private var app
-
     private var version: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
@@ -212,7 +210,7 @@ struct AboutView: View {
                     factRow(icon: "person.crop.circle.badge.xmark", title: "不需要账号", text: "无需注册或登录；当前版本不提供云端同步。")
                     factRow(icon: "nosign", title: "没有广告", text: "没有广告，也没有第三方行为追踪 SDK。")
                     factRow(icon: "externaldrive", title: "备份由你掌握", text: "在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。")
-                    factRow(icon: "lock.open", title: "核心功能免费", text: "核心记账功能始终免费；可选 Pro 一次买断，解锁便捷功能。")
+                    factRow(icon: "lock.open", title: "现有功能全部免费", text: "所有现有记账、查询、备份与恢复、自动备份、个性化和应用锁功能均可免费使用。")
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -236,17 +234,17 @@ struct AboutView: View {
     private var proSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: app.pro.isPro ? "checkmark.seal.fill" : "crown.fill")
+                Image(systemName: "crown.fill")
                     .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
                 Text("账页 Pro")
                     .font(.headline)
                 Spacer(minLength: 8)
-                Text(app.pro.isPro ? "已解锁" : "一次买断")
+                Text("准备中")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-            Text("账页 Pro：一次买断，解锁自动备份、范围备份合并、自定义分类图标和顶部指标自定义。")
+            Text("账页 Pro 采用一次买断、非订阅。当前没有已批准并完成验收的 Pro 专属权益，因此暂未开放购买；所有现有功能仍可免费使用。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -254,7 +252,7 @@ struct AboutView: View {
                 ProUpgradeView()
             } label: {
                 HStack {
-                    Text("查看账页 Pro")
+                    Text("了解 Pro 计划")
                         .foregroundStyle(Color.accentColor)
                     Spacer()
                     Image(systemName: "chevron.right")

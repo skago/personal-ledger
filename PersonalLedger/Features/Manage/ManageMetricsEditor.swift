@@ -136,8 +136,8 @@ struct ManageMetricsEditor: View {
     }
 
     private func save() {
-        guard app.pro.isPro else {
-            errorMessage = "顶部指标自定义为账页 Pro 功能。"
+        guard app.canUse(.headlineMetrics) else {
+            errorMessage = "此功能当前不可用。"
             return
         }
         do {

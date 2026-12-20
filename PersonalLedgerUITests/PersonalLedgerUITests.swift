@@ -5,7 +5,7 @@ final class PersonalLedgerUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(seedDemo: Bool = true, reset: Bool = true, proUnlocked: Bool = false) -> XCUIApplication {
+    private func launch(seedDemo: Bool = true, reset: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
         var arguments = [
             "-uiTesting", "YES",
@@ -14,7 +14,6 @@ final class PersonalLedgerUITests: XCTestCase {
             "-AppleLanguages", "(zh-Hans)",
             "-AppleLocale", "zh_CN"
         ]
-        if proUnlocked { arguments += ["-proUnlocked", "YES"] }
         app.launchArguments = arguments
         app.launch()
         return app
@@ -987,7 +986,7 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["在「数据管理」可导出完整 JSON 备份，并用 JSON 或 .plbackup 在本机恢复。"].exists)
         XCTAssertFalse(app.staticTexts["在「数据管理」可导出 CSV 或完整 JSON 备份，并在本机恢复。"].exists)
         XCTAssertTrue(app.buttons["about.pro"].exists)
-        XCTAssertTrue(app.staticTexts["核心功能免费"].exists)
+        XCTAssertTrue(app.staticTexts["现有功能全部免费"].exists)
         attach("15-about")
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
@@ -1002,7 +1001,7 @@ final class PersonalLedgerUITests: XCTestCase {
     }
 
     func testCustomCategoryIconPickedFromPhotosPersistsAndCanBeCleared() {
-        let app = launch(seedDemo: false, proUnlocked: true)
+        let app = launch(seedDemo: false)
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         openTab("我的", app: app)
         XCTAssertTrue(app.buttons["manage.categories"].waitForExistence(timeout: 10))
@@ -1152,7 +1151,7 @@ final class PersonalLedgerUITests: XCTestCase {
     }
 
     func testMyTopMetricsCanBeCustomizedOrderedAndOpenDetails() {
-        let app = launch(proUnlocked: true)
+        let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         openTab("我的", app: app)
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
@@ -1396,7 +1395,7 @@ final class PersonalLedgerUITests: XCTestCase {
 
 extension PersonalLedgerUITests {
     func testAutoBackupSettingsEnablesAndWritesLocalSnapshot() {
-        let app = launch(proUnlocked: true)
+        let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         openTab("我的", app: app)
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
@@ -1466,7 +1465,7 @@ extension PersonalLedgerUITests {
 
 extension PersonalLedgerUITests {
     func testCustomBackupExportShowsFiltersAndPreview() {
-        let app = launch(proUnlocked: true)
+        let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
         openTab("我的", app: app)
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
@@ -1536,44 +1535,44 @@ extension PersonalLedgerUITests {
 }
 
 extension PersonalLedgerUITests {
-    func testFreePlanShowsProGatesAndKeepsCoreFree() {
+    func testFormerProGatesAreFreeForEveryone() {
         let app = launch()
         XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
 
-        // Core charts remain available without Pro.
         openTab("图表", app: app)
         XCTAssertTrue(app.navigationBars["统计分析"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["analytics.categoryStats.open"].waitForExistence(timeout: 10))
 
         openTab("我的", app: app)
-        let dataLink = app.buttons["manage.data"]
-        scrollToHittable(dataLink, app: app)
-        dataLink.tap()
-        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["data.backupJSON"].exists)
-        XCTAssertTrue(app.buttons["data.restoreJSON"].exists)
-
-        let auto = app.buttons["data.autoBackup"]
-        scrollToHittable(auto, app: app)
-        auto.tap()
-        XCTAssertTrue(app.navigationBars["账页 Pro"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["这是账页 Pro 功能。"].exists)
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
-
-        let custom = app.buttons["data.customBackup"]
-        scrollToHittable(custom, app: app)
-        custom.tap()
-        XCTAssertTrue(app.navigationBars["账页 Pro"].waitForExistence(timeout: 10))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
-        app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["manage.pro"].exists, "Pro sales row must be gone while no Pro benefit is approved")
 
         let customize = app.buttons["manage.metrics.customize"]
         scrollToHittable(customize, app: app)
         customize.tap()
-        XCTAssertTrue(app.navigationBars["账页 Pro"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["顶部统计"].waitForExistence(timeout: 10),
+                      "Free users must reach the metrics editor")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+
+        let dataLink = app.buttons["manage.data"]
+        scrollToHittable(dataLink, app: app)
+        dataLink.tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
+        let auto = app.buttons["data.autoBackup"]
+        scrollToHittable(auto, app: app)
+        auto.tap()
+        XCTAssertTrue(app.navigationBars["自动备份"].waitForExistence(timeout: 10),
+                      "Free users must reach automatic backup settings")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
+        let custom = app.buttons["data.customBackup"]
+        scrollToHittable(custom, app: app)
+        custom.tap()
+        XCTAssertTrue(app.navigationBars["导出自定义备份"].waitForExistence(timeout: 10),
+                      "Free users must reach scoped backup export")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["数据管理"].waitForExistence(timeout: 10))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
 
@@ -1586,7 +1585,27 @@ extension PersonalLedgerUITests {
         let choose = app.buttons["categoryEditor.icon.choosePhoto"]
         scrollToHittable(choose, app: app)
         choose.tap()
+        XCTAssertTrue(app.navigationBars["照片"].waitForExistence(timeout: 10),
+                      "Free users must reach the photo picker for category icons")
+    }
+
+    func testProPlanDoesNotOfferAnUnapprovedPurchase() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        XCTAssertTrue(app.navigationBars["我的"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["manage.pro"].exists)
+        let about = app.buttons["manage.about"]
+        scrollToHittable(about, app: app)
+        about.tap()
+        XCTAssertTrue(app.navigationBars["关于账页"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["现有功能全部免费"].exists)
+        XCTAssertTrue(app.buttons["about.pro"].exists)
+        app.buttons["about.pro"].tap()
         XCTAssertTrue(app.navigationBars["账页 Pro"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["这是账页 Pro 功能。"].exists)
+        XCTAssertTrue(app.staticTexts["pro.plan.unavailable"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["pro.purchase"].exists)
+        XCTAssertFalse(app.buttons["pro.restore"].exists)
+        XCTAssertFalse(app.buttons["购买 Pro"].exists)
     }
 }

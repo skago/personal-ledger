@@ -12,9 +12,9 @@ Legend: **Done** = repository change with a reviewable result; **Owner action** 
 - [x] READMEs renamed to 账页 / Ledger, outdated “category charts via More menu” text removed, current screenshots and honest limits added, App Store / TestFlight location stated as not yet available, and documentation links added.
 - [x] Fixed the stale About copy that mentioned CSV export: it now describes full JSON backup and JSON / .plbackup restore. English and fallback strings updated with the source.
 - [x] Version **1.8.4 (Build 17)** and bilingual CHANGELOG entry; schema remains v7. `v1.8.3` commit/tag unchanged.
-- [x] GitHub Actions unit-test CI (XcodeGen + an available iPhone simulator + `PersonalLedgerTests`). See GitHub Actions for the first hosted result.
-- [x] GitHub Pages source is ready (`docs/_config.yml`, `docs/_layouts/default.html`, `docs/privacy/`, `docs/support/`, `docs/index.md`). Only enter the four URLs in App Store Connect after they return 200.
-- [x] Release Git state (check after push): main is updated for 1.8.4; the `v1.8.3` and `v1.8.4` tags are on origin; a GitHub Release exists. Repository description / website / topics are updated; social preview and Pages are covered below.
+- [x] GitHub Actions unit-test CI (XcodeGen + an available iPhone simulator + `PersonalLedgerTests`). The hosted run on 2026-12-20 (Xcode 26.6, iOS 26.2 simulator, `-testLanguage zh-Hans -testRegion CN`) **passed 109 tests**: <https://github.com/skago/personal-ledger/actions/runs/50580609384>. The first hosted run exposed the default-English/seeded-USD baseline and the iOS 26.5 simulator xcodebuild StoreKit-config regression; the workflow now pins the Chinese test locale/region and prefers iOS 26.2.
+- [x] GitHub Pages is enabled and built (`docs/_config.yml`, `docs/_layouts/default.html`, `docs/privacy/`, `docs/support/`, `docs/index.md`): on 2026-12-20 the landing page and the English / Chinese privacy and support pages all returned 200; the internal link check passed. They can be entered in App Store Connect.
+- [x] main pushed to origin; the historical `v1.8.3` tag and the new `v1.8.4` tag are pushed; a [GitHub Release v1.8.4](https://github.com/skago/personal-ledger/releases/tag/v1.8.4) exists; repository description / homepage / topics are updated. Social preview has no public API and still needs a manual upload (B7).
 
 ### Local verification record
 
@@ -99,6 +99,7 @@ shasum -a 256 ./ledger-readonly-before/ledger.sqlite
 - [ ] Replace every `<APP_STORE_LINK>` placeholder with the real link; confirm all four Pages URLs return 200.
 - [ ] Follow the order in the [marketing kit](marketing/README.md); do not mass-post before review. TestFlight first, public second.
 - [ ] After at least 24 hours of app traffic, create per-channel campaigns in Analytics → Acquisition → Campaigns. Do not invent `pt`/`ct`. Read impressions → product page views → first-time downloads / conversion, then retention and crashes; treat small counts as noise. See [campaign links](marketing/campaign-links.md).
+- [ ] GitHub → repository Settings → Social preview → upload `docs/marketing/social-preview.png` (1280×640). GitHub exposes no API for this setting, and this desktop session was locked, so no web-UI change was made. Optional; not an App Review blocker.
 
 ## C. Remaining launch blockers
 
@@ -110,7 +111,6 @@ shasum -a 256 ./ledger-readonly-before/ledger.sqlite
 | P0 | Mainland China MIIT App / ICP filing is not done | Ship overseas first; no Mainland China without a number |
 | P1 | English App Store name `Ledger` may conflict with an existing name / trademark or be asked to change | Try App Store Connect's per-localization uniqueness check first; fallback `Ledger: Local-first ledger`; do not claim availability |
 | P1 | Real-device UI automation has hit XCTest code 74 / auto-lock | Keep unlocked; fall back to manual verification; never substitute simulator results |
-| P1 | First GitHub Actions run may use a different Xcode / simulator | Read Actions after upload; local Xcode 27.2 is the baseline; don't lower deployment target |
 | P1 | GitHub Pages must be enabled or the policy/support URLs are 404 | Enable Pages, confirm every URL is 200 before using them in App Store Connect |
 | P2 | English-localized store screenshots not prepared yet | Optional but recommended; missing can fall back to primary language; do not claim they are done |
 | P2 | Automatic-backup provider compatibility; store listing / screenshots drift on future releases | Verify iCloud Drive and Files on device; re-capture screenshots each release |

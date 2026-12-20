@@ -88,7 +88,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-模拟器全量 UI 测试长期使用 iPhone 17 Pro（iOS 26.5），单元测试使用 iPhone 17（iOS 26.2）。`.github/workflows/ci.yml` 在 push / PR 时运行 `xcodegen generate` 和单元测试；GitHub 托管的运行器第一次实跑结果见 Actions。真机 UI 测试还需要 iPhone「设置 → 开发者 → 启用 UI 自动化」并保持解锁；此前多次遇到 XCTest runner 握手 code 74 / 自动锁屏，因此不能把模拟器结果当成真机 UI 已验证。
+模拟器全量 UI 测试长期使用 iPhone 17 Pro（iOS 26.5），单元测试使用 iPhone 17（iOS 26.2）。`.github/workflows/ci.yml` 在 push / PR 时运行 `xcodegen generate` 和单元测试；2026-12-20 的 GitHub 托管运行（Xcode 26.6，iOS 26.2 模拟器，`-testLanguage zh-Hans -testRegion CN`）109 项通过：<https://github.com/skago/personal-ledger/actions/runs/50580609384>。真机 UI 测试还需要 iPhone「设置 → 开发者 → 启用 UI 自动化」并保持解锁；此前多次遇到 XCTest runner 握手 code 74 / 自动锁屏，因此不能把模拟器结果当成真机 UI 已验证。
 
 ## 技术结构
 
@@ -126,7 +126,7 @@ Features / Components  →  AppModel / AppRouter  →  Data / Services  →  Dom
 - [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布清单 v1.8.4](docs/release-checklist-v1.8.4.zh-CN.md) · [推广素材](docs/marketing/README.zh-CN.md)
 - [文档索引](docs/README.zh-CN.md) · [架构说明](ARCHITECTURE.zh-CN.md) · [更新日志](CHANGELOG.zh-CN.md) · [开发 / 测试规范](docs/development-testing-conventions.zh-CN.md)
 
-GitHub Pages 完成后，公开地址为 `https://skago.github.io/personal-ledger/`（隐私政策：`/privacy/zh-Hans/`；支持：`/support/zh-Hans/`）。
+公开站已上线（GitHub Pages，2026-12-20 四个 URL 返回 200）：<https://skago.github.io/personal-ledger/>；隐私政策 <https://skago.github.io/personal-ledger/privacy/zh-Hans/>；支持 <https://skago.github.io/personal-ledger/support/zh-Hans/>。
 
 ## 贡献与许可证
 

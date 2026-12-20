@@ -89,7 +89,7 @@ xcodebuild test -project PersonalLedger.xcodeproj -scheme PersonalLedger \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-Simulator full UI tests have long used iPhone 17 Pro (iOS 26.5) and unit tests use iPhone 17 (iOS 26.2). `.github/workflows/ci.yml` runs `xcodegen generate` and the unit suite on push/PR; see Actions for the first hosted-runner result. Real-device UI testing also requires enabling UI Automation in iPhone Settings → Developer and keeping the device unlocked. Earlier attempts hit XCTest runner handshake code 74 / auto-lock, so simulator results are not presented as physical-device UI verification.
+Simulator full UI tests have long used iPhone 17 Pro (iOS 26.5) and unit tests use iPhone 17 (iOS 26.2). `.github/workflows/ci.yml` runs `xcodegen generate` and the unit suite on push/PR. The hosted run on 2026-12-20 (Xcode 26.6, iOS 26.2 simulator, `-testLanguage zh-Hans -testRegion CN`) passed 109 tests: <https://github.com/skago/personal-ledger/actions/runs/50580609384>. Real-device UI testing also requires enabling UI Automation in iPhone Settings → Developer and keeping the device unlocked. Earlier attempts hit XCTest runner handshake code 74 / auto-lock, so simulator results are not presented as physical-device UI verification.
 
 ## Technical structure
 
@@ -125,7 +125,7 @@ See **[ARCHITECTURE.md](ARCHITECTURE.md)** for the file map, data flow, database
 - [App Store submission pack](docs/app-store/README.md) · [v1.8.4 release checklist](docs/release-checklist-v1.8.4.md) · [Marketing kit](docs/marketing/README.md)
 - [Docs index](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [Development / testing conventions](docs/development-testing-conventions.md)
 
-Once GitHub Pages is live, the public site is `https://skago.github.io/personal-ledger/` (privacy: `/privacy/`; support: `/support/`).
+The public site is live (GitHub Pages; all four URLs returned 200 on 2026-12-20): <https://skago.github.io/personal-ledger/>; privacy <https://skago.github.io/personal-ledger/privacy/>; support <https://skago.github.io/personal-ledger/support/>.
 
 ## Contributing and license
 

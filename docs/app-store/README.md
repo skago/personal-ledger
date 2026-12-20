@@ -15,7 +15,7 @@ This directory holds the copy-paste material for the **first** App Store submiss
 | [screenshot-plan.md](screenshot-plan.md) · [screenshot-plan.zh-CN.md](screenshot-plan.zh-CN.md) | Current screenshot requirement, shot list, captions and capture rules. |
 | [privacy-manifest-audit.md](privacy-manifest-audit.md) · [privacy-manifest-audit.zh-CN.md](privacy-manifest-audit.zh-CN.md) | Required-reason API audit behind the manifest change. |
 
-The public policy and support pages are [privacy policy](https://skago.github.io/personal-ledger/privacy/) and [support](https://skago.github.io/personal-ledger/support/) (plus `/zh-Hans/` variants once GitHub Pages is live). The local sources are in [`docs/privacy/`](../privacy/) and [`docs/support/`](../support/).
+The public policy and support pages are live: [privacy policy](https://skago.github.io/personal-ledger/privacy/) and [support](https://skago.github.io/personal-ledger/support/), with `/zh-Hans/` variants. All four returned HTTP 200 on 2026-12-20. The local sources are in [`docs/privacy/`](../privacy/) and [`docs/support/`](../support/).
 
 ## URLs for App Store Connect
 
@@ -25,7 +25,7 @@ The public policy and support pages are [privacy policy](https://skago.github.io
 | Support URL | `https://skago.github.io/personal-ledger/support/` | `https://skago.github.io/personal-ledger/support/zh-Hans/` |
 | Marketing URL (optional) | `https://skago.github.io/personal-ledger/` | `https://skago.github.io/personal-ledger/` |
 
-These URLs only resolve after GitHub Pages has built the `docs/` folder. Confirm all four with a browser before entering them; a 404 is a blocker for submission.
+GitHub Pages is live and all four URLs returned 200 on 2026-12-20. Re-check them before entering; a 404 is a blocker for submission.
 
 ## Values that come from App Store Connect
 

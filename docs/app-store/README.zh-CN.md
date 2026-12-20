@@ -15,7 +15,7 @@
 | [screenshot-plan.zh-CN.md](screenshot-plan.zh-CN.md) · [screenshot-plan.md](screenshot-plan.md) | 当前截图要求、镜头清单、标题与截取规则。 |
 | [privacy-manifest-audit.zh-CN.md](privacy-manifest-audit.zh-CN.md) · [privacy-manifest-audit.md](privacy-manifest-audit.md) | 隐私清单变更对应的 required-reason API 审计。 |
 
-公开隐私政策与支持页面的地址是 [隐私政策](https://skago.github.io/personal-ledger/privacy/) 和 [支持](https://skago.github.io/personal-ledger/support/)（GitHub Pages 生效后，还有 `/zh-Hans/` 版本）。本地源文件在 [`docs/privacy/`](../privacy/) 与 [`docs/support/`](../support/)。
+公开隐私政策与支持页面已上线：[隐私政策](https://skago.github.io/personal-ledger/privacy/) 和 [支持](https://skago.github.io/personal-ledger/support/)，以及 `/zh-Hans/` 版本；2026-12-20 四个 URL 都返回 HTTP 200。本地源文件在 [`docs/privacy/`](../privacy/) 与 [`docs/support/`](../support/)。
 
 ## App Store Connect 要填的 URL
 
@@ -25,7 +25,7 @@
 | 支持 URL | `https://skago.github.io/personal-ledger/support/` | `https://skago.github.io/personal-ledger/support/zh-Hans/` |
 | 营销 URL（可选） | `https://skago.github.io/personal-ledger/` | `https://skago.github.io/personal-ledger/` |
 
-这些地址只有在 GitHub Pages 构建完 `docs/` 之后才能访问。录入前请用浏览器确认四个地址；如果 404，就先不要提交。
+GitHub Pages 已上线，2026-12-20 四个地址都返回 200。录入前再确认一次；如果 404，就先不要提交。
 
 ## 由 App Store Connect 决定的字段
 

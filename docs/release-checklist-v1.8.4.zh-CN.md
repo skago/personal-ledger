@@ -12,9 +12,9 @@
 - [x] 更新 README 为「账页 / Ledger」，删除过时的“更多菜单进入分类统计”等描述，补当前截图、真实边界、App Store / TestFlight 下载位置（明确尚未上架）和文档入口。
 - [x] 修正「关于账页」中过时的 CSV 导出说明：现在表述为完整 JSON 备份与 JSON / .plbackup 恢复；中英文与 fallback 同步更新。
 - [x] 版本号 **1.8.4 (Build 17)**，schema v7；CHANGELOG 中英文更新。`v1.8.3` 的 commit/tag 保持不变。
-- [x] 添加 GitHub Actions 单元测试 CI（XcodeGen + 自动选可用 iPhone 模拟器 + `PersonalLedgerTests`）。首次托管运行结果见 GitHub Actions。
-- [x] GitHub Pages 源文件就绪（`docs/_config.yml`、`docs/_layouts/default.html`、`docs/privacy/`、`docs/support/`、`docs/index.md`）。Pages 启用后的四个 URL 返回 200 才可填写到 App Store Connect。
-- [x] 发布相关 Git 状态（以本文件提交后的实际情况为准）：main 已更新到 1.8.4，`v1.8.3` 和 `v1.8.4` tag 已推送到 origin，GitHub Release 已创建。GitHub 仓库 description / website / topics 已更新；social preview 和 Pages 属于下文待确认项。详见末尾“交付记录”。
+- [x] 添加 GitHub Actions 单元测试 CI（XcodeGen + 自动选可用 iPhone 模拟器 + `PersonalLedgerTests`）。2026-12-20 的托管运行（Xcode 26.6、iOS 26.2 模拟器、`-testLanguage zh-Hans -testRegion CN`）**109 项通过**：<https://github.com/skago/personal-ledger/actions/runs/50580609384>。第一次 hosted run 暴露了默认英文 /  seeded USD 与 iOS 26.5 模拟器的 xcodebuild StoreKit 配置回退；工作流现固定中文测试 locale/region 并优先 iOS 26.2。
+- [x] GitHub Pages 已启用并构建成功（`docs/_config.yml`、`docs/_layouts/default.html`、`docs/privacy/`、`docs/support/`、`docs/index.md`）：2026-12-20 首页、英文 / 中文隐私政策、英文 / 中文支持页五个 URL 均返回 200；站内链接检查通过。可以填写到 App Store Connect。
+- [x] main 已推送到 origin；历史 `v1.8.3` 与新的 `v1.8.4` tag 已推送；[GitHub Release v1.8.4](https://github.com/skago/personal-ledger/releases/tag/v1.8.4) 已创建；仓库 description / homepage / topics 已更新。Social preview 无公开 API，仍需你手动上传（见 B7）。
 
 ### 本地验证记录
 
@@ -100,6 +100,7 @@ shasum -a 256 ./ledger-readonly-before/ledger.sqlite
 - [ ] 用真实 `<APP_STORE_LINK>` 替换所有草稿中的占位符；确认四个 Pages URL 200。
 - [ ] 按[推广素材包](marketing/README.zh-CN.md)的顺序；不要在审核前大规模发帖。先 TestFlight，再公开。
 - [ ] App 有下载至少 24 小时后，在 App Store Connect → Analytics → Acquisition → Campaigns 建各渠道 `ct`；`pt`、`ct` 不要伪造。看 impressions → product page views → first-time downloads / conversion，以及留存与崩溃；小样本不当结论。详见 [campaign 链接](marketing/campaign-links.zh-CN.md)。
+- [ ] GitHub → 仓库 Settings → Social preview → 上传 `docs/marketing/social-preview.png`（1280×640，仓库 API 不提供该设置；本次桌面会话锁定，未用网页 UI 操作）。它是可选项，不影响审核。
 
 ## C. 仍然阻塞上架的风险
 
@@ -111,7 +112,6 @@ shasum -a 256 ./ledger-readonly-before/ledger.sqlite
 | P0 | 中国大陆 App / ICP 备案未办 | 先做海外；无编号不加中国大陆 |
 | P1 | 英文 App 名称 `Ledger` 可能与现有名称 / 商标冲突或被要求改名 | 先试 App Store Connect 唯一性校验；用备选 `Ledger: Local-first ledger`，不伪造可用性 |
 | P1 | 真机 UI 自动化曾遇 XCTest code 74 / 自动锁屏 | 保持解锁，必要时只做手动流程；不能用模拟器冒充 |
-| P1 | GitHub Actions 首次运行可能用不同 Xcode / 模拟器 | 上传后看 Actions 结果；本地 Xcode 27.2 结果为准，不把最低 OS 要求提高 |
 | P1 | Privacy Policy / Support 是 GitHub Pages，如 Pages 未启用则 URL 404 | 启用 Pages 并逐 URL 验证 200 后才填 App Store Connect |
 | P2 | 英文本地化商店截图尚未单独准备 | 可选但建议；没上传可能回退主语言，不是阻塞，但不能声称英文截图已完成 |
 | P2 | 自动备份 provider 兼容性与 App Store 页面版本 / 截图随更新变化 | 真机分别测 iCloud Drive 与文件；上线后每次发版重截 |

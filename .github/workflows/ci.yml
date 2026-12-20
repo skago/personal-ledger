@@ -47,7 +47,7 @@ jobs:
           def preference(key):
               major, minor = version(key)
               # Prefer iOS 26.2: on the iOS 26.5 simulator, xcodebuild CLI does
-              # not propagate the scheme's StoreKit config (SKTestSession
+              # not propagate the scheme StoreKit config (SKTestSession
               # Code=3), which breaks the StoreKit Testing tests. Fall back to
               # the latest available runtime if 26.2 is not installed.
               return (0 if (major, minor) == (26, 2) else 1, -major, -minor)

@@ -251,5 +251,5 @@ P2 新增测试族：`CSVMultiCurrencyTests`（9）、`P2SafetyBackupTests`（7�
 ## 10. 本地提交
 
 - P2 实现、测试、文档与截图提交：`86d24c4` — `feat: complete P2 data safety, CSV migration and backup reminders`。
-- 本报告补记提交：`docs: record P2 verification results`（见 `git log`，其父提交为 `86d24c4`）。
-- `main` 当前领先 `origin/main` 2 个提交：P1 的 `58b6e85` 与本轮 P2 的 `86d24c4`；工作区干净。本轮没有 push、没有 tag、没有提交 App Store。
+- 本报告补记提交：`89094f5` — `docs: record P2 verification results`（父提交为 `86d24c4`）；另有后续文档修正提交见 `git log`。
+- `main` 未推送，相对 `origin/main` 领先（P1 的 `58b6e85`、P2 的 `86d24c4` 与本次文档提交）；工作区干净。本轮没有 push、没有 tag、没有提交 App Store。

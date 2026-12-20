@@ -44,7 +44,14 @@ jobs:
           def version(key):
               match = re.search(r"iOS-(\d+)-(\d+)", key)
               return (int(match.group(1)), int(match.group(2))) if match else (0, 0)
-          for runtime in sorted(devices, key=version, reverse=True):
+          def preference(key):
+              major, minor = version(key)
+              # Prefer iOS 26.2: on the iOS 26.5 simulator, xcodebuild CLI does
+              # not propagate the scheme's StoreKit config (SKTestSession
+              # Code=3), which breaks the StoreKit Testing tests. Fall back to
+              # the latest available runtime if 26.2 is not installed.
+              return (0 if (major, minor) == (26, 2) else 1, -major, -minor)
+          for runtime in sorted(devices, key=preference):
               for device in devices[runtime]:
                   if device.get("isAvailable", True) and device.get("name", "").startswith("iPhone"):
                       print(device["udid"])
@@ -64,6 +71,8 @@ jobs:
             -scheme PersonalLedger \
             -destination "platform=iOS Simulator,id=${{ steps.simulator.outputs.udid }}" \
             -derivedDataPath .build/ci \
+            -testLanguage zh-Hans \
+            -testRegion CN \
             -only-testing:PersonalLedgerTests \
             CODE_SIGNING_ALLOWED=NO \
             | tee .build/ci-unit-tests.log

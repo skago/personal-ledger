@@ -295,7 +295,7 @@ enum BackupService {
                 guard parentId != category.id,
                       let parent = categoryById[parentId],
                       parent.parentId == nil, parent.type == category.type else {
-                    throw LedgerError.file("分类「\(category.name)」的层级或引用无效。")
+                    throw LedgerError.file("分类「\(category.displayName)」的层级或引用无效。")
                 }
             }
         }
@@ -381,7 +381,7 @@ enum BackupService {
             for category in backup.categories {
                 if let filename = category.customIcon {
                     guard CategoryIconStore.isSafeFilename(filename), iconAssets[filename] != nil else {
-                        throw LedgerError.file("备份缺少分类「\(category.name)」的自定义图标资源。")
+                        throw LedgerError.file("备份缺少分类「\(category.displayName)」的自定义图标资源。")
                     }
                 }
             }

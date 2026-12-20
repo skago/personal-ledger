@@ -33,7 +33,7 @@ struct TagChip: View {
     let tag: TagRecord
 
     var body: some View {
-        Text("#\(tag.name)")
+        Text(L10n.localized("#\(tag.name)"))
             .font(.caption2.weight(.medium))
             .foregroundStyle(Color(hex: tag.color))
             .padding(.horizontal, 7)
@@ -44,6 +44,7 @@ struct TagChip: View {
 }
 
 struct SummaryHeader: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let incomeMinor: Int64
     let expenseMinor: Int64
     let netMinor: Int64
@@ -52,18 +53,39 @@ struct SummaryHeader: View {
     let onNet: () -> Void
 
     var body: some View {
-        HStack(alignment: .top, spacing: 4) {
-            summaryButton(title: "收入", action: onIncome) {
-                MoneyText(minor: incomeMinor, type: .income, style: .plain,
-                          font: .title3, weight: .semibold)
-            }
-            summaryButton(title: "支出", action: onExpense) {
-                MoneyText(minor: expenseMinor, type: .expense, style: .plain,
-                          font: .title3, weight: .semibold)
-            }
-            summaryButton(title: "净额", action: onNet) {
-                MoneyText(minor: netMinor, type: nil, style: .plain,
-                          font: .title3, weight: .semibold)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Three large currency columns truncate at accessibility sizes.
+                // Give each metric the full width instead of dropping digits.
+                VStack(alignment: .leading, spacing: 12) {
+                    summaryButton(title: "收入", action: onIncome) {
+                        MoneyText(minor: incomeMinor, type: .income, style: .plain,
+                                  font: .title3, weight: .semibold)
+                    }
+                    summaryButton(title: "支出", action: onExpense) {
+                        MoneyText(minor: expenseMinor, type: .expense, style: .plain,
+                                  font: .title3, weight: .semibold)
+                    }
+                    summaryButton(title: "净额", action: onNet) {
+                        MoneyText(minor: netMinor, type: nil, style: .plain,
+                                  font: .title3, weight: .semibold)
+                    }
+                }
+            } else {
+                HStack(alignment: .top, spacing: 4) {
+                    summaryButton(title: "收入", action: onIncome) {
+                        MoneyText(minor: incomeMinor, type: .income, style: .plain,
+                                  font: .title3, weight: .semibold)
+                    }
+                    summaryButton(title: "支出", action: onExpense) {
+                        MoneyText(minor: expenseMinor, type: .expense, style: .plain,
+                                  font: .title3, weight: .semibold)
+                    }
+                    summaryButton(title: "净额", action: onNet) {
+                        MoneyText(minor: netMinor, type: nil, style: .plain,
+                                  font: .title3, weight: .semibold)
+                    }
+                }
             }
         }
         .padding(.vertical, 4)

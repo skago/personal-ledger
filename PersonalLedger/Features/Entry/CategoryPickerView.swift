@@ -61,10 +61,10 @@ struct CategoryPickerView: View {
                             HStack(spacing: 12) {
                                 CategoryIcon(category: root, size: 38)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(root.name)
+                                    Text(root.displayName)
                                         .font(.body.weight(.medium))
                                         .foregroundStyle(root.isActive ? .primary : .secondary)
-                                    Text("\(children.count) 个子分类")
+                                    Text(L10n.localized("\(children.count) 个子分类"))
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -77,7 +77,7 @@ struct CategoryPickerView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("\(root.name)，\(children.count) 个子分类")
+                        .accessibilityLabel("\(root.displayName)，\(children.count) 个子分类")
                         .accessibilityHint(expanded.contains(root.id) ? "点按折叠" : "点按展开")
                         .accessibilityIdentifier("categoryPicker.root.\(root.id)")
                     }
@@ -107,12 +107,12 @@ struct CategoryPickerView: View {
 
     private var roots: [CategoryRecord] {
         categories.filter { $0.type == type && $0.parentId == nil }
-            .sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
+            .sorted { ($0.sortOrder, $0.displayName) < ($1.sortOrder, $1.displayName) }
     }
 
     private func children(of root: CategoryRecord) -> [CategoryRecord] {
         categories.filter { $0.parentId == root.id }
-            .sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
+            .sorted { ($0.sortOrder, $0.displayName) < ($1.sortOrder, $1.displayName) }
     }
 
     private var searchResults: [CategoryRecord] {
@@ -120,8 +120,10 @@ struct CategoryPickerView: View {
         guard !needle.isEmpty else { return [] }
         return categories.filter { category in
             guard category.type == type, isSelectable(category) else { return false }
-            let parentName = category.parentId.flatMap { id in categories.first(where: { $0.id == id })?.name } ?? ""
-            return category.name.lowercased().contains(needle) || parentName.lowercased().contains(needle)
+            let parent = category.parentId.flatMap { id in categories.first(where: { $0.id == id }) }
+            let haystack = [category.name, category.displayName, parent?.name ?? "", parent?.displayName ?? ""]
+                .joined(separator: " ").lowercased()
+            return haystack.contains(needle)
         }.sorted { lhs, rhs in
             let leftRoot = rootID(of: lhs) ?? lhs.id
             let rightRoot = rootID(of: rhs) ?? rhs.id
@@ -154,7 +156,7 @@ struct CategoryPickerView: View {
             HStack(spacing: 12) {
                 CategoryIcon(category: category, size: 38)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(category.name)
+                    Text(category.displayName)
                         .font(.body.weight(.medium))
                         .foregroundStyle(selectable ? .primary : .secondary)
                     if !category.isActive {
@@ -179,18 +181,18 @@ struct CategoryPickerView: View {
 
     private func leafRow(_ category: CategoryRecord) -> some View {
         let selectable = isSelectable(category)
-        let parentName = category.parentId.flatMap { id in categories.first(where: { $0.id == id })?.name }
+        let parentName = category.parentId.flatMap { id in categories.first(where: { $0.id == id })?.displayName }
         return Button {
             choose(category)
         } label: {
             HStack(spacing: 12) {
                 CategoryIcon(category: category, size: 34)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(category.name)
+                    Text(category.displayName)
                         .font(.body)
                         .foregroundStyle(selectable ? .primary : .secondary)
                     if let parentName {
-                        Text("\(parentName)\(category.isActive ? "" : " · 已停用")")
+                        Text(L10n.localized("\(parentName)\(category.isActive ? "" : " · 已停用")"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else if !category.isActive {

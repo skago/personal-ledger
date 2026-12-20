@@ -37,7 +37,7 @@ struct CategoryDeletionSheet: View {
                 HStack(spacing: 12) {
                     CategoryIcon(category: category, size: 48)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(category.name)
+                        Text(category.displayName)
                             .font(.title3.bold())
                         Text(category.type.title)
                             .font(.caption)
@@ -58,7 +58,7 @@ struct CategoryDeletionSheet: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else if !counts.isReferenced {
-                    Text("删除「\(category.name)」？")
+                    Text(L10n.localized("删除「\(category.displayName)」？"))
                         .font(.headline)
                     Text("这个分类没有关联账单或子分类，可以安全删除。")
                         .font(.subheadline)
@@ -75,7 +75,7 @@ struct CategoryDeletionSheet: View {
                     .disabled(isWorking)
                     .accessibilityIdentifier("categoryDelete.confirm")
                 } else {
-                    Text("「\(category.name)」不能直接删除")
+                    Text(L10n.localized("「\(category.displayName)」不能直接删除"))
                         .font(.title3.bold())
                     Text("下面这些数据仍在引用它。此操作不会修改或删除历史账单。")
                         .font(.subheadline)
@@ -136,7 +136,7 @@ struct CategoryDeletionSheet: View {
             Text(L10n.localized(title))
                 .foregroundStyle(.secondary)
             Spacer()
-            Text("\(count) \(unit)")
+            Text(L10n.localized("\(count) \(unit)"))
                 .monospacedDigit()
         }
         .font(.subheadline)
@@ -214,10 +214,10 @@ struct CategoryMigrationView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("迁移「\(source.name)」的引用")
+                    Text(L10n.localized("迁移「\(source.displayName)」的引用"))
                         .font(.headline)
                     if let counts {
-                        Text("\(counts.transactions) 笔账单将改用下方所选分类；标签与备注保持不变。迁移和删除在同一事务中完成，失败不会改动任何数据。")
+                        Text(L10n.localized("\(counts.transactions) 笔账单将改用下方所选分类；标签与备注保持不变。迁移和删除在同一事务中完成，失败不会改动任何数据。"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -244,7 +244,7 @@ struct CategoryMigrationView: View {
                             HStack(spacing: 10) {
                                 CategoryIcon(category: target, size: 34)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(target.name).foregroundStyle(.primary)
+                                    Text(target.displayName).foregroundStyle(.primary)
                                     if let parent = parentName(target) {
                                         Text(parent)
                                             .font(.caption2).foregroundStyle(.secondary)
@@ -269,7 +269,7 @@ struct CategoryMigrationView: View {
                 Button {
                     migrateAndDelete()
                 } label: {
-                    Text(selectedId == nil ? "请选择目标分类" : "迁移并删除「\(source.name)」")
+                    Text(selectedId == nil ? "请选择目标分类" : "迁移并删除「\(source.displayName)」")
                         .font(.headline)
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
@@ -285,7 +285,7 @@ struct CategoryMigrationView: View {
 
     private func parentName(_ category: CategoryRecord) -> String? {
         guard let parentId = category.parentId else { return nil }
-        return allCategories.first(where: { $0.id == parentId })?.name
+        return allCategories.first(where: { $0.id == parentId })?.displayName
     }
 
     private func load() {
@@ -320,7 +320,7 @@ struct CategoryMigrationView: View {
         do {
             try app.categories.migrateAndDelete(sourceId: source.id, targetId: selectedId)
             app.dataDidChange()
-            app.showToast("已迁移引用并删除「\(source.name)」")
+            app.showToast("已迁移引用并删除「\(source.displayName)」")
             onFinished()
         } catch {
             actionError = error.localizedDescription

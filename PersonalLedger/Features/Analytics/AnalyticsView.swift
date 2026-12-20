@@ -187,10 +187,10 @@ struct AnalyticsView: View {
             Image(systemName: "line.3.horizontal.decrease.circle.fill")
                 .foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 1) {
-                Text("已筛选至 \(bucket.label)")
+                Text(L10n.localized("已筛选至 \(bucket.label)"))
                     .font(.caption.weight(.semibold))
                     .accessibilityIdentifier("analytics.trend.selection")
-                Text("\(bucket.startDate) – \(bucket.endDate) · 汇总、明细与分类统计已联动")
+                Text(L10n.localized("\(bucket.startDate) – \(bucket.endDate) · 汇总、明细与分类统计已联动"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -257,7 +257,7 @@ struct AnalyticsView: View {
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 } else {
-                    Text("按\(trendGranularity.title)展示，每周从周一开始；左右滑动查看更早/更晚区间，点按数据点筛选下方明细。")
+                    Text(L10n.localized("按\(trendGranularity.title)展示，每周从周一开始；左右滑动查看更早/更晚区间，点按数据点筛选下方明细。"))
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -290,6 +290,9 @@ struct AnalyticsView: View {
 
     private var trendChart: some View {
         let buckets = baseSnapshot.trend
+        let incomeLabel = L10n.localized("收入")
+        let expenseLabel = L10n.localized("支出")
+        let typeLabel = L10n.localized("类型")
         let visibleCount = trendShowsFullRange ? max(1, buckets.count) : min(max(1, buckets.count), 7)
         let minorUnitScale = pow(10, Double(
             CurrencyCatalog.fractionDigits(for: CurrencyDisplay.baseCurrency)
@@ -299,35 +302,35 @@ struct AnalyticsView: View {
                 let index = item.offset
                 let bucket = item.element
                 LineMark(
-                    x: .value("时间", index),
-                    y: .value("金额", Double(bucket.incomeMinor) / minorUnitScale)
+                    x: .value(L10n.localized("时间"), index),
+                    y: .value(L10n.localized("金额"), Double(bucket.incomeMinor) / minorUnitScale)
                 )
-                .foregroundStyle(by: .value("类型", "收入"))
+                .foregroundStyle(by: .value(typeLabel, incomeLabel))
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
-                    x: .value("时间", index),
-                    y: .value("金额", Double(bucket.incomeMinor) / minorUnitScale)
+                    x: .value(L10n.localized("时间"), index),
+                    y: .value(L10n.localized("金额"), Double(bucket.incomeMinor) / minorUnitScale)
                 )
-                .foregroundStyle(by: .value("类型", "收入"))
+                .foregroundStyle(by: .value(typeLabel, incomeLabel))
                 .symbolSize(34)
 
                 LineMark(
-                    x: .value("时间", index),
-                    y: .value("金额", Double(bucket.expenseMinor) / minorUnitScale)
+                    x: .value(L10n.localized("时间"), index),
+                    y: .value(L10n.localized("金额"), Double(bucket.expenseMinor) / minorUnitScale)
                 )
-                .foregroundStyle(by: .value("类型", "支出"))
+                .foregroundStyle(by: .value(typeLabel, expenseLabel))
                 .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 .interpolationMethod(.linear)
                 PointMark(
-                    x: .value("时间", index),
-                    y: .value("金额", Double(bucket.expenseMinor) / minorUnitScale)
+                    x: .value(L10n.localized("时间"), index),
+                    y: .value(L10n.localized("金额"), Double(bucket.expenseMinor) / minorUnitScale)
                 )
-                .foregroundStyle(by: .value("类型", "支出"))
+                .foregroundStyle(by: .value(typeLabel, expenseLabel))
                 .symbolSize(34)
             }
         }
-        .chartForegroundStyleScale(["收入": Color.ledgerIncome, "支出": Color.ledgerExpense])
+        .chartForegroundStyleScale([incomeLabel: Color.ledgerIncome, expenseLabel: Color.ledgerExpense])
         .chartLegend(position: .top, alignment: .leading, spacing: 8)
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 5)) { value in
@@ -396,7 +399,7 @@ struct AnalyticsView: View {
             HStack(alignment: .center, spacing: 8) {
                 Text(selectedBucket == nil ? "账单明细" : "所选周期账单明细")
                     .font(.headline)
-                Text("共 \(details.count) 笔")
+                Text(L10n.localized("共 \(details.count) 笔"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("analytics.details.count")
@@ -630,7 +633,7 @@ struct AnalyticsView: View {
             categoryChartStyle = style
             clearCategoryChartSelection()
         } label: {
-            Label(title, systemImage: icon)
+            Label(L10n.localized(title), systemImage: icon)
                 .font(.caption.weight(selected ? .semibold : .regular))
                 .foregroundStyle(selected ? Color.accentColor : Color.secondary)
                 .padding(.horizontal, 9)
@@ -867,7 +870,7 @@ struct AnalyticsView: View {
                                 .padding(.vertical, 2)
                                 .background(stat.type.tint.opacity(0.12), in: Capsule())
                         }
-                        Text(category.name)
+                        Text(category.displayName)
                             .font(.body.weight(.medium))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
@@ -898,7 +901,7 @@ struct AnalyticsView: View {
             .padding(.vertical, 10)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(stat.type.title)分类 \(category.name)，\(category.count) 笔，\(Money.plain(category.amountMinor, type: stat.type))，占比 \(Money.percentage(stat.share))")
+        .accessibilityLabel("\(stat.type.title)分类 \(category.displayName)，\(category.count) 笔，\(Money.plain(category.amountMinor, type: stat.type))，占比 \(Money.percentage(stat.share))")
         .accessibilityHint("点按查看相关账单")
         .accessibilityIdentifier("analytics.category.\(category.id)")
     }

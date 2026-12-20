@@ -10,6 +10,7 @@ enum ManageRoute: Hashable {
     case currency
     case security
     case appearance
+    case help
     case about
 }
 
@@ -119,7 +120,7 @@ struct ManageHomeView: View {
                 NavigationLink(value: ManageRoute.language) {
                     ManageMenuRow(icon: "globe", color: .teal,
                                   title: "语言",
-                                  subtitle: "应用界面语言；可跟随系统、简体中文或 English")
+                                  subtitle: "应用界面语言；可跟随系统、简体中文、繁體中文或 English")
                 }
                 .accessibilityIdentifier("manage.language")
                 NavigationLink(value: ManageRoute.appearance) {
@@ -137,9 +138,18 @@ struct ManageHomeView: View {
                 NavigationLink(value: ManageRoute.about) {
                     ManageMenuRow(icon: "info.circle.fill", color: .brown,
                                   title: "关于账页",
-                                  subtitle: "版本信息、本地数据说明与隐私")
+                                  subtitle: "版本信息、隐私政策、开源许可与本地数据说明")
                 }
                 .accessibilityIdentifier("manage.about")
+            }
+
+            Section("帮助与支持") {
+                NavigationLink(value: ManageRoute.help) {
+                    ManageMenuRow(icon: "questionmark.circle.fill", color: .indigo,
+                                  title: "帮助与反馈",
+                                  subtitle: "离线帮助、反馈模板与 GitHub 入口")
+                }
+                .accessibilityIdentifier("manage.help")
             }
         }
         .listStyle(.insetGrouped)
@@ -235,6 +245,8 @@ struct ManageHomeView: View {
             AppearanceSettingsView()
         case .security:
             AppLockSettingsView()
+        case .help:
+            HelpCenterView()
         case .about:
             AboutView()
         }

@@ -747,6 +747,10 @@ struct ImportService {
         let rows = analysis.validRows.filter { row in
             if row.isDuplicate && row.isCertainDuplicate { return false }
             if let decision = rowDecisions[row.rowNumber] { return decision }
+            // A same-ID content conflict is an explicit keep/skip decision.
+            // Without one, the service must match the UI default and never
+            // auto-write the row just because the caller used the old Bool API.
+            if row.isConflict { return false }
             if row.isDuplicate && skippingPossibleDuplicates { return false }
             return true
         }

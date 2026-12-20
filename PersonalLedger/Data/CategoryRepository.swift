@@ -71,7 +71,7 @@ struct CategoryRepository {
                 // them first instead of silently changing their meaning.
                 if try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM transactions WHERE category_id = ?",
                                     arguments: [parent.id]) ?? 0 > 0 {
-                    throw LedgerError.validation("「\(parent.name)」已有账单，不能直接添加子分类。请先将这些账单迁移到其他分类。")
+                    throw LedgerError.validation("「\(parent.displayName)」已有账单，不能直接添加子分类。请先将这些账单迁移到其他分类。")
                 }
                 // Keep the existing parent id. A nil parent means root.
                 parentId = parent.id
@@ -162,7 +162,7 @@ struct CategoryRepository {
                 var reasons: [String] = []
                 if counts.transactions > 0 { reasons.append("\(counts.transactions) 笔账单") }
                 if counts.children > 0 { reasons.append("\(counts.children) 个子分类") }
-                throw LedgerError.blocked("「\(category.name)」仍被\(reasons.joined(separator: "、"))引用，不能直接删除。可先迁移或停用。")
+                throw LedgerError.blocked("「\(category.displayName)」仍被\(reasons.joined(separator: "、"))引用，不能直接删除。可先迁移或停用。")
             }
             try category.delete(db)
         }

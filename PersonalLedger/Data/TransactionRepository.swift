@@ -374,7 +374,7 @@ struct TransactionRepository {
             db, sql: "SELECT COUNT(*) FROM categories WHERE parent_id = ?", arguments: [category.id]
         ) ?? 0
         guard childCount == 0 else {
-            throw LedgerError.validation("「\(category.name)」包含子分类，请选择具体的二级分类。")
+            throw LedgerError.validation("「\(category.displayName)」包含子分类，请选择具体的二级分类。")
         }
     }
 
@@ -449,7 +449,7 @@ struct TransactionRepository {
         let keyword = filter.trimmedKeyword
         if !keyword.isEmpty {
             let pattern = keyword.lowercased()
-            clauses.append("""
+            var keywordClause = """
                 (
                     instr(lower(COALESCE(t.merchant, '')), ?) > 0 OR
                     instr(lower(COALESCE(t.note, '')), ?) > 0 OR
@@ -467,8 +467,32 @@ struct TransactionRepository {
                         WHERE tt.transaction_id = t.id AND instr(lower(g.name), ?) > 0
                     )
                 )
-                """)
-            for _ in 0..<5 { arguments.append(pattern) }
+                """
+            var keywordArguments: [String] = Array(repeating: pattern, count: 5)
+            // P3: a translated preset is presented with its stable ID's
+            // localized name while the database still holds the canonical
+            // seed name. Let a keyword in the current interface language find
+            // those transactions too (including a parent's children), without
+            // ever changing any stored name.
+            let categories = (try? CategoryRecord.fetchAll(db)) ?? []
+            let byID = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
+            let localizedIDs = categories.filter { category in
+                let parent = category.parentId.flatMap { byID[$0] }
+                let haystack = [category.name, category.displayName,
+                                parent?.name ?? "", parent?.displayName ?? ""]
+                    .joined(separator: " ").lowercased()
+                return haystack.contains(pattern)
+            }.map(\.id).sorted()
+            if !localizedIDs.isEmpty {
+                let marks = Array(repeating: "?", count: localizedIDs.count).joined(separator: ",")
+                // Keep the OR inside the keyword group so the date/type
+                // filters still AND with it (otherwise search would escape the
+                // current period).
+                keywordClause = "(\(keywordClause) OR t.category_id IN (\(marks)))"
+                keywordArguments.append(contentsOf: localizedIDs)
+            }
+            clauses.append(keywordClause)
+            arguments.append(contentsOf: keywordArguments.map { Optional($0) as (any DatabaseValueConvertible)? })
         }
         return SQLWhere(sql: clauses.joined(separator: " AND "), arguments: arguments)
     }

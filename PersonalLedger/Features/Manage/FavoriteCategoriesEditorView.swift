@@ -70,7 +70,7 @@ struct FavoriteCategoriesEditorView: View {
 
             Section {
                 if selectedIds.isEmpty {
-                    Text("还没有\(type.title)常用分类，可从下方添加。")
+                    Text(L10n.localized("还没有\(type.title)常用分类，可从下方添加。"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else {
@@ -81,7 +81,7 @@ struct FavoriteCategoriesEditorView: View {
                 }
             } header: {
                 HStack {
-                    Text("\(type.title)常用 · 已选 \(selectedIds.count) / 5")
+                    Text(L10n.localized("\(type.title)常用 · 已选 \(selectedIds.count) / 5"))
                     Spacer()
                     Text("长按拖动排序")
                         .font(.caption2)
@@ -106,7 +106,7 @@ struct FavoriteCategoriesEditorView: View {
                     }
                 }
             } header: {
-                Text("添加\(type.title)常用分类")
+                Text(L10n.localized("添加\(type.title)常用分类"))
             } footer: {
                 if let saveError {
                     Text(L10n.localized(saveError))
@@ -144,7 +144,7 @@ struct FavoriteCategoriesEditorView: View {
             if let category {
                 CategoryIcon(category: category, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(category.name).font(.subheadline)
+                    Text(category.displayName).font(.subheadline)
                     Text(pathLabel(category)).font(.caption2).foregroundStyle(.secondary)
                 }
             } else {
@@ -161,7 +161,7 @@ struct FavoriteCategoriesEditorView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("移除 \((category?.name ?? "分类"))")
+            .accessibilityLabel("移除 \((category?.displayName ?? "分类"))")
             .accessibilityIdentifier("favorites.remove.\(id)")
         }
         .padding(.vertical, 1)
@@ -175,7 +175,7 @@ struct FavoriteCategoriesEditorView: View {
             HStack(spacing: 10) {
                 CategoryIcon(category: category, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(category.name).foregroundStyle(.primary)
+                    Text(category.displayName).foregroundStyle(.primary)
                     Text(pathLabel(category)).font(.caption2).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -193,9 +193,9 @@ struct FavoriteCategoriesEditorView: View {
 
     private func pathLabel(_ category: CategoryRecord) -> String {
         if let parentId = category.parentId, let parent = byId[parentId] {
-            return "\(parent.name) / \(category.name)"
+            return "\(parent.displayName) / \(category.displayName)"
         }
-        return category.name
+        return category.displayName
     }
 
     private func moveSelected(from source: IndexSet, to destination: Int) {

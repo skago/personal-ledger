@@ -116,16 +116,16 @@ struct SafetyBackupListView: View {
             }
             switch item.state {
             case .readable(let summary):
-                Text("\(summary.transactionCount) 笔 · \(safetyDateRangeText(summary.firstTransactionDate, summary.lastTransactionDate))")
+                Text(L10n.localized("\(summary.transactionCount) 笔 · \(safetyDateRangeText(summary.firstTransactionDate, summary.lastTransactionDate))"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             case .unreadable(let message):
-                Text("无法读取此安全副本：\(message)")
+                Text(L10n.localized("无法读取此安全副本：\(message)"))
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .lineLimit(2)
             }
-            Text("\(ByteCountFormatter.string(fromByteCount: item.fileSize, countStyle: .file)) · \(item.fileName)")
+            Text(L10n.localized("\(ByteCountFormatter.string(fromByteCount: item.fileSize, countStyle: .file)) · \(item.fileName)"))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .lineLimit(1)
@@ -214,7 +214,7 @@ struct SafetyBackupDetailView: View {
                     Label("这个文件已损坏，或由不兼容的版本生成，无法用于恢复。", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
                         .font(.subheadline)
-                    Text(message)
+                    Text(L10n.localized(message))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -294,7 +294,7 @@ struct SafetyBackupDetailView: View {
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
         )) {
             Button("知道了", role: .cancel) { errorMessage = nil }
-        } message: { Text(errorMessage ?? "") }
+        } message: { Text(L10n.localized(errorMessage ?? "")) }
         .sheet(item: $restoreSource, onDismiss: onChanged) { source in
             NavigationStack {
                 RestoreConfirmSheet(backup: source.backup, data: source.data)

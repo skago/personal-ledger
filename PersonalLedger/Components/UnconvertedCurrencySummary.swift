@@ -28,7 +28,7 @@ struct UnconvertedCurrencySummary: View {
                             .font(.caption.weight(.medium))
                             .monospacedDigit()
                         Spacer(minLength: 4)
-                        Text("\(bucket.count) 笔")
+                        Text(L10n.localized("\(bucket.count) 笔"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }

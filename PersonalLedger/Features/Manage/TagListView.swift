@@ -52,7 +52,7 @@ struct TagListView: View {
             Button("取消", role: .cancel) { pendingDeletion = nil }
             Button("删除", role: .destructive) { delete(usage) }
         } message: { usage in
-            Text("「\(usage.tag.name)」关联 \(usage.transactionCount) 笔账单。删除后不会删除这些账单，只会移除标签关联。")
+            Text(L10n.localized("「\(usage.tag.name)」关联 \(usage.transactionCount) 笔账单。删除后不会删除这些账单，只会移除标签关联。"))
         }
     }
 
@@ -99,7 +99,7 @@ struct TagListView: View {
                         .font(.body)
                         .foregroundStyle(.primary)
                     Spacer(minLength: 4)
-                    Text("\(usage.transactionCount) 笔")
+                    Text(L10n.localized("\(usage.transactionCount) 笔"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if editMode != .active {

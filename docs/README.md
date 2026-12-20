@@ -1,11 +1,12 @@
 # Documentation
 
-> **P0–P2 were implemented for 1.8.7: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](product/P2-DATA-SAFETY.md), [product charter](product/PRODUCT.md) and [engineering audit](product/ENGINEERING-AUDIT.md).
+> **P0–P3 were implemented for 1.8.8: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](product/P2-DATA-SAFETY.md), [P3 localization/support report](product/P3-LOCALIZATION-SUPPORT.md), [product charter](product/PRODUCT.md) and [engineering audit](product/ENGINEERING-AUDIT.md).
 
 > **English** · [简体中文](README.zh-CN.md)
 
 - [Product plan (owner decisions recorded, P0–P2 implemented)](product/PRODUCT.md): charter, monetization, brand, P0–P8 roadmap, release audit, operations and engineering audit.
-- [P2 data safety delivery report](product/P2-DATA-SAFETY.md) · [P2.5 review fixes](product/P2.5-REVIEW-FIX.md) · [P2 data screenshots](screenshots/p2-data-safety/)
+- [P2 data safety delivery report](product/P2-DATA-SAFETY.md) · [P2.5 review fixes](product/P2.5-REVIEW-FIX.md) · [P2.6 CSV column guard](product/P2.6-CSV-COLUMN-GUARD.md) · [P2 data screenshots](screenshots/p2-data-safety/)
+- [P3 localization & support](product/P3-LOCALIZATION-SUPPORT.md) · [localization coverage](product/P3-LOCALIZATION-COVERAGE.md) · [trilingual acceptance matrix](product/P3-TRILINGUAL-ACCEPTANCE-MATRIX.md) · [P3 screenshot index](product/P3-SCREENSHOT-INDEX.md) · [test results](product/P3-TEST-RESULTS.md) · [historical compatibility](product/P3-HISTORICAL-COMPATIBILITY.md)
 - [Public privacy policy](privacy/index.md) · [Public support page](support/index.md)
 - [App Store submission pack](app-store/README.md)
 - [Current release audit (after 1.8.7 P2)](product/RELEASE.md) · [v1.8.5 historical checklist](release-checklist-v1.8.5.md)

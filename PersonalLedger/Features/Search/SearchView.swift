@@ -116,7 +116,7 @@ struct SearchView: View {
                             ProgressView().controlSize(.small)
                         }
                         Spacer()
-                        Text("共 \(totalCount) 笔")
+                        Text(L10n.localized("共 \(totalCount) 笔"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("search.count")
@@ -266,7 +266,7 @@ struct SearchView: View {
                     Image(systemName: "line.3.horizontal.decrease")
                     Text("筛选条件")
                     if activeDetailConditionCount > 0 {
-                        Text("\(activeDetailConditionCount)")
+                        Text(L10n.localized("\(activeDetailConditionCount)"))
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.white)
                             .frame(minWidth: 18, minHeight: 18)
@@ -403,7 +403,7 @@ struct SearchView: View {
     private var categoryFilterLabel: String {
         if filter.categoryIds.count == 1, let id = filter.categoryIds.first,
            let category = categories.first(where: { $0.id == id }) {
-            return "分类 \(category.name)"
+            return "分类 \(category.displayName)"
         }
         return "分类 \(filter.categoryIds.count) 项"
     }

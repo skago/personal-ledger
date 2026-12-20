@@ -184,7 +184,7 @@ struct SearchFilterSheet: View {
         if draft.categoryIds.isEmpty { return "不限" }
         if draft.categoryIds.count == 1, let id = draft.categoryIds.first,
            let category = categories.first(where: { $0.id == id }) {
-            return category.name
+            return category.displayName
         }
         return "已选 \(draft.categoryIds.count) 项"
     }
@@ -299,7 +299,7 @@ struct FilterCategorySelectionView: View {
 
             ForEach(types) { currentType in
                 let items = categories(for: currentType, level: level)
-                Section("\(currentType == .expense ? "支出" : "收入") · \(level.title)") {
+                Section(L10n.localized("\(currentType == .expense ? "支出" : "收入") · \(level.title)")) {
                     ForEach(items) { category in
                         row(category)
                     }
@@ -333,14 +333,14 @@ struct FilterCategorySelectionView: View {
     private func row(_ category: CategoryRecord) -> some View {
         let isSelected = selected.contains(category.id)
         let hasChildren = categories.contains { $0.parentId == category.id }
-        let parentName = category.parentId.flatMap { id in categories.first { $0.id == id }?.name }
+        let parentName = category.parentId.flatMap { id in categories.first { $0.id == id }?.displayName }
         return Button {
             if isSelected { selected.remove(category.id) } else { selected.insert(category.id) }
         } label: {
             HStack(spacing: 10) {
                 CategoryIcon(category: category, size: 30)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(category.name).foregroundStyle(.primary)
+                    Text(category.displayName).foregroundStyle(.primary)
                     if level == .secondary, let parentName {
                         Text(parentName).font(.caption2).foregroundStyle(.secondary)
                     }

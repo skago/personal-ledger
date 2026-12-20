@@ -117,7 +117,7 @@ struct CurrencySettingsView: View {
                         ExchangeRateEditorView(baseCurrency: baseCurrency, existing: rate)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("1 \(rate.currency) = \(rate.rate) \(rate.baseCurrency)")
+                            Text(L10n.localized("1 \(rate.currency) = \(rate.rate) \(rate.baseCurrency)"))
                                 .font(.subheadline.monospacedDigit())
                             Text(rate.currency)
                                 .font(.caption).foregroundStyle(.secondary)
@@ -233,7 +233,7 @@ struct ExchangeRateEditorView: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Text("1 \(currency) =")
+                    Text(L10n.localized("1 \(currency) ="))
                     TextField("0", text: $rateText)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
@@ -244,7 +244,7 @@ struct ExchangeRateEditorView: View {
             } header: {
                 Text("汇率")
             } footer: {
-                Text("输入 1 单位所选货币可兑换多少 \(baseCurrency)。只接受大于零的十进制数，不能使用货币符号。")
+                Text(L10n.localized("输入 1 单位所选货币可兑换多少 \(baseCurrency)。只接受大于零的十进制数，不能使用货币符号。"))
             }
 
             Section {
@@ -336,7 +336,7 @@ struct BaseCurrencyChangeSheet: View {
                 } else {
                     ForEach(required, id: \.self) { code in
                         HStack(spacing: 6) {
-                            Text("1 \(code) =")
+                            Text(L10n.localized("1 \(code) ="))
                             TextField("0", text: Binding(
                                 get: { inputs[code] ?? "" },
                                 set: { inputs[code] = $0 }

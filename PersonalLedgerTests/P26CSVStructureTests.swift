@@ -135,6 +135,47 @@ final class P26CSVStructureTests: XCTestCase {
         XCTAssertEqual(analysis.issues.first?.field, "原始金额")
     }
 
+    func testServiceDoesNotAutoImportConflictWithoutExplicitPerRowDecision() throws {
+        let existing = try TestSupport.addTransaction(
+            manager: manager, amount: 1_000, date: "2026-01-05",
+            categoryId: SeedData.systemExpenseCategoryId
+        )
+        try manager.write { db in
+            try db.execute(sql: "UPDATE transactions SET id = ? WHERE id = ?",
+                           arguments: ["stable-conflict", existing.id])
+        }
+        let table = try TabularFile.make(
+            fileName: "conflict.csv", format: .csv,
+            rawRows: [
+                ["日期", "类型", "原始金额", "原始币种", "记录ID"],
+                ["2025-03-01", "支出", "500.00", "CNY", "stable-conflict"]
+            ]
+        )
+        let analysis = try service.analyze(table: table,
+                                           mapping: .guessed(headers: table.headers))
+        XCTAssertEqual(analysis.conflictCount, 1)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 0,
+                       "service default must match the UI default and exclude conflicts")
+        XCTAssertThrowsError(try service.execute(analysis, skippingPossibleDuplicates: false,
+                                                  excludingInvalid: true))
+        XCTAssertEqual(try count(), 1, "a conflict cannot be written without an explicit choice")
+
+        let original = try XCTUnwrap(try manager.read { db in
+            try LedgerTransaction.fetchOne(db, key: "stable-conflict")
+        })
+        XCTAssertEqual(original.amountMinor, 1_000)
+        let report = try service.execute(
+            analysis, skippingPossibleDuplicates: false, excludingInvalid: true,
+            rowDecisions: [analysis.validRows[0].rowNumber: true]
+        )
+        XCTAssertEqual(report.importedCount, 1)
+        XCTAssertEqual(try count(), 2)
+        let kept = try XCTUnwrap(try manager.read { db in
+            try LedgerTransaction.fetchOne(db, key: "stable-conflict")
+        })
+        XCTAssertEqual(kept.amountMinor, 1_000, "keeping a conflict must never overwrite the original")
+    }
+
     func testXLSXFactoryStillAllowsItsOwnIndependentRowShapes() throws {
         // The CSV structural gate must not change XLSX's independent handling.
         let raw: [[String]] = [["日期", "类型", "金额"], ["2026-10-10", "支出"]]

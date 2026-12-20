@@ -1,20 +1,20 @@
 # 账页 / Ledger
 
-> **P0–P2 were implemented for 1.8.7: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](docs/product/P2-DATA-SAFETY.md), [product charter](docs/product/PRODUCT.md) and [engineering audit](docs/product/ENGINEERING-AUDIT.md).
+> **P0–P3 were implemented for 1.8.8: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](docs/product/P2-DATA-SAFETY.md), [P3 localization/support report](docs/product/P3-LOCALIZATION-SUPPORT.md), [product charter](docs/product/PRODUCT.md) and [engineering audit](docs/product/ENGINEERING-AUDIT.md).
 
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 
 [简体中文](README.zh-CN.md) · [Privacy Policy](docs/privacy/index.md) · [Support](docs/support/index.md) · [App Store submission pack](docs/app-store/README.md) · [Release audit](docs/product/RELEASE.md) · [Changelog](CHANGELOG.md) · [Docs](docs/README.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT License](LICENSE)
 
-> **Release status (2026-12-20): not yet available.** This is the **1.8.7 (Build 20)** release candidate, database schema v7. There is no public App Store or TestFlight listing yet, so there is no download link below. The repository, Xcode project and target are still named `Personal Ledger`; the user-visible app name is 账页 / Ledger.
+> **Release status (2026-12-21): not yet available.** This is the **1.8.8 (Build 21)** release candidate, database schema v7. There is no public App Store or TestFlight listing yet, so there is no download link below. The repository, Xcode project and target are still named `Personal Ledger`; the user-visible app name is 账页 / Ledger.
 
 <p align="center">
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="Ledger 1.8.6 home screen"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="Ledger 1.8.6 one-page quick entry"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="Ledger 1.8.6 category pie chart"></a>
 </p>
-<p align="center"><sub>Current UI · iPhone 17 Pro simulator · isolated demo data · <a href="docs/screenshots/app-store/">all screenshots</a> · <a href="docs/screenshots/p2-data-safety/">P2 data screens</a></sub></p>
+<p align="center"><sub>Current UI · iPhone 17 Pro simulator · isolated demo data · <a href="docs/screenshots/v1.8.8/">P3 trilingual screenshots</a> · <a href="docs/screenshots/app-store/">older App Store set</a></sub></p>
 
 ## Why local-first
 

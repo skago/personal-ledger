@@ -174,8 +174,8 @@ struct BackupCategoryFilterView: View {
 
     private func pathLabel(_ category: CategoryRecord) -> String {
         if let parentId = category.parentId, let parent = byId[parentId] {
-            return "\(parent.name) / \(category.name)"
+            return "\(parent.displayName) / \(category.displayName)"
         }
-        return category.name
+        return category.displayName
     }
 }

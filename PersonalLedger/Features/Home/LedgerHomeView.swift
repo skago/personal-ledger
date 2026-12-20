@@ -3,6 +3,7 @@ import SwiftUI
 struct LedgerHomeView: View {
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var range = HomeTimeRangePreference.load()
     @State private var typeFilter: TransactionType?
@@ -125,26 +126,19 @@ struct LedgerHomeView: View {
                         UnconvertedCurrencySummary(buckets: unconvertedBuckets)
                     }
                     typeFilterBar
-                    HStack(spacing: 10) {
-                        Text(L10n.localized("共 \(visibleDetails.count) 笔"))
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("home.count")
-                        Spacer(minLength: 8)
-                        Button {
-                            router.openNewEntry()
-                        } label: {
-                            Label("记一笔", systemImage: "plus")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 14)
-                                .frame(minHeight: 38)
-                                .background(Color.accentColor, in: Capsule())
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 8) {
+                                homeCountLabel
+                                homeAddButton
+                            }
+                        } else {
+                            HStack(spacing: 10) {
+                                homeCountLabel
+                                Spacer(minLength: 8)
+                                homeAddButton
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("home.addTransaction")
                     }
                 }
                 .padding(.horizontal, 14)
@@ -201,6 +195,30 @@ struct LedgerHomeView: View {
         .background(Color.ledgerCanvas)
         .listSectionSpacing(8)
         .refreshable { await load() }
+    }
+
+    private var homeCountLabel: some View {
+        Text(L10n.localized("共 \(visibleDetails.count) 笔"))
+            .font(.footnote.weight(.medium))
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("home.count")
+    }
+
+    private var homeAddButton: some View {
+        Button {
+            router.openNewEntry()
+        } label: {
+            Label("记一笔", systemImage: "plus")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 38)
+                .background(Color.accentColor, in: Capsule())
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.addTransaction")
     }
 
     private var typeFilterBar: some View {
@@ -448,7 +466,7 @@ private struct TimeGroupHeaderRow: View {
                 Text(node.title)
                     .font(depth == 0 ? .subheadline.weight(.medium) : .footnote.weight(.medium))
                     .foregroundStyle(depth == 0 ? Color.primary : Color.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
                 Spacer(minLength: 6)
                 if node.incomeMinor > 0 {
                     Text(Money.plain(node.incomeMinor, type: .income))
@@ -498,8 +516,8 @@ struct TransactionRowView: View {
     /// The visible row is deliberately short, but VoiceOver still gets every
     /// field that used to be crammed into the visible caption.
     private var fullAccessibilityLabel: String {
-        var parts = [detail.category.name]
-        if let parent = detail.parentCategoryName { parts.append(parent) }
+        var parts = [detail.displayCategoryName]
+        if let parent = detail.displayParentCategoryName { parts.append(parent) }
         if let merchant = detail.transaction.merchant?.nilIfBlank { parts.append(merchant) }
         if let note = detail.transaction.note?.nilIfBlank { parts.append(note) }
         if !detail.tags.isEmpty {
@@ -525,7 +543,7 @@ struct TransactionRowView: View {
         HStack(spacing: 12) {
             CategoryIcon(category: detail.category, size: 40)
             VStack(alignment: .leading, spacing: 4) {
-                Text(detail.category.name)
+                Text(detail.displayCategoryName)
                     .font(.body.weight(.medium))
                     .foregroundStyle(.primary)
                 if let subline {
@@ -544,7 +562,7 @@ struct TransactionRowView: View {
                           currencyCode: detail.transaction.effectiveOriginalCurrency)
                 if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
                     if let base = detail.transaction.statisticalBaseMinor {
-                        Text("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
+                        Text(L10n.localized("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("transaction.baseAmount.\(detail.transaction.id)")

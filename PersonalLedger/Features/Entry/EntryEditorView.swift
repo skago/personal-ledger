@@ -242,7 +242,7 @@ struct EntryEditorView: View {
                 .accessibilityLabel("交易货币 \(activeCurrency)")
                 .accessibilityIdentifier("entry.currency")
                 if activeCurrency != baseCurrency {
-                    Text("1 \(activeCurrency) =").font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.localized("1 \(activeCurrency) =")).font(.caption).foregroundStyle(.secondary)
                     TextField("0", text: Binding(
                         get: { draft.exchangeRate ?? "" },
                         set: { draft.exchangeRate = $0 }
@@ -369,7 +369,7 @@ struct EntryEditorView: View {
         } label: {
             VStack(spacing: 5) {
                 CategoryIcon(category: category, size: 42)
-                Text(category.name)
+                Text(category.displayName)
                     .font(.caption)
                     .foregroundStyle(selected ? Color.accentColor : Color.primary)
                     .lineLimit(1)
@@ -386,7 +386,7 @@ struct EntryEditorView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(category.name)
+        .accessibilityLabel(category.displayName)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
         .accessibilityIdentifier("entry.category.\(category.id)")
     }

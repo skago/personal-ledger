@@ -155,22 +155,31 @@ extension Calendar {
 
 enum DateDisplay {
     private static let weekdayNames = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+    private static let traditionalWeekdayNames = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"]
 
     private static var isChinese: Bool { L10n.locale.identifier.lowercased().hasPrefix("zh") }
+    private static var isTraditionalChinese: Bool {
+        let identifier = L10n.locale.identifier.lowercased()
+        return identifier.hasPrefix("zh-hant") || identifier.contains("hant")
+    }
 
     private static func formatted(_ date: Date, format: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = L10n.locale
         formatter.calendar = Calendar(identifier: .gregorian)
         formatter.timeZone = .current
-        formatter.dateFormat = format
+        // Let ICU reorder a template for the composed language+region locale
+        // (for example en_US vs en_GB day/month order) instead of hardcoding
+        // one English order.
+        formatter.setLocalizedDateFormatFromTemplate(format)
         return formatter.string(from: date)
     }
 
     static func weekday(_ value: DateOnly) -> String {
         if isChinese {
             let weekday = Calendar.ledger.component(.weekday, from: value.date)
-            return weekdayNames[max(0, min(6, weekday - 1))]
+            let names = isTraditionalChinese ? traditionalWeekdayNames : weekdayNames
+            return names[max(0, min(6, weekday - 1))]
         }
         return formatted(value.date, format: "EEE")
     }
@@ -251,7 +260,7 @@ enum DateDisplay {
         guard let date else { return iso }
         if isChinese {
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "zh_CN")
+            formatter.locale = L10n.locale
             formatter.timeZone = .current
             formatter.dateFormat = "yyyy年M月d日 HH:mm"
             return formatter.string(from: date)
@@ -269,7 +278,7 @@ enum DateDisplay {
     static func dateTime(_ date: Date) -> String {
         if isChinese {
             let formatter = DateFormatter()
-            formatter.locale = Locale(identifier: "zh_CN")
+            formatter.locale = L10n.locale
             formatter.timeZone = .current
             formatter.dateFormat = "yyyy年M月d日 HH:mm"
             return formatter.string(from: date)

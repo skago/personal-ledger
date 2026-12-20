@@ -76,7 +76,7 @@ enum BackupScopeDescription {
             pieces.append(type == .expense ? L10n.localized("仅支出") : L10n.localized("仅收入"))
         }
         if let ids = scope.categoryIds {
-            let names = categories.filter { ids.contains($0.id) }.map(\.name)
+            let names = categories.filter { ids.contains($0.id) }.map(\.displayName)
             if names.isEmpty {
                 pieces.append(L10n.localized("指定的分类"))
             } else if names.count <= 3 {

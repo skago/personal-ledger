@@ -34,14 +34,14 @@ struct CategorySortView: View {
                         }
                         .onMove(perform: moveRoots)
                     } header: {
-                        Text("\(type.title) · 一级分类")
+                        Text(L10n.localized("\(type.title) · 一级分类"))
                     } footer: {
                         Text("按住右侧拖动柄调整顺序。每个一级分类下的二级分类在各自分组内排序。")
                     }
 
                     ForEach(roots) { root in
                         if !children(of: root).isEmpty {
-                            Section(root.name) {
+                            Section(root.displayName) {
                                 ForEach(children(of: root)) { child in
                                     sortRow(child)
                                 }
@@ -74,7 +74,7 @@ struct CategorySortView: View {
     private func sortRow(_ category: CategoryRecord) -> some View {
         HStack(spacing: 10) {
             CategoryIcon(category: category, size: 32)
-            Text(category.name)
+            Text(category.displayName)
                 .foregroundStyle(category.isActive ? .primary : .secondary)
             Spacer()
             if !category.isActive {

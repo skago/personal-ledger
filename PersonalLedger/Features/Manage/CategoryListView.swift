@@ -143,7 +143,7 @@ struct CategoryListView: View {
                 HStack(spacing: 11) {
                     CategoryIcon(category: category, size: isChild ? 32 : 36)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(category.name)
+                        Text(category.displayName)
                             .font(isChild ? .subheadline : .body.weight(.medium))
                             .foregroundStyle(category.isActive ? .primary : .secondary)
                             .lineLimit(1)
@@ -151,11 +151,11 @@ struct CategoryListView: View {
                             Text("系统分类 · 用于承接待分类账单")
                                 .font(.caption2).foregroundStyle(.secondary)
                         } else if childCount > 0 {
-                            Text("\(childCount) 个子分类")
+                            Text(L10n.localized("\(childCount) 个子分类"))
                                 .font(.caption2).foregroundStyle(.secondary)
                         } else if isChild, let parentId = category.parentId,
                                   let parent = allCategories.first(where: { $0.id == parentId }) {
-                            Text(parent.name)
+                            Text(parent.displayName)
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                     }
@@ -186,7 +186,7 @@ struct CategoryListView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(collapsedRoots.contains(category.id) ? "展开\(category.name)" : "折叠\(category.name)")
+                .accessibilityLabel(collapsedRoots.contains(category.id) ? "展开\(category.displayName)" : "折叠\(category.displayName)")
                 .accessibilityIdentifier("categories.collapse.\(category.id)")
             }
 
@@ -215,7 +215,7 @@ struct CategoryListView: View {
                     .frame(width: 32, height: 44)
                     .contentShape(Rectangle())
             }
-            .accessibilityLabel("更多操作：\(category.name)")
+            .accessibilityLabel("更多操作：\(category.displayName)")
             .accessibilityIdentifier("categories.menu.\(category.id)")
         }
         .padding(.leading, isChild ? 20 : 0)

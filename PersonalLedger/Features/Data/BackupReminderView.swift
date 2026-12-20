@@ -28,7 +28,7 @@ struct BackupReminderSection: View {
                         .font(.headline)
                         .foregroundStyle(.orange)
                         .accessibilityIdentifier("backupReminder.due")
-                    Text("当前账本有 \(transactionCount) 笔账单。上次独立完整备份：\(lastBackupText)。")
+                    Text(L10n.localized("当前账本有 \(transactionCount) 笔账单。上次独立完整备份：\(lastBackupText)。"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -75,7 +75,7 @@ struct BackupReminderSection: View {
         )) {
             Button("知道了", role: .cancel) { errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(L10n.localized(errorMessage ?? ""))
         }
     }
 

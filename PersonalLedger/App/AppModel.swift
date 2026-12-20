@@ -76,7 +76,7 @@ final class AppModel {
             ?? AppSettingsRecord(id: 1, currency: "CNY", appearance: "system",
                                  defaultType: .expense, backupReminderDays: 30,
                                  createdAt: LedgerDateFormat.now(), updatedAt: LedgerDateFormat.now())
-        L10n.locale = AppLanguage.resolvedLocale(stored: self.appSettings.language)
+        L10n.locale = AppLanguage.resolvedLocale(stored: self.appSettings.language, regionIdentifier: Locale.current.region?.identifier)
         CurrencyDisplay.baseCurrency = CurrencyCatalog.normalizedCode(self.appSettings.currency)
     }
 
@@ -92,7 +92,8 @@ final class AppModel {
     /// and locale-aware format styles. Stored separately from the currency and
     /// the device region.
     var locale: Locale {
-        AppLanguage.resolvedLocale(stored: appSettings.language)
+        AppLanguage.resolvedLocale(stored: appSettings.language,
+                                   regionIdentifier: Locale.current.region?.identifier)
     }
 
     /// Updates only the backup-reminder period. Unlike dataDidChange this does
@@ -110,7 +111,7 @@ final class AppModel {
         dataVersion &+= 1
         if let updated = try? settings.fetch() {
             appSettings = updated
-            L10n.locale = AppLanguage.resolvedLocale(stored: updated.language)
+            L10n.locale = AppLanguage.resolvedLocale(stored: updated.language, regionIdentifier: Locale.current.region?.identifier)
             CurrencyDisplay.baseCurrency = CurrencyCatalog.normalizedCode(updated.currency)
         }
         autoBackup.noteDataChanged()

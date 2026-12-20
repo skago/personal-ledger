@@ -35,14 +35,14 @@ struct DataManagementView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Label("\(transactionCount) 笔账单", systemImage: "list.bullet.rectangle")
+                        Label(L10n.localized("\(transactionCount) 笔账单"), systemImage: "list.bullet.rectangle")
                             .font(.headline)
                         Spacer()
                         Text(L10n.localized(dateRangeText))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
-                    Text("\(categoryCount) 个分类 · \(tagCount) 个标签 · \(merchantCount) 个常用商户")
+                    Text(L10n.localized("\(categoryCount) 个分类 · \(tagCount) 个标签 · \(merchantCount) 个常用商户"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

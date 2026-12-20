@@ -238,6 +238,7 @@ struct ImportAnalysis: Equatable {
         validRows.filter { row in
             if row.isDuplicate && row.isCertainDuplicate { return false }
             if let decision = rowDecisions[row.rowNumber] { return decision }
+            if row.isConflict { return false }
             if row.isDuplicate && skippingPossibleDuplicates { return false }
             return true
         }.count

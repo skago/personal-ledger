@@ -1,20 +1,20 @@
 # 账页 / Ledger
 
-> **P0–P2 已实施，当前为 1.8.7：所有现有功能免费；Pro 暂未开放购买。** 详情：[P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [产品章程](docs/product/PRODUCT.md) · [工程差异审计](docs/product/ENGINEERING-AUDIT.md)。
+> **P0–P3 已实施，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** 详情：[P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [产品章程](docs/product/PRODUCT.md) · [工程差异审计](docs/product/ENGINEERING-AUDIT.md)。
 
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 
 [English](README.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [支持](docs/support/zh-Hans/index.md) · [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布审计](docs/product/RELEASE.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档索引](docs/README.zh-CN.md) · [架构](ARCHITECTURE.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT](LICENSE)
 
-> **发布状态（2026-12-20）：尚未上架。** 当前是 **1.8.7 (Build 20)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
+> **发布状态（2026-12-21）：尚未上架。** 当前是 **1.8.8 (Build 21)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
 
 <p align="center">
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="账页 1.8.6 明细首页"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/02-one-page-entry.png" width="250" alt="账页 1.8.6 单页记一笔"></a>
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/03-category-pie.png" width="250" alt="账页 1.8.6 分类统计饼图"></a>
 </p>
-<p align="center"><sub>当前界面 · iPhone 17 Pro 模拟器 · 隔离的演示数据 · <a href="docs/screenshots/app-store/">全部截图</a> · <a href="docs/screenshots/p2-data-safety/">P2 数据安全界面</a></sub></p>
+<p align="center"><sub>当前界面 · iPhone 17 Pro 模拟器 · 隔离的演示数据 · <a href="docs/screenshots/v1.8.8/">P3 三语截图</a> · <a href="docs/screenshots/p2-data-safety/">P2 数据安全界面</a></sub></p>
 
 ## 为什么是本地优先
 

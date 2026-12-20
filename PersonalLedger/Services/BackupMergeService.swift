@@ -254,7 +254,7 @@ enum BackupMergeService {
             let parentID: String?
             if let sourceParent = category.parentId {
                 guard let targetParent = map[sourceParent] else {
-                    throw LedgerError.file("分类「\(category.name)」的父分类未能解析。")
+                    throw LedgerError.file("分类「\(category.displayName)」的父分类未能解析。")
                 }
                 parentID = targetParent
             } else {

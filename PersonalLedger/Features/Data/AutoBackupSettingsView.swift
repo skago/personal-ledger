@@ -46,7 +46,7 @@ struct AutoBackupSettingsView: View {
                     set: { controller.setRetainedCount($0) }
                 )) {
                     ForEach(AutoBackupController.retentionOptions, id: \.self) { count in
-                        Text("\(count) 份").tag(count)
+                        Text(L10n.localized("\(count) 份")).tag(count)
                     }
                 }
                 .accessibilityIdentifier("autoBackup.retention")

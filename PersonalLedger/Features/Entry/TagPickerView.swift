@@ -42,7 +42,7 @@ struct TagPickerView: View {
                                         Text(usage.tag.name)
                                             .foregroundStyle(.primary)
                                         Spacer()
-                                        Text("\(usage.transactionCount) 笔")
+                                        Text(L10n.localized("\(usage.transactionCount) 笔"))
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                         Image(systemName: selected.contains(usage.tag.id) ? "checkmark.circle.fill" : "circle")

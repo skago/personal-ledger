@@ -331,10 +331,16 @@ final class P25ReviewRegressionTests: XCTestCase {
         XCTAssertTrue(analysis.validRows[0].isConflict)
         XCTAssertEqual(analysis.conflictCount, 1)
         XCTAssertEqual(analysis.possibleDuplicateCount, 0)
-        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 1)
+        // P2.6: without an explicit per-row decision the service must match the
+        // UI default and never auto-import a same-ID content conflict.
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 0)
+        XCTAssertThrowsError(try service.execute(analysis, skippingPossibleDuplicates: false,
+                                                  excludingInvalid: true))
+        XCTAssertEqual(try count(), 1, "a skipped conflict must not write")
 
         let report = try service.execute(analysis, skippingPossibleDuplicates: false,
-                                         excludingInvalid: true)
+                                         excludingInvalid: true,
+                                         rowDecisions: [analysis.validRows[0].rowNumber: true])
         XCTAssertEqual(report.importedCount, 1)
         XCTAssertEqual(try count(), 2)
         let all = try manager.read { db in try LedgerTransaction.fetchAll(db) }
@@ -384,9 +390,10 @@ final class P25ReviewRegressionTests: XCTestCase {
         XCTAssertEqual(analysis.certainDuplicateCount, 0)
         XCTAssertEqual(analysis.conflictCount, 1)
         XCTAssertTrue(analysis.validRows[1].isConflict)
-        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 2)
+        XCTAssertEqual(analysis.importableCount(skippingPossibleDuplicates: false), 1)
         let report = try service.execute(analysis, skippingPossibleDuplicates: false,
-                                         excludingInvalid: true)
+                                         excludingInvalid: true,
+                                         rowDecisions: [analysis.validRows[1].rowNumber: true])
         XCTAssertEqual(report.importedCount, 2)
         let all = try manager.read { db in try LedgerTransaction.fetchAll(db) }
         XCTAssertEqual(all.count, 2)

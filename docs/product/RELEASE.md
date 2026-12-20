@@ -1,6 +1,6 @@
 # 发布前专项审计（P1 后）
 
-> **审计快照 2026-12-20；当前工作版本 `1.8.7 (20)`，本次未推送、未上传、未提交 App Store。** P0/P1/P2 已完成，等待独立审核；P3 及之后未开始。标记同 [PRODUCT.md](PRODUCT.md)。P2 细节见 [P2-DATA-SAFETY.md](P2-DATA-SAFETY.md)。本轮的官方来源查询见第 3 节。
+> **审计快照 2026-12-20；P3 已在 `1.8.8 (21)` 实施，等待独立审核（2026-12-21 更新）。** 未推送、未上传、未提交 App Store。P0–P3 的实现细节见 [P2-DATA-SAFETY.md](P2-DATA-SAFETY.md) 与 [P3-LOCALIZATION-SUPPORT.md](P3-LOCALIZATION-SUPPORT.md)；以下表格是 1.8.7 审计快照，相关 P3 缺失项以 P3 报告为准。
 >
 > 结论：**仍为 NO-GO**。旧收费门禁与数据取回阻断已在 P1 修复；剩下的是首发规划中的免费能力（CSV、安全副本回滚、备份提醒等）、App 内隐私 / 支持、本地化以及真机 / StoreKit / 地区合规。它们属于后续阶段，不表示 P1 失败。
 

@@ -49,7 +49,7 @@ struct MerchantPresetListView: View {
             Button("取消", role: .cancel) { pendingDelete = nil }
             Button("删除", role: .destructive) { delete(preset) }
         } message: { preset in
-            Text("删除常用商户「\(preset.name)」不会改动已记的账单。")
+            Text(L10n.localized("删除常用商户「\(preset.name)」不会改动已记的账单。"))
         }
     }
 
@@ -98,7 +98,7 @@ struct MerchantPresetListView: View {
                     .onMove(perform: move)
                 }
             } header: {
-                Text("已有常用商户（\(presets.count)）")
+                Text(L10n.localized("已有常用商户（\(presets.count)）"))
             } footer: {
                 Text("排序决定「商户 / 对象」快捷列表中的显示顺序。删除或改名均不影响历史账单。")
             }

@@ -236,7 +236,7 @@ struct AnalyticsCategoryStat: Identifiable, Hashable {
 
     var id: String { "\(type.rawValue)-\(breakdown.id)" }
     var displayName: String {
-        includeTypeInName ? "\(type.title) · \(breakdown.name)" : breakdown.name
+        includeTypeInName ? "\(type.title) · \(breakdown.displayName)" : breakdown.displayName
     }
 }
 
@@ -262,7 +262,7 @@ extension AnalyticsSnapshot {
                 return lhs.breakdown.amountMinor > rhs.breakdown.amountMinor
             }
             if lhs.type != rhs.type { return lhs.type.rawValue < rhs.type.rawValue }
-            return lhs.breakdown.name.localizedCompare(rhs.breakdown.name) == .orderedAscending
+            return lhs.breakdown.displayName.localizedCompare(rhs.breakdown.displayName) == .orderedAscending
         }
     }
 }

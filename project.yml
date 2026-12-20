@@ -37,6 +37,7 @@ targets:
       - path: PersonalLedger/Resources/LedgerPro.storekit
       - path: PersonalLedger/Resources/Localizable.xcstrings
       - path: PersonalLedger/Resources/LocalizationFallback.json
+      - path: PersonalLedger/Resources/LocalizationFallback.zh-Hant.json
     dependencies:
       - package: GRDB
         product: GRDB
@@ -51,6 +52,7 @@ targets:
         CFBundleDevelopmentRegion: zh-Hans
         CFBundleLocalizations:
           - zh-Hans
+          - zh-Hant
           - en
         LSApplicationCategoryType: public.app-category.finance
         ITSAppUsesNonExemptEncryption: false
@@ -80,8 +82,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.personalledger.ios
         PRODUCT_NAME: PersonalLedger
-        MARKETING_VERSION: 1.8.7
-        CURRENT_PROJECT_VERSION: 20
+        MARKETING_VERSION: 1.8.8
+        CURRENT_PROJECT_VERSION: 21
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

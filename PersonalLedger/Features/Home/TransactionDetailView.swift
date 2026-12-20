@@ -66,7 +66,7 @@ struct TransactionDetailView: View {
                     .padding(.top, 4)
                     if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
                         if let base = detail.transaction.statisticalBaseMinor {
-                            Text("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))")
+                            Text(L10n.localized("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))"))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                                 .accessibilityIdentifier("detail.baseAmount")
@@ -110,7 +110,7 @@ struct TransactionDetailView: View {
                         Divider().padding(.leading, 40)
                         detailRow(icon: "percent", title: "交易汇率") {
                             if let rate = detail.transaction.exchangeRate {
-                                Text("1 \(detail.transaction.effectiveOriginalCurrency) = \(rate) \(detail.transaction.effectiveBaseCurrency)")
+                                Text(L10n.localized("1 \(detail.transaction.effectiveOriginalCurrency) = \(rate) \(detail.transaction.effectiveBaseCurrency)"))
                             } else {
                                 Text("未设置").foregroundStyle(.orange)
                             }
@@ -212,10 +212,7 @@ struct TransactionDetailView: View {
     }
 
     private func categoryPath(_ detail: TransactionDetails) -> String {
-        if let parent = detail.parentCategoryName {
-            return "\(parent) / \(detail.category.name)"
-        }
-        return detail.category.name
+        return detail.displayCategoryPath
     }
 
     private func dateTitle(_ dateString: String) -> String {

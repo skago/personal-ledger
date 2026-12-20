@@ -55,6 +55,11 @@ struct CategoryEditorView: View {
     }
     private var isEditing: Bool { editingCategory != nil }
     private var isSystem: Bool { editingCategory?.isSystem == true }
+    private var isUnmodifiedPreset: Bool {
+        guard let category = editingCategory,
+              let canonical = CategoryDisplay.canonicalNames[category.id] else { return false }
+        return category.name == canonical
+    }
     private var currentCategoryHasChildren: Bool {
         guard let id = editingCategory?.id else { return false }
         return allCategories.contains { $0.parentId == id }
@@ -87,11 +92,17 @@ struct CategoryEditorView: View {
 
     var body: some View {
         Form {
-            Section("名称") {
+            Section {
                 TextField("例如：餐饮", text: $name)
                     .disabled(isSystem)
                     .submitLabel(.done)
                     .accessibilityIdentifier("categoryEditor.name")
+            } header: {
+                Text("名称")
+            } footer: {
+                if isUnmodifiedPreset {
+                    Text("预置分类的名称会随界面语言显示；这里保留存储的原名。若在此修改，保存后使用你输入的名称，不再自动翻译。")
+                }
             }
 
             Section {
@@ -109,7 +120,7 @@ struct CategoryEditorView: View {
                     Picker("所属一级分类", selection: $parentId) {
                         Text("无（作为一级分类）").tag(String?.none)
                         ForEach(parentOptions) { category in
-                            Text(category.name).tag(Optional(category.id))
+                            Text(category.displayName).tag(Optional(category.id))
                         }
                     }
                     .pickerStyle(.menu)

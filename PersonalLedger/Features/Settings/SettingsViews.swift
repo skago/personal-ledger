@@ -178,10 +178,13 @@ struct AppearanceSettingsView: View {
 }
 
 struct AboutView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.openURL) private var openURL
+
     private var version: String {
         let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
-        return "版本 \(short)（\(build)）"
+        return L10n.localized("版本 \(short)（\(build)）")
     }
 
     var body: some View {
@@ -217,6 +220,12 @@ struct AboutView: View {
                 .background(Color(uiColor: .secondarySystemBackground),
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 
+                privacyAndOpenSourceSection
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(uiColor: .secondarySystemBackground),
+                                in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+
                 proSection
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -229,6 +238,66 @@ struct AboutView: View {
         .background(Color(uiColor: .systemBackground))
         .navigationTitle("关于账页")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var privacyAndOpenSourceSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("隐私与开源")
+                .font(.headline)
+            aboutLinkButton("隐私政策", icon: "hand.raised.fill",
+                            subtitle: "查看公开的隐私政策（需要网络）") {
+                openURL(SupportConfiguration.current.privacyURL(for: app.locale))
+            }
+            .accessibilityIdentifier("about.privacy")
+            aboutLinkButton("开源项目（GitHub）", icon: "chevron.left.forwardslash.chevron.right",
+                            subtitle: "查看源代码、问题和更新") {
+                openURL(SupportConfiguration.current.repositoryURL)
+            }
+            .accessibilityIdentifier("about.source")
+            NavigationLink {
+                OpenSourceLicensesView()
+            } label: {
+                aboutLinkRow("开源许可与第三方组件", icon: "doc.text.fill",
+                             subtitle: "账页 MIT 许可，以及 GRDB.swift、ZIPFoundation 的许可正文")
+            }
+            .accessibilityIdentifier("about.licenses")
+            aboutLinkButton("支持页面", icon: "questionmark.circle.fill",
+                            subtitle: "公开支持说明与常见问题（需要网络）") {
+                openURL(SupportConfiguration.current.supportPageURL(for: app.locale))
+            }
+            .accessibilityIdentifier("about.supportPage")
+        }
+    }
+
+    private func aboutLinkButton(_ title: String, icon: String, subtitle: String,
+                                 action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            aboutLinkRow(title, icon: icon, subtitle: subtitle)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func aboutLinkRow(_ title: String, icon: String, subtitle: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.localized(title)).font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(L10n.localized(subtitle)).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .frame(minHeight: 40)
     }
 
     private var proSection: some View {

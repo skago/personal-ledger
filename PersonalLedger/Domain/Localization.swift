@@ -27,9 +27,11 @@ enum L10n {
 
     private static var cachedEnglishBundle: Bundle?
     private static var englishTable: [String: String]?
+    private static var traditionalTable: [String: String]?
 
-    private static var isChinese: Bool {
-        locale.identifier.lowercased().hasPrefix("zh")
+    private static var isTraditionalChinese: Bool {
+        let identifier = locale.identifier.lowercased()
+        return identifier.hasPrefix("zh-hant") || identifier.contains("hant")
     }
 
     private static var englishBundle: Bundle? {
@@ -44,14 +46,20 @@ enum L10n {
     /// String Catalog. Chinese is the development language, so the source key is
     /// already the display value for Chinese.
     static func localized(_ key: String) -> String {
-        if isChinese { return key }
+        if isTraditionalChinese {
+            if let exact = traditionalLookup[key] { return exact }
+            if let matched = templateLocalized(key, lookup: traditionalLookup) { return matched }
+            return key
+        }
+        let identifier = locale.identifier.lowercased()
+        if identifier.hasPrefix("zh") { return key }
         if let exact = englishLookup[key] { return exact }
         if let exact = englishBundle?.localizedString(forKey: key, value: key, table: nil),
            exact != key { return exact }
         // Dynamic runtime strings (errors/toasts with numbers or category names)
         // cannot key-match a String Catalog template literally. Rebuild the
         // template key from the same catalog first, then fill its %arg slots.
-        if let matched = templateLocalized(key) { return matched }
+        if let matched = templateLocalized(key, lookup: englishLookup) { return matched }
         return key
     }
 
@@ -67,14 +75,35 @@ enum L10n {
         return table
     }
 
-    private static func templateLocalized(_ value: String) -> String? {
-        let candidates = englishLookup.filter { $0.key.contains("%arg") }
-            .sorted { $0.key.count > $1.key.count }
+    private static var traditionalLookup: [String: String] {
+        if let traditionalTable { return traditionalTable }
+        guard let url = Bundle.main.url(forResource: "LocalizationFallback.zh-Hant", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let table = try? JSONDecoder().decode([String: String].self, from: data) else {
+            traditionalTable = [:]
+            return [:]
+        }
+        traditionalTable = table
+        return table
+    }
+
+    private static func templateLocalized(_ value: String, lookup: [String: String]) -> String? {
+        let candidates = lookup.filter { $0.key.contains("%arg") }
+            .sorted { lhs, rhs in
+                // Prefer the candidate with the most literal context. A generic
+                // "%arg %arg" is long but can swallow "共 18 笔" or "4 个子分类"
+                // and leak the source string if length alone decides the winner.
+                let leftLiteral = lhs.key.replacingOccurrences(of: "%arg", with: "").count
+                let rightLiteral = rhs.key.replacingOccurrences(of: "%arg", with: "").count
+                if leftLiteral != rightLiteral { return leftLiteral > rightLiteral }
+                if lhs.key.count != rhs.key.count { return lhs.key.count > rhs.key.count }
+                return lhs.key < rhs.key
+            }
         for (key, translation) in candidates {
             let pieces = key.components(separatedBy: "%arg")
-            // Consecutive placeholders are ambiguous for a runtime string; the
-            // exact catalog path still handles those keys.
-            guard !pieces.contains(where: { $0.isEmpty }) || pieces.count == 2 else { continue }
+            // Empty interior pieces mean two placeholders are adjacent and the
+            // split is ambiguous; leading/trailing placeholders are fine.
+            if pieces.dropFirst().dropLast().contains(where: { $0.isEmpty }) { continue }
             let literal = pieces.joined()
             guard !literal.isEmpty else { continue }
             var remainder = Substring(value)
@@ -85,9 +114,16 @@ enum L10n {
             var captures: [String] = []
             var matched = true
             for (index, piece) in pieces.dropFirst().enumerated() {
-                if index == pieces.count - 2 {
-                    guard !piece.isEmpty, remainder.hasSuffix(piece) else { matched = false; break }
-                    captures.append(String(remainder.dropLast(piece.count)))
+                let isLast = index == pieces.count - 2
+                if isLast {
+                    // A trailing placeholder (e.g. "保存语言失败：%arg") takes
+                    // the rest of the value; an empty suffix is valid.
+                    if piece.isEmpty {
+                        captures.append(String(remainder))
+                    } else {
+                        guard remainder.hasSuffix(piece) else { matched = false; break }
+                        captures.append(String(remainder.dropLast(piece.count)))
+                    }
                     remainder = ""
                 } else {
                     guard !piece.isEmpty, let range = remainder.range(of: piece) else { matched = false; break }

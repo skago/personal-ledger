@@ -41,7 +41,7 @@ struct ImportFlowView: View {
                 if let report { resultView(report) } else { LoadingStateView() }
             }
         }
-        .navigationTitle(navigationTitle)
+        .navigationTitle(L10n.localized(navigationTitle))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -55,7 +55,7 @@ struct ImportFlowView: View {
         .alert("操作未完成", isPresented: errorBinding) {
             Button("知道了", role: .cancel) { errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(L10n.localized(errorMessage ?? ""))
         }
         .sheet(isPresented: $showSafetyBackups, onDismiss: {
             if app.dataVersion != resultDataVersion { dismiss() }
@@ -109,12 +109,12 @@ struct ImportFlowView: View {
                             Text(table.fileName)
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(2)
-                            Text("\(table.format.title) · \(table.headers.count) 列 · \(table.rows.count) 条记录")
+                            Text(L10n.localized("\(table.format.title) · \(table.headers.count) 列 · \(table.rows.count) 条记录"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    Text("已根据表头自动识别 \(mapping.mappedColumns.count) 个字段。请检查每一列对应的账本字段；带 * 的是必填项。")
+                    Text(L10n.localized("已根据表头自动识别 \(mapping.mappedColumns.count) 个字段。请检查每一列对应的账本字段；带 * 的是必填项。"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -127,7 +127,7 @@ struct ImportFlowView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         fieldPicker(field)
                         if let sample = sampleValue(for: field) {
-                            Text("示例：\(sample)")
+                            Text(L10n.localized("示例：\(sample)"))
                                 .font(.caption2)
                                 .foregroundStyle(.tertiary)
                                 .lineLimit(1)
@@ -145,7 +145,7 @@ struct ImportFlowView: View {
                 Section {
                     Picker("默认币种", selection: $defaultCurrency) {
                         ForEach(CurrencyCatalog.allCodes, id: \.self) { code in
-                            Text("\(code) · \(CurrencyCatalog.name(for: code))").tag(code)
+                            Text(L10n.localized("\(code) · \(CurrencyCatalog.name(for: code))")).tag(code)
                         }
                     }
                     .accessibilityIdentifier("import.defaultCurrency")
@@ -202,7 +202,7 @@ struct ImportFlowView: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(field.title)
+                Text(L10n.localized(field.title))
                 if field.isRequired {
                     Text("*").foregroundStyle(.red)
                 }
@@ -281,7 +281,7 @@ struct ImportFlowView: View {
                 }
                 .padding(.vertical, 6)
                 if analysis.unconvertedCount > 0 {
-                    Text("其中 \(analysis.unconvertedCount) 条外币账单未换算：保留原币金额，不计入基准货币合计。")
+                    Text(L10n.localized("其中 \(analysis.unconvertedCount) 条外币账单未换算：保留原币金额，不计入基准货币合计。"))
                         .font(.footnote)
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
@@ -292,7 +292,7 @@ struct ImportFlowView: View {
 
             Section("导入设置") {
                 if analysis.certainDuplicateCount > 0 {
-                    Label("将自动跳过 \(analysis.certainDuplicateCount) 条确定重复（相同记录 ID 且内容一致）", systemImage: "checkmark.circle")
+                    Label(L10n.localized("将自动跳过 \(analysis.certainDuplicateCount) 条确定重复（相同记录 ID 且内容一致）"), systemImage: "checkmark.circle")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -322,7 +322,7 @@ struct ImportFlowView: View {
                 if analysis.invalidCount > 0 {
                     Toggle(isOn: $excludeInvalid) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("确认排除 \(analysis.invalidCount) 条异常记录并继续")
+                            Text(L10n.localized("确认排除 \(analysis.invalidCount) 条异常记录并继续"))
                             Text("异常记录不会写入账本；你也可以返回上一步修正字段映射，或修改源文件后重新选择。")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -337,7 +337,7 @@ struct ImportFlowView: View {
                     ForEach(Array(analysis.issues.prefix(8))) { issue in
                         VStack(alignment: .leading, spacing: 3) {
                             HStack {
-                                Text("第 \(issue.rowNumber) 条")
+                                Text(L10n.localized("第 \(issue.rowNumber) 条"))
                                     .font(.caption.weight(.semibold))
                                 Spacer()
                                 Text(issue.field.map { "\($0) · \(issue.kind)" } ?? issue.kind)
@@ -352,12 +352,12 @@ struct ImportFlowView: View {
                         .padding(.vertical, 2)
                     }
                     if analysis.issues.count > 8 {
-                        Text("另有 \(analysis.issues.count - 8) 条异常未在此展开；它们同样不会写入账本。")
+                        Text(L10n.localized("另有 \(analysis.issues.count - 8) 条异常未在此展开；它们同样不会写入账本。"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                 } header: {
-                    Text("异常记录（\(analysis.invalidCount)）")
+                    Text(L10n.localized("异常记录（\(analysis.invalidCount)）"))
                 } footer: {
                     Text("异常记录按原因统计：日期、金额、收支类型或暂不支持的业务类型。支持范围仅包括收入与支出。")
                 }
@@ -384,7 +384,7 @@ struct ImportFlowView: View {
                         .padding(.vertical, 2)
                     }
                 } header: {
-                    Text("重复与冲突（确定 \(analysis.certainDuplicateCount) · 疑似 \(analysis.possibleDuplicateCount) · 冲突 \(analysis.conflictCount)）")
+                    Text(L10n.localized("重复与冲突（确定 \(analysis.certainDuplicateCount) · 疑似 \(analysis.possibleDuplicateCount) · 冲突 \(analysis.conflictCount)）"))
                 } footer: {
                     Text("确定重复（相同内部记录 ID 且内容一致）自动跳过。疑似重复默认导入；冲突默认不导入，选择保留会使用新的内部 ID，不覆盖已有账单。所有重复与冲突记录均在列表中，可逐笔选择。")
                 }
@@ -404,12 +404,12 @@ struct ImportFlowView: View {
                 if analysis.newTagNames.isEmpty {
                     Text("没有需要新建的标签。").foregroundStyle(.secondary)
                 } else {
-                    Text("将新建 \(analysis.newTagNames.count) 个标签：\(analysis.newTagNames.joined(separator: "、"))")
+                    Text(L10n.localized("将新建 \(analysis.newTagNames.count) 个标签：\(analysis.newTagNames.joined(separator: "、"))"))
                         .font(.footnote)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if analysis.newCategoryCount > 0 {
-                    Text("将新建 \(analysis.newCategoryCount) 个分类。")
+                    Text(L10n.localized("将新建 \(analysis.newCategoryCount) 个分类。"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -422,7 +422,7 @@ struct ImportFlowView: View {
                     candidateRow(row)
                 }
                 if analysis.validRows.count > 5 {
-                    Text("仅预览前 5 条，共 \(analysis.validRows.count) 条有效记录。")
+                    Text(L10n.localized("仅预览前 5 条，共 \(analysis.validRows.count) 条有效记录。"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             } header: {
@@ -445,11 +445,11 @@ struct ImportFlowView: View {
 
     private func importMetric(_ title: String, _ value: Int, _ color: Color) -> some View {
         VStack(spacing: 3) {
-            Text("\(value)")
+            Text(L10n.localized("\(value)"))
                 .font(.headline.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(color)
-            Text(title).font(.caption2).foregroundStyle(.secondary)
+            Text(L10n.localized(title)).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -463,10 +463,10 @@ struct ImportFlowView: View {
     private func duplicateRow(_ row: ImportCandidate) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("第 \(row.rowNumber) 条 · \(row.transactionDate) · \(row.categoryPathLabel)")
+                Text(L10n.localized("第 \(row.rowNumber) 条 · \(row.transactionDate) · \(row.categoryPathLabel)"))
                     .font(.footnote)
                     .lineLimit(1)
-                Text("\(row.isCertainDuplicate ? "确定重复" : "疑似重复") · \(row.duplicateReason ?? "")")
+                Text(L10n.localized("\(row.isCertainDuplicate ? "确定重复" : "疑似重复") · \(row.duplicateReason ?? "")"))
                     .font(.caption2)
                     .foregroundStyle(row.isCertainDuplicate ? .red : .orange)
                     .lineLimit(2)
@@ -521,7 +521,7 @@ struct ImportFlowView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(prompt.displayName)
                     .font(.subheadline.weight(.medium))
-                Text("\(prompt.count) 条 · 当前结果：\(prompt.resolutionLabel)")
+                Text(L10n.localized("\(prompt.count) 条 · 当前结果：\(prompt.resolutionLabel)"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -565,7 +565,10 @@ struct ImportFlowView: View {
 
     @ViewBuilder
     private func choiceLabel(_ title: String, selected: Bool) -> some View {
-        if selected { Label(title, systemImage: "checkmark") } else { Text(title) }
+        let localized = L10n.localized(title)
+        return Group {
+            if selected { Label(localized, systemImage: "checkmark") } else { Text(localized) }
+        }
     }
 
     private func stablePromptID(_ key: String) -> String {
@@ -593,9 +596,9 @@ struct ImportFlowView: View {
     private func existingLabel(_ category: CategoryRecord) -> String {
         if let parentId = category.parentId,
            let parent = allCategories.first(where: { $0.id == parentId }) {
-            return "\(parent.name) / \(category.name)"
+            return "\(parent.displayName) / \(category.displayName)"
         }
-        return category.name
+        return category.displayName
     }
 
     private func choose(_ choice: ImportCategoryChoice, for prompt: ImportCategoryPrompt) {
@@ -648,7 +651,7 @@ struct ImportFlowView: View {
         let blockedByInvalid = analysis.invalidCount > 0 && !excludeInvalid
         return VStack(spacing: 7) {
             if blockedByInvalid {
-                Label("请先勾选「确认排除 \(analysis.invalidCount) 条异常记录并继续」", systemImage: "exclamationmark.circle")
+                Label(L10n.localized("请先勾选「确认排除 \(analysis.invalidCount) 条异常记录并继续」"), systemImage: "exclamationmark.circle")
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -663,7 +666,7 @@ struct ImportFlowView: View {
                     } else if isAnalyzing {
                         Text("正在重新检查…").font(.headline)
                     } else {
-                        Text("确认并导入 \(count) 条").font(.headline)
+                        Text(L10n.localized("确认并导入 \(count) 条")).font(.headline)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 48)
@@ -712,7 +715,7 @@ struct ImportFlowView: View {
                     .accessibilityHidden(true)
                 Text("导入完成")
                     .font(.title2.bold())
-                Text("已从「\(report.fileName)」导入 \(report.importedCount) 笔账单。首页、搜索和统计已刷新。")
+                Text(L10n.localized("已从「\(report.fileName)」导入 \(report.importedCount) 笔账单。首页、搜索和统计已刷新。"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -766,11 +769,11 @@ struct ImportFlowView: View {
 
                 if report.invalidCount > 0 {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("\(report.invalidCount) 条异常记录未导入", systemImage: "exclamationmark.triangle")
+                        Label(L10n.localized("\(report.invalidCount) 条异常记录未导入"), systemImage: "exclamationmark.triangle")
                             .font(.subheadline.weight(.medium))
                             .foregroundStyle(.orange)
                         ForEach(Array(report.issues.prefix(5))) { issue in
-                            Text("第 \(issue.rowNumber) 条 · \(issue.kind)")
+                            Text(L10n.localized("第 \(issue.rowNumber) 条 · \(issue.kind)"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -803,9 +806,9 @@ struct ImportFlowView: View {
 
     private func resultRow(_ title: String, _ value: String) -> some View {
         HStack {
-            Text(title).foregroundStyle(.secondary)
+            Text(L10n.localized(title)).foregroundStyle(.secondary)
             Spacer()
-            Text(value).fontWeight(.semibold).monospacedDigit()
+            Text(L10n.localized(value)).fontWeight(.semibold).monospacedDigit()
         }
         .font(.subheadline)
         .padding(.vertical, 12)

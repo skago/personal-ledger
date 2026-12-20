@@ -321,7 +321,7 @@ struct RestoreConfirmSheet: View {
                     .accessibilityHidden(true)
                 Text("恢复完成")
                     .font(.title2.bold())
-                Text("已从备份恢复 \(result.summary)。首页、搜索、统计和管理页面已使用恢复后的数据。")
+                Text(L10n.localized("已从备份恢复 \(result.summary)。首页、搜索、统计和管理页面已使用恢复后的数据。"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

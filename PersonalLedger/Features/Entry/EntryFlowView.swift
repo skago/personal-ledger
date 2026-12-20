@@ -52,7 +52,7 @@ struct EntryFlowView: View {
 
     private var roots: [CategoryRecord] {
         categories.filter { $0.type == type && $0.parentId == nil && $0.isActive && !$0.isSystem }
-            .sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
+            .sorted { ($0.sortOrder, $0.displayName) < ($1.sortOrder, $1.displayName) }
     }
 
     private var currentFavorites: [CategoryRecord] {
@@ -79,16 +79,16 @@ struct EntryFlowView: View {
     }
 
     private var headerTypeTitle: String {
-        if let selectedRoot { return selectedRoot.name }
+        if let selectedRoot { return selectedRoot.displayName }
         return type.title
     }
 
     private var categoryPath: String {
         guard let selectedCategory else { return "" }
         if let parentId = selectedCategory.parentId, let parent = allCategoryById[parentId] {
-            return "\(parent.name) / \(selectedCategory.name)"
+            return "\(parent.displayName) / \(selectedCategory.displayName)"
         }
-        return selectedCategory.name
+        return selectedCategory.displayName
     }
 
     private var selectedTags: [TagRecord] {
@@ -214,10 +214,10 @@ struct EntryFlowView: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("quickEntry.categoryBack")
                     Spacer()
-                    Text(selectedRoot.name)
+                    Text(selectedRoot.displayName)
                         .font(.headline)
                 }
-                Text("选择「\(selectedRoot.name)」下的二级分类")
+                Text(L10n.localized("选择「\(selectedRoot.displayName)」下的二级分类"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -296,7 +296,7 @@ struct EntryFlowView: View {
                                     Image(systemName: LedgerSymbols.validName(category.icon, fallback: "tag.fill"))
                                         .font(.caption.weight(.semibold))
                                 }
-                                Text(category.name)
+                                Text(category.displayName)
                                     .font(.caption.weight(.medium))
                                     .lineLimit(1)
                             }
@@ -306,7 +306,7 @@ struct EntryFlowView: View {
                             .background(Color(hex: category.color).opacity(0.12), in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("常用分类 \(category.name)")
+                        .accessibilityLabel("常用分类 \(category.displayName)")
                         .accessibilityIdentifier("quickEntry.favorite.\(category.id)")
                     }
                 }
@@ -336,7 +336,7 @@ struct EntryFlowView: View {
                                     Image(systemName: LedgerSymbols.validName(category.icon, fallback: "tag.fill"))
                                         .font(.caption.weight(.semibold))
                                 }
-                                Text(category.name)
+                                Text(category.displayName)
                                     .font(.footnote.weight(.medium))
                                     .lineLimit(1)
                             }
@@ -346,7 +346,7 @@ struct EntryFlowView: View {
                             .background(Color(hex: category.color).opacity(0.12), in: Capsule())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("最近使用 \(category.name)")
+                        .accessibilityLabel("最近使用 \(category.displayName)")
                         .accessibilityIdentifier("quickEntry.recent.\(category.id)")
                     }
                 }
@@ -370,7 +370,9 @@ struct EntryFlowView: View {
                 Text("分类设置")
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
@@ -407,39 +409,57 @@ struct EntryFlowView: View {
                     }
                 }
                 .frame(width: 54, height: 54)
-                HStack(spacing: 2) {
-                    Text(category.name)
-                        .font(.footnote)
-                        .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.82)
+                VStack(spacing: 2) {
+                    HStack(spacing: 2) {
+                        Text(category.displayName)
+                            .font(.footnote)
+                            .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.72)
+                        if !children.isEmpty {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    // Keep the badge on its own line: translated labels such as
+                    // "Default" are wider than the one-character Chinese badge
+                    // and otherwise truncate or wrap the category name.
                     Text(L10n.localized(category.isBuiltInCategory ? "默认" : "新增"))
                         .font(.system(size: 9, weight: .medium))
                         .foregroundStyle(category.isBuiltInCategory ? Color.secondary : Color.accentColor)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                         .padding(.horizontal, 3)
                         .padding(.vertical, 1)
                         .background(
                             category.isBuiltInCategory ? Color.ledgerFill : Color.accentColor.opacity(0.12),
                             in: Capsule()
                         )
-                    if !children.isEmpty {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(.secondary)
-                    }
                 }
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(category.name)，\(category.isBuiltInCategory ? "默认分类" : "新增分类")，\(children.isEmpty ? (isSelected ? "已选" : "可直接选择") : "\(children.count) 个二级分类")")
+        .accessibilityLabel(categoryAccessibilityLabel(category, children: children, isSelected: isSelected))
         .accessibilityIdentifier("quickEntry.category.\(category.id)")
+    }
+
+    private func categoryAccessibilityLabel(_ category: CategoryRecord,
+                                             children: [CategoryRecord],
+                                             isSelected: Bool) -> String {
+        let kind = L10n.localized(category.isBuiltInCategory ? "默认分类" : "新增分类")
+        let state = children.isEmpty
+            ? L10n.localized(isSelected ? "已选" : "可直接选择")
+            : L10n.localized("\(children.count) 个二级分类")
+        return "\(category.displayName)，\(kind)，\(state)"
     }
 
     private func children(of root: CategoryRecord) -> [CategoryRecord] {
         categories.filter { $0.parentId == root.id }
-            .sorted { ($0.sortOrder, $0.name) < ($1.sortOrder, $1.name) }
+            .sorted { ($0.sortOrder, $0.displayName) < ($1.sortOrder, $1.displayName) }
     }
 
     private func activeChildren(of root: CategoryRecord) -> [CategoryRecord] {
@@ -506,7 +526,7 @@ struct EntryFlowView: View {
                     .frame(width: 40, height: 44)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(selectedCategory == nil ? "选择分类" : categoryPath)
+                    Text(L10n.localized(selectedCategory == nil ? "选择分类" : categoryPath))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
                     Text(selectedCategory == nil ? "点按选择分类" : "点按更换分类")
@@ -546,7 +566,7 @@ struct EntryFlowView: View {
                 .accessibilityLabel("交易货币 \(activeCurrency)")
                 .accessibilityIdentifier("quickEntry.currency")
                 if activeCurrency != baseCurrency {
-                    Text("1 \(activeCurrency) =")
+                    Text(L10n.localized("1 \(activeCurrency) ="))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextField("0", text: $exchangeRateText)

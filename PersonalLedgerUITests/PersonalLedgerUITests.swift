@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 
 final class PersonalLedgerUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -1687,6 +1688,86 @@ extension PersonalLedgerUITests {
 }
 
 extension PersonalLedgerUITests {
+    func testTraditionalChineseLanguageSwitchChangesPresetDisplayOnly() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+        let language = app.buttons["manage.language"]
+        scrollToHittable(language, app: app)
+        language.tap()
+        XCTAssertTrue(app.navigationBars["语言"].waitForExistence(timeout: 10))
+        app.buttons["language.zh-Hant"].tap()
+        XCTAssertTrue(app.tabBars.buttons["明細"].waitForExistence(timeout: 10))
+        let categories = app.buttons["manage.categories"]
+        scrollToHittable(categories, app: app)
+        categories.tap()
+        XCTAssertTrue(app.buttons["categories.add"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["餐飲"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["早餐"].exists)
+        // IDs, assignments and the stored canonical names are untouched; only
+        // the display switches back when the user chooses Simplified Chinese.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let languageAgain = app.buttons["manage.language"]
+        scrollToHittable(languageAgain, app: app)
+        languageAgain.tap()
+        XCTAssertTrue(app.buttons["language.zh-Hans"].waitForExistence(timeout: 10))
+        app.buttons["language.zh-Hans"].tap()
+        XCTAssertTrue(app.tabBars.buttons["明细"].waitForExistence(timeout: 10))
+    }
+
+    func testHelpFeedbackAndAboutExposeRealSupportPathsWithoutDeadEmail() {
+        let app = launch()
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openTab("我的", app: app)
+
+        let about = app.buttons["manage.about"]
+        scrollToHittable(about, app: app)
+        about.tap()
+        let privacy = app.buttons["about.privacy"]
+        XCTAssertTrue(privacy.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["about.source"].exists)
+        XCTAssertTrue(app.buttons["about.licenses"].exists)
+        XCTAssertTrue(app.buttons["about.supportPage"].exists)
+        app.buttons["about.licenses"].tap()
+        XCTAssertTrue(app.buttons["license.row.ledger"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["license.row.grdb"].exists)
+        XCTAssertTrue(app.buttons["license.row.zipfoundation"].exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(privacy.waitForExistence(timeout: 10))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let help = app.buttons["manage.help"]
+        scrollToHittable(help, app: app)
+        help.tap()
+        XCTAssertTrue(app.buttons["help.topic.first-entry"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["help.topic.duplicates"].exists)
+        XCTAssertTrue(app.buttons["help.topic.csv-columns"].exists)
+        let problem = app.buttons["help.feedback.problem"]
+        scrollToHittable(problem, app: app)
+        problem.tap()
+        let summary = app.descendants(matching: .any)["feedback.summary"]
+        XCTAssertTrue(summary.waitForExistence(timeout: 10))
+        summary.tap()
+        app.typeText("Support path check")
+        let details = app.descendants(matching: .any)["feedback.details"]
+        details.tap()
+        app.typeText("No email address should be offered")
+        XCTAssertTrue(app.buttons["feedback.keyboardDone"].waitForExistence(timeout: 5))
+        app.buttons["feedback.keyboardDone"].tap()
+        let preview = app.buttons["feedback.preview"]
+        scrollToHittable(preview, app: app)
+        preview.tap()
+        XCTAssertTrue(app.buttons["feedback.copy"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["feedback.emailNotConfigured"].exists)
+        XCTAssertFalse(app.buttons["feedback.email"].exists,
+                       "no fake support address or dead mail button before D-10 is supplied")
+        XCTAssertFalse(app.buttons["feedback.copyEmail"].exists)
+        app.buttons["feedback.copy"].tap()
+        let toast = app.staticTexts["root.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "已复制反馈内容")
+    }
+
     private func openAnalyticsCategoryStats(_ app: XCUIApplication) {
         let open = app.buttons["analytics.categoryStats.open"]
         XCTAssertTrue(open.waitForExistence(timeout: 10), "category statistics button should be visible")

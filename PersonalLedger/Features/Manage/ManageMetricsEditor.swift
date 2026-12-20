@@ -58,7 +58,7 @@ struct ManageMetricsEditor: View {
                     }
                 }
             } header: {
-                Text("已显示（\(selection.count)/\(ManageMetric.maximumSelectionCount)）")
+                Text(L10n.localized("已显示（\(selection.count)/\(ManageMetric.maximumSelectionCount)）"))
             } footer: {
                 Text("使用上/下箭头调整展示顺序。点按首页的指标即可进入对应的账单列表或管理页面。")
             }

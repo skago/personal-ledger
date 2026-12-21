@@ -1,8 +1,10 @@
 /*
- * Personal Ledger P4.0 — standalone interaction prototype.
+ * Personal Ledger P4.0.1 — single recommended prototype.
  *
- * Runs from file://. No network requests, no third-party libraries, no real
- * ledger data. All figures come from window.P4Model.
+ * Recommended design: the clear ledger structure of P4.0's direction A with
+ * the reading rhythm of direction B. No design-direction chooser; no themes.
+ * All money goes through one privacy policy. All report values and bill rows
+ * come from the same deterministic transaction list.
  */
 (function () {
   "use strict";
@@ -10,38 +12,32 @@
   const M = window.P4Model;
   const I = window.P4I18n;
 
-  const VALID_DIRECTIONS = ["a", "b"];
+  const VALID_SCREENS = ["entry-stats", "entry-me", "home", "bills", "share"];
   const VALID_LANGS = ["zh-Hans", "zh-Hant", "en"];
-  const VALID_SCENARIOS = ["complete", "unconverted", "sparse", "empty"];
-  const VALID_SCREENS = ["entry-stats", "entry-me", "home", "detail", "share"];
   const VALID_THEMES = ["light", "dark"];
   const VALID_TEXT = ["normal", "large"];
   const VALID_KINDS = ["month", "year"];
-  const VALID_SHARE_THEMES = ["paper", "pine", "ink"];
-  const VALID_DETAIL_TABS = ["changes", "places", "rhythm"];
+  const MASK = "••••";
 
   const state = {
-    direction: "a",
     scenario: "complete",
     lang: "zh-Hans",
     theme: "light",
     textSize: "normal",
-    screen: "entry-stats",
+    screen: "home",
     entryOrigin: "entry-stats",
     kind: "month",
     monthKey: "2026-11",
     year: 2025,
     hideAmounts: false,
-    detailTab: "changes",
-    sheet: null,
+    evidenceOpen: { main: false, streak: false },
+    billContext: null,
+    billSelectedKey: null,
+    billReturnScreen: "home",
+    returnScroll: 0,
     returnFocusKey: null,
     shareReturn: "home",
-    share: {
-      includeAmounts: false,
-      includeCategories: true,
-      includeBrand: false,
-      theme: "paper"
-    }
+    share: { includeAmounts: false, includeCategories: false, includeBrand: false }
   };
 
   const els = {};
@@ -73,85 +69,56 @@
     archive: '<rect x="3.5" y="5" width="17" height="4.5" rx="1.5"/><path d="M5.5 9.5V20h13V9.5M9.5 13.5h5"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
-    lock: '<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>',
-    close: '<path d="M6 6l12 12M18 6 6 18"/>'
+    globe2: '<circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'
   };
 
-  function qs(selector, root) {
-    return (root || document).querySelector(selector);
-  }
-
-  function qsa(selector, root) {
-    return Array.from((root || document).querySelectorAll(selector));
-  }
-
+  function qs(selector, root) { return (root || document).querySelector(selector); }
+  function qsa(selector, root) { return Array.from((root || document).querySelectorAll(selector)); }
   function icon(name, size) {
     const body = ICON_BODIES[name] || ICON_BODIES.info;
     const dim = size || 20;
     return '<svg class="icon" width="' + dim + '" height="' + dim + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + "</svg>";
   }
-
   function brandMark(size) {
     const dim = size || 22;
     return '<svg class="small-mark" width="' + dim + '" height="' + dim + '" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect x="2" y="2" width="32" height="32" rx="10" fill="currentColor"></rect><path d="M11 11.5h14M11 18h14M11 24.5h8" fill="none" stroke="var(--brand-ink, #fff)" stroke-width="2.2" stroke-linecap="round"></path><circle cx="25.2" cy="24.5" r="2.2" fill="var(--brand-ink, #fff)"></circle></svg>';
   }
-
-  function t(key, vars) {
-    return I.t(state.lang, key, vars);
-  }
-
-  function catName(id) {
-    return I.categoryName(state.lang, id);
-  }
-
-  function merchantName(id) {
-    return I.merchantName(state.lang, id);
-  }
-
-  function locale() {
-    return I.LOCALE_TAGS[state.lang] || "en-US";
-  }
-
-  function fmtCount(number) {
-    return new Intl.NumberFormat(locale()).format(number);
-  }
+  function t(key, vars) { return I.t(state.lang, key, vars); }
+  function catName(id) { return I.categoryName(state.lang, id); }
+  function merchantName(id) { return I.merchantName(state.lang, id); }
+  function locale() { return I.LOCALE_TAGS[state.lang] || "en-US"; }
+  function fmtCount(number) { return new Intl.NumberFormat(locale()).format(number); }
 
   const CURRENCY_DIGITS = { JPY: 0, KRW: 0 };
-  const MASK = "••••";
-
-  function fmtMoney(minor, currencyCode) {
+  function fmtMoneyRaw(minor, currencyCode) {
     const code = currencyCode || M.BASE_CURRENCY;
     const digits = Object.prototype.hasOwnProperty.call(CURRENCY_DIGITS, code) ? CURRENCY_DIGITS[code] : 2;
     const major = minor / Math.pow(10, digits);
     const formatter = new Intl.NumberFormat(locale(), {
-      style: "currency",
-      currency: code,
-      currencyDisplay: "narrowSymbol",
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
+      style: "currency", currency: code, currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: digits, maximumFractionDigits: digits
     });
-    const sign = major < 0 ? "−" : "";
-    return sign + formatter.format(Math.abs(major));
+    return (major < 0 ? "−" : "") + formatter.format(Math.abs(major));
   }
-
-  function fmtExpenseSigned(minor) {
-    return minor > 0 ? "−" + fmtMoney(minor) : fmtMoney(minor);
+  function visibility() {
+    if (state.screen === "share") return M.privacyPolicy("share", state.share);
+    return M.privacyPolicy(state.hideAmounts ? "reportHidden" : "report");
   }
-
-  function displayMoney(minor, hidden, currencyCode) {
-    return hidden ? MASK : fmtMoney(minor, currencyCode);
+  function money(minor, currencyCode) {
+    if (!visibility().amounts) return MASK;
+    return fmtMoneyRaw(minor, currencyCode);
   }
-
-  function displayDelta(minor, hidden, currencyCode) {
-    if (hidden) return MASK;
-    if (minor > 0) return "+" + fmtMoney(minor, currencyCode);
-    if (minor < 0) return "−" + fmtMoney(Math.abs(minor), currencyCode);
-    return fmtMoney(0, currencyCode);
+  function moneyDelta(minor, currencyCode) {
+    if (!visibility().amounts) return MASK;
+    if (minor > 0) return "+" + fmtMoneyRaw(minor, currencyCode);
+    if (minor < 0) return "−" + fmtMoneyRaw(Math.abs(minor), currencyCode);
+    return fmtMoneyRaw(0, currencyCode);
   }
-
-  function fmtPercent(value, signed) {
+  function percent(value, signed) {
     if (value === null || value === undefined) return "";
+    if (!visibility().percents) return MASK;
     let text = Math.abs(value).toFixed(1) + "%";
     if (signed) {
       if (value > 0) text = "+" + text;
@@ -161,25 +128,17 @@
     }
     return text;
   }
-
-  function pctOrMask(value, hidden, signed) {
-    if (hidden) return MASK;
-    return fmtPercent(value, signed);
-  }
-
-  function hiddenMoneyIf(hidden, minor, currencyCode) {
-    return hidden ? MASK : fmtMoney(minor, currencyCode);
+  function count(value) {
+    return visibility().counts ? fmtCount(value) : MASK;
   }
 
   function dateFromDS(ds) {
     const p = String(ds).split("-").map(Number);
     return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
   }
-
   function fmtDate(ds, options) {
     return new Intl.DateTimeFormat(locale(), Object.assign({ timeZone: "UTC" }, options)).format(dateFromDS(ds));
   }
-
   function formatPeriodTitle(kind, key) {
     if (kind === "month") {
       const p = M.parseMonthKey(key);
@@ -187,99 +146,113 @@
     }
     return new Intl.DateTimeFormat(locale(), { year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(Number(key), 0, 1)));
   }
-
   function formatMonthOnly(month) {
     return new Intl.DateTimeFormat(locale(), { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, month - 1, 1)));
   }
-
   function formatMonthShort(month) {
     return (I.MONTHS_SHORT[state.lang] || I.MONTHS_SHORT.en)[month - 1];
   }
-
-  function formatMonthDay(ds) {
-    return fmtDate(ds, { month: "short", day: "numeric" });
+  function formatMonthDay(ds) { return fmtDate(ds, { month: "short", day: "numeric" }); }
+  function formatFullDate(ds) { return fmtDate(ds, { month: "short", day: "numeric", year: "numeric" }); }
+  function formatDateRange(start, end) { return formatMonthDay(start) + " – " + formatMonthDay(end); }
+  function formatShortPeriod(kind, key) {
+    if (kind === "month") {
+      const p = M.parseMonthKey(key);
+      return formatMonthOnly(p.month);
+    }
+    return formatPeriodTitle("year", key);
   }
 
-  function formatFullDate(ds, includeYear) {
-    const options = { month: "short", day: "numeric" };
-    if (includeYear !== false) options.year = "numeric";
-    return fmtDate(ds, options);
+  function joinList(parts) {
+    if (parts.length <= 1) return parts.join("");
+    try {
+      return new Intl.ListFormat(locale(), { style: "short", type: "conjunction" }).format(parts);
+    } catch (error) {
+      return parts.join(state.lang === "en" ? ", " : "、");
+    }
+  }
+  function joinSentences(parts) {
+    const cleaned = parts.filter(Boolean);
+    return cleaned.join(state.lang === "en" ? " " : "");
   }
 
-  function formatDateRange(start, end) {
-    return formatMonthDay(start) + " – " + formatMonthDay(end);
-  }
+  function selectedKey() { return state.kind === "month" ? state.monthKey : String(state.year); }
+  function snapshotFor(kind, key) { return M.snapshot(state.scenario, kind, key); }
+  function currentSnapshot() { return snapshotFor(state.kind, selectedKey()); }
+  function defaultSnapshot() { return snapshotFor("month", M.getDefaultSelection(state.scenario).month); }
+  function defaultYearSnapshot() { return snapshotFor("year", String(M.getDefaultSelection(state.scenario).year)); }
 
-  function selectedKey() {
-    return state.kind === "month" ? state.monthKey : String(state.year);
-  }
-
-  function snapshotFor(kind, key) {
-    return M.snapshot(state.scenario, kind, key);
-  }
-
-  function currentSnapshot() {
-    return snapshotFor(state.kind, selectedKey());
-  }
-
-  function defaultSnapshots() {
-    const defaults = M.getDefaultSelection(state.scenario);
-    return {
-      month: snapshotFor("month", defaults.month),
-      year: snapshotFor("year", String(defaults.year))
-    };
-  }
-
-  function isValidMonthKey(value) {
-    if (typeof value !== "string" || !/^\d{4}-\d{2}$/.test(value)) return false;
-    const p = M.parseMonthKey(value);
-    if (!(p.month >= 1 && p.month <= 12)) return false;
-    return value >= M.PERIOD_MIN_MONTH && value <= M.PERIOD_MAX_MONTH;
-  }
-
-  function validYear(value) {
-    const n = Number(value);
-    return Number.isInteger(n) && n >= M.PERIOD_MIN_YEAR && n <= M.PERIOD_MAX_YEAR;
-  }
-
-  function oneOf(value, allowed, fallback) {
-    return allowed.indexOf(value) !== -1 ? value : fallback;
-  }
+  function oneOf(value, allowed, fallback) { return allowed.indexOf(value) !== -1 ? value : fallback; }
+  function validYear(value) { return M.validYear(value); }
 
   function readQueryState() {
     const p = new URLSearchParams(window.location.search);
-    const scenario = oneOf(p.get("scenario"), VALID_SCENARIOS, "complete");
-    const defaults = M.getDefaultSelection(scenario);
+    const scenario = oneOf(p.get("scenario"), M.SCENARIOS, "complete");
     const kind = oneOf(p.get("kind"), VALID_KINDS, "month");
-    const monthValue = isValidMonthKey(p.get("month")) ? p.get("month") : defaults.month;
-    const yearValue = validYear(p.get("year")) ? Number(p.get("year")) : defaults.year;
-    let screen = oneOf(p.get("screen"), VALID_SCREENS, "entry-stats");
-    let entryOrigin = oneOf(p.get("entryOrigin"), ["entry-stats", "entry-me"], screen === "entry-me" ? "entry-me" : "entry-stats");
-    if (screen === "entry-me") entryOrigin = "entry-me";
-    const shareReturn = oneOf(p.get("shareReturn"), ["home", "detail"], "home");
+    const defaults = M.getDefaultSelection(scenario);
+    let screen = oneOf(p.get("screen"), VALID_SCREENS, "home");
+    const entryOrigin = oneOf(p.get("entryOrigin"), ["entry-stats", "entry-me"], "entry-stats");
+    const shareReturn = "home";
     return {
-      direction: oneOf(p.get("direction"), VALID_DIRECTIONS, "a"),
-      scenario: scenario,
+      scenario,
       lang: oneOf(p.get("lang"), VALID_LANGS, "zh-Hans"),
       theme: oneOf(p.get("theme"), VALID_THEMES, "light"),
       textSize: oneOf(p.get("text"), VALID_TEXT, "normal"),
-      screen: screen,
-      entryOrigin: entryOrigin,
-      kind: kind,
-      monthKey: monthValue,
-      year: yearValue,
+      screen,
+      entryOrigin,
+      kind,
+      monthKey: M.isValidMonthKey(p.get("month")) ? p.get("month") : defaults.month,
+      year: validYear(p.get("year")) ? Number(p.get("year")) : defaults.year,
       hideAmounts: p.get("hidden") === "1",
-      detailTab: oneOf(p.get("detailTab"), VALID_DETAIL_TABS, "changes"),
-      sheet: null,
+      evidenceOpen: { main: p.get("evidence") === "main", streak: p.get("evidence") === "streak" },
+      billContext: null,
+      billSelectedKey: null,
+      billReturnScreen: "home",
+      returnScroll: 0,
       returnFocusKey: null,
-      shareReturn: shareReturn,
+      shareReturn,
       share: {
         includeAmounts: p.get("shareAmounts") === "1",
-        includeCategories: p.get("shareCategories") !== "0",
-        includeBrand: p.get("shareBrand") === "1",
-        theme: oneOf(p.get("shareTheme"), VALID_SHARE_THEMES, "paper")
+        includeCategories: p.get("shareCategories") === "1",
+        includeBrand: p.get("shareBrand") === "1"
       }
     };
+  }
+
+  function makeMainBillContext(snapshot, categoryId) {
+    if (!snapshot.comparison) return null;
+    return {
+      categoryId,
+      kind: snapshot.kind,
+      keys: [snapshot.key, snapshot.comparison.previousRange.key],
+      source: "main"
+    };
+  }
+
+  function makeStreakBillContext(snapshot, categoryId, initialKey) {
+    const streak = snapshot.streakInsight;
+    if (!streak || streak.status !== "reported" || streak.categoryId !== categoryId) return null;
+    return {
+      categoryId,
+      kind: "month",
+      keys: streak.months.slice(),
+      source: "streak",
+      initialKey: initialKey || streak.months[streak.months.length - 1]
+    };
+  }
+
+  function hydrateBillContextFromQuery(p) {
+    if (state.screen !== "bills") return;
+    const categoryId = p.get("category");
+    if (!categoryId) { state.screen = "home"; return; }
+    const snap = currentSnapshot();
+    const source = p.get("billSource") === "streak" ? "streak" : "main";
+    const ctx = source === "streak"
+      ? makeStreakBillContext(snap, categoryId, p.get("billKey"))
+      : makeMainBillContext(snap, categoryId);
+    if (!ctx) { state.screen = "home"; return; }
+    state.billContext = ctx;
+    state.billSelectedKey = oneOf(p.get("billKey"), ctx.keys, ctx.keys[0]);
   }
 
   function applyStateToDocument(snapshot) {
@@ -288,27 +261,23 @@
     document.documentElement.dataset.text = state.textSize;
     if (els.phoneScreen) {
       els.phoneScreen.dataset.theme = state.theme;
-      els.phoneScreen.dataset.direction = state.direction;
       const showTabs = state.screen === "entry-stats" || state.screen === "entry-me";
       els.phoneScreen.dataset.tabs = showTabs ? "true" : "false";
     }
-    if (els.appRoot) {
-      els.appRoot.className = "app-root dir-" + state.direction + (state.textSize === "large" ? " text-large" : "");
-    }
-    const title = screenDocumentTitle(snapshot);
-    document.title = "Personal Ledger · " + title;
+    if (els.appRoot) els.appRoot.className = "app-root" + (state.textSize === "large" ? " text-large" : "");
+    document.title = "Personal Ledger · " + screenDocumentTitle(snapshot);
   }
 
   function screenDocumentTitle(snapshot) {
     if (state.screen === "entry-stats") return t("analyticsTitle");
     if (state.screen === "entry-me") return t("meTitle");
     if (state.screen === "share") return t("shareTitle");
+    if (state.screen === "bills" && state.billContext) return t("billsTitle", { category: catName(state.billContext.categoryId) });
     return formatPeriodTitle(snapshot.kind, snapshot.key) + " · " + t(snapshot.kind === "month" ? "kickerMonth" : "kickerYear");
   }
 
   function updateURL() {
     const q = new URLSearchParams();
-    q.set("direction", state.direction);
     q.set("scenario", state.scenario);
     q.set("lang", state.lang);
     q.set("theme", state.theme);
@@ -319,37 +288,41 @@
     q.set("month", state.monthKey);
     q.set("year", String(state.year));
     if (state.hideAmounts) q.set("hidden", "1");
-    if (state.detailTab !== "changes") q.set("detailTab", state.detailTab);
+    if (state.evidenceOpen.main) q.set("evidence", "main");
+    else if (state.evidenceOpen.streak) q.set("evidence", "streak");
+    if (state.screen === "bills" && state.billContext) {
+      q.set("category", state.billContext.categoryId);
+      q.set("billSource", state.billContext.source);
+      q.set("billKey", state.billSelectedKey || state.billContext.keys[0]);
+    }
     if (state.screen === "share") {
       q.set("shareReturn", state.shareReturn);
       q.set("shareAmounts", state.share.includeAmounts ? "1" : "0");
       q.set("shareCategories", state.share.includeCategories ? "1" : "0");
       q.set("shareBrand", state.share.includeBrand ? "1" : "0");
-      q.set("shareTheme", state.share.theme);
     }
     try {
       window.history.replaceState(null, "", window.location.pathname + "?" + q.toString());
     } catch (error) {
-      // file:// browsers can restrict history modifications; deep links from the
-      // query still work when the page is opened with those parameters.
+      // file:// browsers may restrict history changes.
     }
   }
 
   function labScenarioLabel(scenario) {
-    return {
+    return ({
       complete: "完整数据 · 2024–2026",
       unconverted: "完整数据 + 未换算",
+      unconvertedOnly: "仅未换算 · 无计入数据",
       sparse: "数据不足 · 只有一笔",
       empty: "无账单"
-    }[scenario] || scenario;
+    })[scenario] || scenario;
   }
 
   function updateLab() {
-    const snapshot = state.screen === "entry-stats" || state.screen === "entry-me" ? null : currentSnapshot();
+    const snapshot = currentSnapshot();
     qsa("[data-lab]").forEach(function (button) {
       const key = button.dataset.lab;
       let active = false;
-      if (key === "direction") active = button.dataset.value === state.direction;
       if (key === "theme") active = button.dataset.value === state.theme;
       if (key === "text") active = button.dataset.value === state.textSize;
       button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -357,15 +330,15 @@
     });
     if (els.labScenario) els.labScenario.value = state.scenario;
     if (els.labLanguage) els.labLanguage.value = state.lang;
-    if (els.labReadDirection) els.labReadDirection.textContent = "方案 " + state.direction.toUpperCase();
     if (els.labReadPeriod) els.labReadPeriod.textContent = formatPeriodTitle(state.kind, selectedKey());
     if (els.labReadScenario) els.labReadScenario.textContent = labScenarioLabel(state.scenario);
+    if (els.labReadPrivacy) els.labReadPrivacy.textContent = state.hideAmounts ? "报告隐藏金额" : "正常查看";
     if (els.labReadState) {
       if (state.screen === "entry-stats") els.labReadState.textContent = "统计页入口";
       else if (state.screen === "entry-me") els.labReadState.textContent = "我的页入口";
-      else if (state.screen === "home") els.labReadState.textContent = "首页 · " + snapshot.state;
-      else if (state.screen === "detail") els.labReadState.textContent = "详情 · " + snapshot.state;
-      else els.labReadState.textContent = "分享预览";
+      else if (state.screen === "bills") els.labReadState.textContent = "相关账单 · " + catName(state.billContext.categoryId);
+      else if (state.screen === "share") els.labReadState.textContent = "分享预览 · P4.4 研究";
+      else els.labReadState.textContent = state.evidenceOpen.main || state.evidenceOpen.streak ? "首页 · 依据已展开" : "首页";
     }
   }
 
@@ -374,13 +347,10 @@
     els.toast.textContent = text;
     els.toast.classList.add("is-visible");
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function () {
-      els.toast.classList.remove("is-visible");
-    }, 2800);
+    toastTimer = window.setTimeout(function () { els.toast.classList.remove("is-visible"); }, 2800);
   }
 
   let initDone = false;
-
   function init() {
     if (initDone) return;
     initDone = true;
@@ -391,100 +361,35 @@
     els.toast = document.getElementById("toast");
     els.labScenario = document.getElementById("labScenario");
     els.labLanguage = document.getElementById("labLanguage");
-    els.labReadDirection = document.getElementById("labReadDirection");
     els.labReadPeriod = document.getElementById("labReadPeriod");
     els.labReadScenario = document.getElementById("labReadScenario");
+    els.labReadPrivacy = document.getElementById("labReadPrivacy");
     els.labReadState = document.getElementById("labReadState");
+    const query = new URLSearchParams(window.location.search);
     Object.assign(state, readQueryState());
+    hydrateBillContextFromQuery(query);
     bindEvents();
     commit({ focusHeading: false });
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 
-  // Exposed for local QA only. This is not used by the product design.
   window.P4_APP = {
     getState: function () { return JSON.parse(JSON.stringify(state)); },
     snapshot: function () { return currentSnapshot(); },
     commit: commit
   };
 
-  function allocateShares(rows) {
-    const out = {};
-    if (!rows || !rows.length) return out;
-    const total = rows.reduce(function (sum, row) { return sum + row.amountMinor; }, 0);
-    if (total <= 0) return out;
-    const exact = rows.map(function (row) { return (row.amountMinor * 1000) / total; });
-    const base = exact.map(function (value) { return Math.floor(value); });
-    let remainder = 1000 - base.reduce(function (sum, value) { return sum + value; }, 0);
-    const order = rows.map(function (row, index) {
-      return { index: index, fraction: exact[index] - base[index], amount: row.amountMinor };
-    }).sort(function (a, b) {
-      if (b.fraction !== a.fraction) return b.fraction - a.fraction;
-      return b.amount - a.amount;
-    });
-    let cursor = 0;
-    while (remainder > 0 && order.length > 0) {
-      base[order[cursor % order.length].index] += 1;
-      cursor += 1;
-      remainder -= 1;
-    }
-    rows.forEach(function (row, index) { out[row.id] = base[index]; });
-    return out;
-  }
-
-  function shareTenths(snapshot, categoryId) {
-    const shares = allocateShares(snapshot.categories);
-    return shares[categoryId] === undefined ? 0 : shares[categoryId];
-  }
-
-  function formatShareTenths(tenths) {
-    return (tenths / 10).toFixed(1) + "%";
-  }
-
-  function comparisonText(snapshot, hidden) {
-    const c = snapshot.comparison;
-    if (!c) return "";
-    const textKey = snapshot.kind === "month"
-      ? (c.expenseDeltaMinor > 0 ? "compareUpMonth" : c.expenseDeltaMinor < 0 ? "compareDownMonth" : "compareFlatMonth")
-      : (c.expenseDeltaMinor > 0 ? "compareUpYear" : c.expenseDeltaMinor < 0 ? "compareDownYear" : "compareFlatYear");
-    if (c.expenseDeltaMinor === 0) {
-      return '<p class="comparison comparison-flat">' + t(textKey) + "</p>";
-    }
-    const directionClass = c.expenseDeltaMinor > 0 ? "comparison-up" : "comparison-down";
-    let text = t(textKey, { amount: displayMoney(Math.abs(c.expenseDeltaMinor), hidden) });
-    if (c.hasComparableExpense && c.expensePercent !== null) {
-      text += " · " + pctOrMask(c.expensePercent, hidden, true);
-    }
-    const symbol = c.expenseDeltaMinor > 0 ? "↑" : "↓";
-    return '<p class="comparison ' + directionClass + '"><span aria-hidden="true">' + symbol + "</span> " + text + "</p>";
+  function iconButton(action, iconName, label, focusKey, pressed) {
+    return '<button type="button" class="icon-button' + (pressed ? " is-pressed" : "") + '" data-action="' + action + '" data-focus-key="' + focusKey + '"' +
+      (pressed === undefined ? "" : ' aria-pressed="' + (pressed ? "true" : "false") + '"') +
+      ' aria-label="' + label + '">' + icon(iconName, 21) + "</button>";
   }
 
   function statusPill(snapshot) {
-    const text = snapshot.isComplete
-      ? t("statusComplete")
-      : t("statusThrough", { date: formatMonthDay(snapshot.asOf) });
+    const text = snapshot.isComplete ? t("statusComplete") : t("statusThrough", { date: formatMonthDay(snapshot.asOf) });
     return '<span class="status-pill' + (snapshot.isComplete ? "" : " status-pill-open") + '">' + text + "</span>";
-  }
-
-  function previousKeyFor(kind, key) {
-    return kind === "month" ? M.shiftMonthKey(key, -1) : String(Number(key) - 1);
-  }
-
-  function nextKeyFor(kind, key) {
-    return kind === "month" ? M.shiftMonthKey(key, 1) : String(Number(key) + 1);
-  }
-
-  function canGoPrevious(kind, key) {
-    return kind === "month" ? key > M.PERIOD_MIN_MONTH : Number(key) > M.PERIOD_MIN_YEAR;
-  }
-
-  function canGoNext(kind, key) {
-    return kind === "month" ? key < M.PERIOD_MAX_MONTH : Number(key) < M.PERIOD_MAX_YEAR;
   }
 
   function kindSwitchHTML() {
@@ -497,45 +402,48 @@
     );
   }
 
+  function previousKeyFor(kind, key) {
+    return kind === "month" ? M.shiftMonthKey(key, -1) : String(Number(key) - 1);
+  }
+  function nextKeyFor(kind, key) {
+    return kind === "month" ? M.shiftMonthKey(key, 1) : String(Number(key) + 1);
+  }
+  function canGoPrevious(kind, key) {
+    return kind === "month" ? key > M.PERIOD_MIN_MONTH : Number(key) > M.PERIOD_MIN_YEAR;
+  }
+  function canGoNext(kind, key) {
+    return kind === "month" ? key < M.PERIOD_MAX_MONTH : Number(key) < M.PERIOD_MAX_YEAR;
+  }
+
   function reportTopbar(snapshot) {
     const shareButton = snapshot.state === "ready"
-      ? '<button type="button" class="icon-button" data-action="open-share" data-focus-key="open-share" aria-label="' + t("share") + '">' + icon("share", 21) + "</button>"
+      ? iconButton("open-share", "share", t("shareResearch"), "open-share")
       : "";
     return (
       '<header class="report-top">' +
-      '<button type="button" class="icon-button" data-action="back" data-focus-key="back" aria-label="' + t("back") + '">' + icon("chevronLeft", 23) + "</button>" +
+      iconButton("back", "chevronLeft", t("back"), "back") +
       '<div class="top-actions">' +
-      '<button type="button" class="icon-button' + (state.hideAmounts ? " is-pressed" : "") + '" data-action="toggle-amounts" data-focus-key="toggle-amounts" aria-pressed="' + (state.hideAmounts ? "true" : "false") + '" aria-label="' + t(state.hideAmounts ? "showAmounts" : "hideAmounts") + '">' + icon(state.hideAmounts ? "eyeOff" : "eye", 21) + "</button>" +
+      iconButton("toggle-amounts", state.hideAmounts ? "eyeOff" : "eye", t(state.hideAmounts ? "showAmounts" : "hideAmounts"), "toggle-amounts", state.hideAmounts) +
       shareButton +
-      "</div>" +
-      "</header>"
+      "</div></header>"
     );
   }
 
-  function reportHeaderHTML(snapshot, detail) {
+  function reportHeaderHTML(snapshot) {
     const kind = snapshot.kind;
     const key = snapshot.key;
     const hasPrev = canGoPrevious(kind, key);
     const hasNext = canGoNext(kind, key);
-    const prevKey = previousKeyFor(kind, key);
-    const nextKey = nextKeyFor(kind, key);
-    const prevLabel = hasPrev ? t("previousNamed", { period: formatPeriodTitle(kind, prevKey) }) : t("noEarlier");
-    const nextLabel = hasNext ? t("nextNamed", { period: formatPeriodTitle(kind, nextKey) }) : t("noLater");
-    const kicker = detail
-      ? t(kind === "month" ? "kickerMonthDetail" : "kickerYearDetail")
-      : t(kind === "month" ? "kickerMonth" : "kickerYear");
-    const coverNote = state.direction === "b" && !detail
-      ? '<p class="b-cover-note">' + t("bCoverNote") + "</p>"
-      : "";
+    const prevLabel = hasPrev ? t("previousNamed", { period: formatPeriodTitle(kind, previousKeyFor(kind, key)) }) : t("noEarlier");
+    const nextLabel = hasNext ? t("nextNamed", { period: formatPeriodTitle(kind, nextKeyFor(kind, key)) }) : t("noLater");
     return (
-      '<header class="report-head' + (detail ? " is-detail" : "") + (state.direction === "b" && !detail ? " b-cover-head" : "") + '">' +
-      '<p class="eyebrow">' + kicker + "</p>" +
+      '<header class="report-head">' +
+      '<p class="eyebrow">' + t(kind === "month" ? "kickerMonth" : "kickerYear") + "</p>" +
       '<div class="period-nav-row">' +
       '<button type="button" class="period-arrow" data-action="prev" data-focus-key="prev" ' + (hasPrev ? "" : "disabled") + ' aria-label="' + prevLabel + '">' + icon("chevronLeft", 22) + "</button>" +
       '<h1 class="period-title" tabindex="-1" data-focus-heading>' + formatPeriodTitle(kind, key) + "</h1>" +
       '<button type="button" class="period-arrow" data-action="next" data-focus-key="next" ' + (hasNext ? "" : "disabled") + ' aria-label="' + nextLabel + '">' + icon("chevronRight", 22) + "</button>" +
       "</div>" +
-      coverNote +
       '<div class="report-controls">' + kindSwitchHTML() + statusPill(snapshot) + "</div>" +
       "</header>"
     );
@@ -553,15 +461,11 @@
   function periodNoticesHTML(snapshot) {
     let html = "";
     if (!snapshot.isComplete) {
-      html += noticeHTML(
-        "warn",
-        t(snapshot.kind === "month" ? "incompleteMonthTitle" : "incompleteYearTitle", { date: formatMonthDay(snapshot.asOf) }),
-        t(snapshot.kind === "month" ? "incompleteMonthBody" : "incompleteYearBody")
-      );
+      html += noticeHTML("warn", t(snapshot.kind === "month" ? "incompleteMonthTitle" : "incompleteYearTitle", { date: formatMonthDay(snapshot.asOf) }), t(snapshot.kind === "month" ? "incompleteMonthBody" : "incompleteYearBody"));
     } else if (snapshot.comparisonReason === "previousNoRecords") {
-      html += noticeHTML("info", t("previousLabel"), t("noPrevious"));
+      html += noticeHTML("info", t("noInsightTitle"), t("noPrevious"));
     } else if (snapshot.comparisonReason === "insufficientHistory") {
-      html += noticeHTML("info", t("previousLabel"), t("insufficientHistory", { date: formatFullDate(snapshot.ledgerEarliest) }));
+      html += noticeHTML("info", t("noInsightTitle"), t("insufficientHistory", { date: formatFullDate(snapshot.ledgerEarliest) }));
     }
     if (state.hideAmounts) {
       html += '<p class="privacy-banner">' + icon("eyeOff", 16) + "<span>" + t("amountsHiddenBanner") + "</span></p>";
@@ -569,353 +473,25 @@
     return html;
   }
 
-  function comparisonForInsightText(delta, hidden) {
-    if (delta > 0) return t("insightChangeTotalUp", { amount: displayMoney(Math.abs(delta), hidden) });
-    if (delta < 0) return t("insightChangeTotalDown", { amount: displayMoney(Math.abs(delta), hidden) });
-    return t("insightChangeTotalFlat");
-  }
-
-  function titleWithPercent(text, pct, hidden) {
-    if (pct === null || pct === undefined) return text;
-    return text + " · " + pctOrMask(pct, hidden, true);
-  }
-
-  function insightView(insight, snapshot) {
-    const hidden = state.hideAmounts;
-    const kickerFor = function (kind) {
-      if (kind === "structure") return t("sectionStructure");
-      if (kind === "rhythm") return t("sectionRhythm");
-      if (kind === "months") return t("sectionMonths");
-      return t("newestMonthKicker");
-    };
-
-    if (insight.id === "month.change") {
-      const dec = insight.topDecrease;
-      const inc = insight.topIncrease;
-      let title;
-      if (dec) {
-        title = titleWithPercent(
-          t("insightChangeDownTitle", { category: catName(dec.category), amount: displayMoney(Math.abs(dec.deltaMinor), hidden) }),
-          dec.percent,
-          hidden
-        );
-      } else if (inc) {
-        title = titleWithPercent(
-          t("insightChangeUpTitle", { category: catName(inc.category), amount: displayMoney(Math.abs(inc.deltaMinor), hidden) }),
-          inc.percent,
-          hidden
-        );
-      } else {
-        return null;
-      }
-      const totalChange = comparisonForInsightText(insight.totalDeltaMinor, hidden);
-      let body;
-      if (dec && inc) {
-        body = t("insightChangeBothBody", { category: catName(inc.category), amount: displayMoney(Math.abs(inc.deltaMinor), hidden), totalChange: totalChange });
-      } else {
-        body = t("insightChangeNoOtherBody", { totalChange: totalChange });
-      }
-      return { kicker: kickerFor("change"), title: title, body: body };
-    }
-
-    if (insight.id === "topCategory") {
-      const tenths = shareTenths(snapshot, insight.category);
-      return {
-        kicker: kickerFor("structure"),
-        title: t("insightTopTitle", { category: catName(insight.category) }),
-        body: t("insightTopBody", { share: formatShareTenths(tenths) })
-      };
-    }
-
-    if (insight.id === "streak") {
-      const entry = insight.entries[0];
-      const start = formatPeriodTitle("month", entry.months[0]);
-      const end = formatPeriodTitle("month", entry.months[entry.months.length - 1]);
-      return {
-        kicker: kickerFor("rhythm"),
-        title: t("insightStreakTitle", { category: catName(entry.category), count: entry.values.length - 1 }),
-        body: t("insightStreakBody", { start: start, end: end })
-      };
-    }
-
-    if (insight.id === "frequency") {
-      const titleKey = insight.delta > 0 ? "insightFreqUpTitle" : insight.delta < 0 ? "insightFreqDownTitle" : "insightFreqFlatTitle";
-      return {
-        kicker: kickerFor("rhythm"),
-        title: t(titleKey, { count: fmtCount(Math.abs(insight.delta)) }),
-        body: t("insightFreqBody", { current: fmtCount(insight.currentCount), previous: fmtCount(insight.previousCount) })
-      };
-    }
-
-    if (insight.id === "year.change") {
-      const target = insight.totalDeltaMinor >= 0 ? insight.topIncrease : insight.topDecrease;
-      if (!target) return null;
-      const isUp = insight.totalDeltaMinor >= 0;
-      const title = t(isUp ? "insightYearUpTitle" : "insightYearDownTitle", { category: catName(target.category) });
-      const body = t(isUp ? "insightYearUpBody" : "insightYearDownBody", {
-        amount: displayMoney(Math.abs(insight.totalDeltaMinor), hidden),
-        percent: insight.totalPercent === null ? "—" : pctOrMask(insight.totalPercent, hidden, true),
-        category: catName(target.category),
-        categoryAmount: displayMoney(Math.abs(target.deltaMinor), hidden)
-      });
-      return { kicker: kickerFor("change"), title: title, body: body };
-    }
-
-    if (insight.id === "year.months") {
-      const high = insight.highest;
-      const low = insight.lowest;
-      return {
-        kicker: kickerFor("months"),
-        title: t("insightYearExtremesTitle", { high: formatMonthOnly(high.month) }),
-        body: t("insightYearExtremesMoney", {
-          highAmount: displayMoney(high.expenseMinor, hidden),
-          lowAmount: displayMoney(low.expenseMinor, hidden)
-        })
-      };
-    }
-
-    if (insight.id === "year.recordPeak") {
-      const peak = insight.month;
-      return {
-        kicker: kickerFor("rhythm"),
-        title: t("insightYearPeakTitle", { month: formatMonthOnly(peak.month) }),
-        body: t("insightYearPeakBody", { totalDays: fmtCount(snapshot.recordDayCount), month: formatMonthOnly(peak.month), days: fmtCount(peak.recordDays) })
-      };
-    }
-
-    return null;
-  }
-
-  function primaryInsight(snapshot) {
-    const priorities = snapshot.kind === "month"
-      ? ["month.change", "topCategory"]
-      : ["year.change", "topCategory"];
-    for (let i = 0; i < priorities.length; i += 1) {
-      const item = snapshot.insights.find(function (insight) { return insight.id === priorities[i]; });
-      if (item) return item;
-    }
-    return null;
-  }
-
-  function secondaryInsights(snapshot, primary) {
-    const excluded = primary ? primary.id : "";
-    const priority = snapshot.kind === "month"
-      ? ["streak", "topCategory", "frequency"]
-      : ["year.months", "year.recordPeak", "topCategory"];
-    const result = [];
-    priority.forEach(function (id) {
-      if (id === excluded) return;
-      const item = snapshot.insights.find(function (insight) { return insight.id === id; });
-      if (item) result.push(item);
-    });
-    return result.slice(0, 2);
-  }
-
   function summaryStripHTML(snapshot, includeExpense) {
-    const hidden = state.hideAmounts;
     const totals = snapshot.totals;
     const expenseBlock = includeExpense
-      ? '<div><span>' + t("summaryExpense") + "</span><strong>" + (hidden ? MASK : fmtExpenseSigned(totals.expenseMinor)) + "</strong></div>"
+      ? '<div><span>' + t("summaryExpense") + "</span><strong>" + (totals.expenseMinor > 0 ? "−" : "") + money(totals.expenseMinor) + "</strong></div>"
       : "";
     return (
       '<div class="summary-strip">' +
-      '<div><span>' + t("summaryIncome") + "</span><strong>" + displayMoney(totals.incomeMinor, hidden) + "</strong></div>" +
+      '<div><span>' + t("summaryIncome") + "</span><strong>" + money(totals.incomeMinor) + "</strong></div>" +
       expenseBlock +
-      '<div><span>' + t("summaryNet") + "</span><strong" + (totals.netMinor < 0 ? ' class="negative"' : "") + ">" + displayMoney(totals.netMinor, hidden) + "</strong></div>" +
+      '<div><span>' + t("summaryNet") + "</span><strong" + (totals.netMinor < 0 ? ' class="negative"' : "") + ">" + money(totals.netMinor) + "</strong></div>" +
       "</div>"
     );
-  }
-
-  function heroSummaryHTML(snapshot) {
-    const hidden = state.hideAmounts;
-    const totals = snapshot.totals;
-    return (
-      '<section class="hero-block">' +
-      '<div class="hero-topline"><span class="eyebrow">' + t("expenseLabel") + '</span><span class="base-currency">' + t("currencyLabel", { currency: snapshot.baseCurrency }) + "</span></div>" +
-      '<p class="hero-amount' + (hidden ? " is-masked" : "") + '" data-amount-hidden="' + (hidden ? "true" : "false") + '">' + displayMoney(totals.expenseMinor, hidden) + "</p>" +
-      comparisonText(snapshot, hidden) +
-      '<div class="summary-two">' +
-      '<div><span>' + t("incomeLabel") + "</span><strong>" + displayMoney(totals.incomeMinor, hidden) + "</strong></div>" +
-      '<div><span>' + t("netLabel") + "</span><strong" + (totals.netMinor < 0 ? ' class="negative"' : "") + ">" + displayMoney(totals.netMinor, hidden) + "</strong></div>" +
-      "</div>" +
-      '<p class="hero-meta">' + t("includedCountLine", { count: fmtCount(totals.expenseCount), days: fmtCount(snapshot.recordDayCount) }) + "</p>" +
-      "</section>"
-    );
-  }
-
-  function storyHTML(insight, snapshot, variant) {
-    if (!insight) return "";
-    const view = insightView(insight, snapshot);
-    if (!view) return "";
-    return (
-      '<article class="story-block' + (variant ? " " + variant : "") + '">' +
-      '<div class="story-head"><span class="story-kicker">' + view.kicker + "</span>" +
-      '<button type="button" class="text-button small" data-action="open-evidence" data-focus-key="view-evidence">' + t("viewEvidence") + "</button></div>" +
-      '<h2 class="story-title">' + view.title + "</h2>" +
-      '<p class="story-body">' + view.body + "</p>" +
-      "</article>"
-    );
-  }
-
-  function cuesHTML(snapshot, primary) {
-    const items = secondaryInsights(snapshot, primary);
-    if (!items.length) return "";
-    let html = '<ul class="cue-list">';
-    items.forEach(function (insight, index) {
-      const view = insightView(insight, snapshot);
-      if (!view) return;
-      html += (
-        '<li class="cue-item">' +
-        '<span class="cue-number" aria-hidden="true">0' + (index + 1) + "</span>" +
-        '<div><p class="cue-kicker">' + view.kicker + '</p><h3 class="cue-title">' + view.title + "</h3><p class=\"cue-body\">" + view.body + "</p></div>" +
-        "</li>"
-      );
-    });
-    html += "</ul>";
-    return html;
-  }
-
-  function yearChartHTML(snapshot, detail) {
-    const monthly = snapshot.monthly;
-    if (!monthly || monthly.length !== 12) return "";
-    const hidden = state.hideAmounts;
-    const max = Math.max(1, Math.max.apply(null, monthly.map(function (month) { return Math.max(month.incomeMinor, month.expenseMinor); }))) * 1.08;
-    const base = 119;
-    const top = 14;
-    const chartHeight = 99;
-    const plotLeft = 30;
-    const group = (328 - plotLeft) / 12;
-    let svg = '<svg class="year-chart-svg" viewBox="0 0 328 152" role="img" aria-label="' + t("chartFigLabel") + '" aria-describedby="year-chart-caption">';
-    svg += '<g aria-hidden="true">';
-    for (let grid = 0; grid < 3; grid += 1) {
-      const y = base - (chartHeight * grid) / 2;
-      svg += '<line x1="' + plotLeft + '" y1="' + y.toFixed(1) + '" x2="326" y2="' + y.toFixed(1) + '" class="chart-grid-line"></line>';
-    }
-    monthly.forEach(function (monthData, index) {
-      const x = plotLeft + index * group + group / 2;
-      const label = formatMonthShort(monthData.month);
-      if (!monthData.hasAny) {
-        svg += '<line x1="' + (x - 5).toFixed(1) + '" y1="' + base + '" x2="' + (x + 5).toFixed(1) + '" y2="' + base + '" class="chart-no-record"></line>';
-      } else {
-        const incomeHeight = Math.max(1, (monthData.incomeMinor / max) * chartHeight);
-        const expenseHeight = Math.max(1, (monthData.expenseMinor / max) * chartHeight);
-        svg += '<rect x="' + (x - 9).toFixed(1) + '" y="' + (base - incomeHeight).toFixed(1) + '" width="7.5" height="' + incomeHeight.toFixed(1) + '" rx="1.6" class="chart-bar-income"></rect>';
-        svg += '<rect x="' + (x + 1.5).toFixed(1) + '" y="' + (base - expenseHeight).toFixed(1) + '" width="7.5" height="' + expenseHeight.toFixed(1) + '" rx="1.6" class="chart-bar-expense"></rect>';
-      }
-      svg += '<text x="' + x.toFixed(1) + '" y="146" text-anchor="middle" class="chart-month-label">' + label + "</text>";
-    });
-    if (detail && !hidden) {
-      svg += '<text x="3" y="' + (base - chartHeight + 4).toFixed(1) + '" class="chart-scale-label">' + fmtMoney(Math.round(max), snapshot.baseCurrency) + "</text>";
-      svg += '<text x="3" y="' + (base - 2) + '" class="chart-scale-label">' + fmtMoney(0, snapshot.baseCurrency) + "</text>";
-    }
-    svg += "</g></svg>";
-
-    const caption = snapshot.isComplete
-      ? t("chartCaption")
-      : t("chartCaptionIncomplete", { date: formatMonthDay(snapshot.asOf) });
-    const tableRows = monthly.map(function (monthData) {
-      const monthLabel = formatPeriodTitle("month", monthData.key);
-      let incomeText;
-      let expenseText;
-      if (!monthData.hasAny) {
-        incomeText = t("chartTableNoRecord");
-        expenseText = t("chartTableNoRecord");
-      } else if (hidden) {
-        incomeText = MASK;
-        expenseText = MASK;
-      } else {
-        incomeText = fmtMoney(monthData.incomeMinor, snapshot.baseCurrency);
-        expenseText = fmtMoney(monthData.expenseMinor, snapshot.baseCurrency);
-      }
-      return "<tr><th scope=\"row\">" + monthLabel + "</th><td>" + incomeText + "</td><td>" + expenseText + "</td></tr>";
-    }).join("");
-    return (
-      '<figure class="year-chart' + (detail ? " is-detail" : "") + '">' +
-      '<div class="chart-legend"><span><i class="legend-swatch income"></i>' + t("incomeLabel") + '</span><span><i class="legend-swatch expense"></i>' + t("expenseLabel") + "</span></div>" +
-      svg +
-      '<figcaption id="year-chart-caption">' + caption + "</figcaption>" +
-      '<details class="chart-table"><summary>' + t("chartTableCaption") + "</summary>" +
-      '<table><thead><tr><th scope="col">' + t("chartTableMonth") + '</th><th scope="col">' + t("chartTableIncome") + '</th><th scope="col">' + t("chartTableExpense") + "</th></tr></thead><tbody>" + tableRows + "</tbody></table></details>" +
-      "</figure>"
-    );
-  }
-
-  function categoryRowIcon(categoryId) {
-    const meta = M.CATEGORY_META[categoryId] || { icon: "info", color: "#8C8580" };
-    return '<span class="category-icon" style="--cat-color:' + meta.color + ";--cat-bg:" + meta.color + '22" aria-hidden="true">' + icon(meta.icon, 19) + "</span>";
-  }
-
-  function categoryStructureHTML(snapshot) {
-    if (!snapshot.categories.length) {
-      return '<p class="section-note">' + t(snapshot.totals.expenseMinor === 0 ? "noExpenseStructure" : "noExpenseStructure") + "</p>";
-    }
-    const shares = allocateShares(snapshot.categories);
-    const hidden = state.hideAmounts;
-    let rows = "";
-    snapshot.categories.forEach(function (row) {
-      const tenths = shares[row.id] || 0;
-      rows += (
-        '<li class="category-row" data-category="' + row.id + '">' +
-        categoryRowIcon(row.id) +
-        '<div class="category-main">' +
-        '<div class="category-heading"><span class="category-name">' + catName(row.id) + '</span><span class="category-share">' + formatShareTenths(tenths) + "</span></div>" +
-        '<div class="category-track" aria-hidden="true"><span style="width:' + (tenths / 10).toFixed(1) + '%"></span></div>' +
-        '<div class="category-amount">' + displayMoney(row.amountMinor, hidden) + "</div>" +
-        "</div>" +
-        "</li>"
-      );
-    });
-    return '<ul class="category-list">' + rows + "</ul>";
-  }
-
-  function changeListHTML(snapshot) {
-    const c = snapshot.comparison;
-    if (!c) return "";
-    const changes = c.categoryChanges.filter(function (change) { return change.deltaMinor !== 0; }).slice(0, 4);
-    if (!changes.length) return '<p class="section-note">' + t("noChanges") + "</p>";
-    const hidden = state.hideAmounts;
-    let rows = "";
-    changes.forEach(function (change) {
-      let detail;
-      if (change.kind === "new") {
-        detail = t("changeNew") + " · " + displayMoney(change.currentMinor, hidden);
-      } else if (change.kind === "notRecorded") {
-        detail = t("changeNotRecorded") + " · " + displayMoney(change.previousMinor, hidden);
-      } else {
-        detail = displayMoney(change.previousMinor, hidden) + " → " + displayMoney(change.currentMinor, hidden);
-        if (change.percent !== null) detail += " · " + pctOrMask(change.percent, hidden, true);
-      }
-      rows += (
-        '<li class="change-row">' +
-        categoryRowIcon(change.category) +
-        '<div class="change-main">' +
-        '<div class="change-heading"><span class="change-name">' + catName(change.category) + '</span><span class="change-delta ' + (change.deltaMinor > 0 ? "is-up" : "is-down") + '">' + displayDelta(change.deltaMinor, hidden) + "</span></div>" +
-        '<p class="change-detail">' + detail + "</p>" +
-        "</div></li>"
-      );
-    });
-    return '<ul class="change-list">' + rows + "</ul>";
-  }
-
-  function factsGridHTML(snapshot) {
-    const hidden = state.hideAmounts;
-    const totals = snapshot.totals;
-    let html = '<div class="facts-grid">';
-    html += '<div class="fact-cell"><span>' + t("recordDaysLabel") + '</span><strong>' + fmtCount(snapshot.recordDayCount) + " " + t("daysUnit") + "</strong></div>";
-    html += '<div class="fact-cell"><span>' + t("expenseCountLabel") + '</span><strong>' + fmtCount(totals.expenseCount) + " " + t("recordsUnit") + "</strong></div>";
-    html += '<div class="fact-cell"><span>' + t("incomeCountLabel") + '</span><strong>' + fmtCount(totals.incomeCount) + " " + t("recordsUnit") + "</strong></div>";
-    if (snapshot.maxExpense) {
-      html += '<div class="fact-cell"><span>' + t("maxExpenseLabel") + "</span><strong>" + displayMoney(snapshot.maxExpense.amountMinor, hidden) + "</strong><p>" + catName(snapshot.maxExpense.category) + " · " + formatMonthDay(snapshot.maxExpense.date) + "</p></div>";
-    }
-    html += "</div>";
-    return html;
   }
 
   function unconvertedHTML(snapshot) {
     if (!snapshot.unconverted.length) return "";
     let items = "";
     snapshot.unconverted.forEach(function (row) {
-      items += "<li><span>" + t(row.type === "income" ? "typeIncome" : "typeExpense") + "</span><strong>" + fmtMoney(row.amountMinor, row.currency) + "</strong><small>" + row.currency + " · " + fmtCount(row.count) + " " + t("recordsUnit") + "</small></li>";
+      items += "<li><span>" + t(row.type === "income" ? "typeIncome" : "typeExpense") + "</span><strong>" + money(row.amountMinor, row.currency) + "</strong><small>" + row.currency + " · " + count(row.count) + " " + t("recordsUnit") + "</small></li>";
     });
     return (
       '<section class="unconverted-block" aria-labelledby="unconvertedTitle">' +
@@ -936,17 +512,21 @@
     );
   }
 
+  function categoryRowIcon(categoryId) {
+    const meta = M.CATEGORY_META[categoryId] || { icon: "info", color: "#8C8580" };
+    return '<span class="category-icon" style="--cat-color:' + meta.color + ";--cat-bg:" + meta.color + '22" aria-hidden="true">' + icon(meta.icon, 19) + "</span>";
+  }
+
   function stateBlockHTML(snapshot) {
     const kindKey = snapshot.kind;
     if (snapshot.state === "empty") {
       return (
         '<section class="state-block empty-state">' +
         emptyGlyph() +
-        '<h2>' + t(kindKey === "month" ? "emptyMonthTitle" : "emptyYearTitle") + "</h2>" +
+        "<h2>" + t(kindKey === "month" ? "emptyMonthTitle" : "emptyYearTitle") + "</h2>" +
         '<p class="state-copy">' + t("emptyBody") + "</p>" +
         '<button type="button" class="btn-primary" data-action="prototype-only" data-focus-key="empty-add">' + t("emptyAction") + "</button>" +
-        '<p class="state-note">' + t("emptyNote") + "</p>" +
-        "</section>"
+        '<p class="state-note">' + t("emptyNote") + "</p></section>"
       );
     }
     if (snapshot.state === "unconvertedOnly") {
@@ -954,22 +534,22 @@
         '<section class="state-block">' +
         '<span class="state-symbol">' + icon("globe", 27) + "</span>" +
         "<h2>" + t("unconvertedOnlyTitle") + "</h2>" +
-        '<p class="state-copy">' + t("unconvertedOnlyBody", { count: fmtCount(snapshot.totals.unconvertedCount) }) + "</p>" +
+        '<p class="state-copy">' + t("unconvertedOnlyBody", { count: count(snapshot.totals.unconvertedCount) }) + "</p>" +
         unconvertedHTML(snapshot) +
-        '<button type="button" class="btn-primary" data-action="prototype-only" data-focus-key="unconverted-action">' + t("unconvertedOnlyAction") + "</button>" +
         "</section>"
       );
     }
     if (snapshot.state === "single") {
-      const only = snapshot.maxExpense || { amountMinor: snapshot.totals.expenseMinor, category: snapshot.categories[0] ? snapshot.categories[0].id : "", date: snapshot.effectiveEnd };
+      const only = snapshot.maxExpense;
+      const singleFact = only
+        ? '<div class="single-fact">' + categoryRowIcon(only.categoryId) +
+          '<div class="single-fact-copy"><span>' + catName(only.leafCategoryId || only.categoryId) + (only.merchantKey ? " · " + merchantName(only.merchantKey) : "") + "</span><strong>" + money(only.amountMinor) + "</strong><small>" + formatFullDate(only.date) + "</small></div></div>"
+        : "";
       return (
         '<section class="state-block single-state">' +
         "<h2>" + t(kindKey === "month" ? "singleMonthTitle" : "singleYearTitle") + "</h2>" +
-        '<p class="state-copy">' + t("singleBody") + "</p>" +
-        '<div class="single-fact">' +
-        categoryRowIcon(only.category) +
-        '<div class="single-fact-copy"><span>' + catName(only.category) + '</span><strong>' + displayMoney(only.amountMinor, state.hideAmounts) + '</strong><small>' + formatFullDate(only.date) + "</small></div>" +
-        "</div>" +
+        '<p class="state-copy">' + t("singleBody") + "</p>" + singleFact +
+        summaryStripHTML(snapshot, true) +
         '<p class="state-note">' + t("singleEmptyNote") + "</p>" +
         '<button type="button" class="btn-primary" data-action="prototype-only" data-focus-key="single-add">' + t("emptyAction") + "</button>" +
         "</section>"
@@ -987,138 +567,437 @@
     return "";
   }
 
-  function entryStatusTag(snapshot) {
-    if (snapshot.state === "empty") return t("entryEmptyTag");
-    if (snapshot.state === "single") return t("entrySingleTag");
-    return t("entryReadyTag");
+  function sourcePhrase(rows) {
+    return joinList(rows.map(function (row) {
+      return catName(row.categoryId) + " " + moneyDelta(row.deltaMinor);
+    }));
   }
 
-  function entryDescriptionText(snapshot) {
-    let text;
-    if (snapshot.state === "empty") {
-      text = t("entryEmpty");
-    } else if (snapshot.state === "single") {
-      text = t("entrySingle", { count: fmtCount(snapshot.totals.allRecordCount) });
+  function primaryInsightText(snapshot) {
+    const insight = snapshot.primaryInsight;
+    if (!insight || insight.status === "unavailable") return null;
+    const kind = snapshot.kind;
+    if (insight.status === "previousZero") {
+      return {
+        title: t(kind === "month" ? "previousZeroMonthTitle" : "previousZeroYearTitle"),
+        body: t(kind === "month" ? "previousZeroMonthBody" : "previousZeroYearBody", {
+          amount: money(insight.total.currentMinor)
+        })
+      };
+    }
+    if (insight.status === "noReportableChange") {
+      return {
+        title: t(kind === "month" ? "noReportableMonthTitle" : "noReportableYearTitle"),
+        body: t("noReportableBody", { threshold: money(M.REPORTABLE_EPSILON_MINOR) })
+      };
+    }
+    const rows = insight.categoryChanges;
+    const mainRows = rows.filter(function (row) { return insight.mainSourceIds.indexOf(row.categoryId) !== -1; });
+    const offsetRows = rows.filter(function (row) { return insight.offsetIds.indexOf(row.categoryId) !== -1; });
+    let titleKey;
+    if (insight.direction === "increase") titleKey = kind === "month" ? "primaryIncreaseMonth" : "primaryIncreaseYear";
+    else if (insight.direction === "decrease") titleKey = kind === "month" ? "primaryDecreaseMonth" : "primaryDecreaseYear";
+    else titleKey = Math.abs(insight.total.deltaMinor) === 0
+      ? (kind === "month" ? "primaryFlatMonth" : "primaryFlatYear")
+      : (kind === "month" ? "primaryNearFlatMonth" : "primaryNearFlatYear");
+    const title = t(titleKey, { amount: money(Math.abs(insight.total.deltaMinor)) });
+    const bodyParts = [];
+    if (insight.direction === "increase") bodyParts.push(t("sourceLeadIncrease", { sources: sourcePhrase(mainRows) }));
+    else if (insight.direction === "decrease") bodyParts.push(t("sourceLeadDecrease", { sources: sourcePhrase(mainRows) }));
+    else bodyParts.push(t("sourceLeadFlat", { sources: sourcePhrase(mainRows) }));
+    if (offsetRows.length) bodyParts.push(t("offsetLead", { sources: sourcePhrase(offsetRows) }));
+    if (insight.otherNetMinor !== 0) bodyParts.push(t("insightOtherNet", { amount: moneyDelta(insight.otherNetMinor) }));
+    return { title: title, body: joinSentences(bodyParts) };
+  }
+
+  function evidenceToggleKey(key) {
+    return key === "main" ? "toggle-evidence-main" : "toggle-evidence-streak";
+  }
+
+  function mainEvidenceHTML(snapshot) {
+    const insight = snapshot.primaryInsight;
+    if (!insight || insight.status === "unavailable") return "";
+    const c = snapshot.comparison;
+    let html = '<section class="evidence-panel" id="main-evidence" aria-labelledby="main-evidence-title">';
+    html += '<div class="evidence-title-row"><h3 id="main-evidence-title">' + t("evidenceTitle") + '</h3><span class="evidence-formula-tag">M15–M17</span></div>';
+    if (c) {
+      const percentText = insight.total.percent !== null && insight.total.percent !== undefined
+        ? t("evidencePercentSuffix", { percent: percent(insight.total.percent, true) })
+        : "";
+      html += '<p class="evidence-total-line">' + t("evidenceTotalLine", {
+        previous: money(insight.total.previousMinor),
+        current: money(insight.total.currentMinor),
+        delta: moneyDelta(insight.total.deltaMinor)
+      }) + percentText + "</p>";
+      html += '<p class="evidence-formula">' + t("evidenceRule") + "</p>";
+      if (insight.categoryChanges && insight.categoryChanges.some(function (row) { return row.deltaMinor !== 0; })) {
+        html += '<ul class="evidence-change-list">';
+        insight.categoryChanges.filter(function (row) { return row.deltaMinor !== 0; }).forEach(function (row) {
+          let detail;
+          if (row.previousMinor === 0) {
+            detail = t("sourceNoRecordPrev") + " · " + t("currentLabel") + " " + money(row.currentMinor);
+          } else if (row.currentMinor === 0) {
+            detail = t("sourceNoRecordCurrent") + " · " + t("previousLabel") + " " + money(row.previousMinor);
+          } else {
+            detail = money(row.previousMinor) + " → " + money(row.currentMinor);
+            if (row.percent !== null) detail += " · " + percent(row.percent, true);
+          }
+          html += '<li><strong>' + catName(row.categoryId) + "</strong><span>" + detail + "</span></li>";
+        });
+        html += "</ul>";
+      }
     } else {
-      text = t("entryReady", { count: fmtCount(snapshot.totals.includedCount) });
+      html += '<p class="evidence-total-line">' + t("expenseLabel") + " · " + money(snapshot.totals.expenseMinor) + "</p>";
     }
-    if (snapshot.totals.unconvertedCount > 0) {
-      if (text[text.length - 1] !== "。") text += " ";
-      text += t("entryUnconverted", { count: fmtCount(snapshot.totals.unconvertedCount) });
+    html += '<p class="evidence-note">' + t("evidenceThresholdNote", { threshold: money(M.REPORTABLE_EPSILON_MINOR) }) + "</p>";
+    if (c && (c.previousUnconvertedCount > 0 || snapshot.totals.unconvertedCount > 0)) {
+      html += '<p class="evidence-note">' + t("evidenceUnconvertedBoth", { current: count(snapshot.totals.unconvertedCount), previous: count(c.previousUnconvertedCount) }) + "</p>";
     }
-    return text;
+    html += countDefinitionHTML(snapshot);
+    html += '<p class="evidence-note">' + t("formulaSource") + "</p></section>";
+    return html;
   }
 
-  function entryYearText(snapshot) {
-    const period = formatPeriodTitle("year", snapshot.key);
-    return snapshot.state === "empty" ? t("entryYearEmpty") : t("entryYearReady", { period: period });
+  function countDefinitionHTML(snapshot) {
+    const totals = snapshot.totals;
+    const pairs = [
+      [t("countAll"), totals.allRecordCount],
+      [t("countIncluded"), totals.includedRecordCount],
+      [t("countExpense"), totals.expenseCount],
+      [t("countIncome"), totals.incomeCount],
+      [t("countUnconverted"), totals.unconvertedCount],
+      [t("countDays"), snapshot.recordDayCount]
+    ];
+    let html = '<div class="count-definition"><h4>' + t("countDefinitionTitle") + '</h4><dl>';
+    pairs.forEach(function (pair) {
+      html += "<div><dt>" + pair[0] + "</dt><dd>" + count(pair[1]) + "</dd></div>";
+    });
+    html += '</dl><p class="evidence-note">' + t("countDefinitionNote") + "</p></div>";
+    return html;
   }
 
-  function entryYearButtonHTML(yearSnapshot) {
-    return (
-      '<button type="button" class="entry-year-button" data-action="open-home" data-kind="year" data-focus-key="entry-year">' +
-      '<span class="entry-year-title">' + t("entryYearTitle") + "</span>" +
-      '<span class="entry-year-meta">' + entryYearText(yearSnapshot) + "</span>" +
-      '<span class="entry-year-arrow" aria-hidden="true">' + icon("chevronRight", 18) + "</span>" +
-      "</button>"
-    );
-  }
-
-  function entryReviewBlockHTML(monthSnapshot, yearSnapshot) {
-    const description = entryDescriptionText(monthSnapshot);
-    if (state.direction === "b") {
-      return (
-        '<section class="b-entry-cover" aria-labelledby="entry-review-title">' +
-        '<div class="b-entry-top"><span>' + t("bEyebrow") + '</span><span>' + formatMonthOnly(monthSnapshot.period.month) + "</span></div>" +
-        '<h2 id="entry-review-title">' + t("bEntryMonth") + "</h2>" +
-        '<p class="b-entry-body">' + t("bEntryBody") + "</p>" +
-        '<p class="b-entry-described">' + description + "</p>" +
-        '<button type="button" class="btn-primary" data-action="open-home" data-kind="month" data-focus-key="entry-month">' + t("entryOpenMonth") + " " + icon("arrowRight", 18) + "</button>" +
-        "</section>" +
-        '<div class="b-entry-year">' + entryYearButtonHTML(yearSnapshot) + "</div>"
+  function changeSourcesHTML(snapshot) {
+    const insight = snapshot.primaryInsight;
+    if (!insight || insight.status !== "reported") return "";
+    const ids = Array.from(new Set(insight.mainSourceIds.concat(insight.offsetIds)));
+    const rows = insight.categoryChanges.filter(function (row) { return ids.indexOf(row.categoryId) !== -1; });
+    let list = "";
+    rows.forEach(function (row) {
+      let detail;
+      if (row.previousMinor === 0) detail = t("sourceNoRecordPrev") + " · " + t("currentLabel") + " " + money(row.currentMinor);
+      else if (row.currentMinor === 0) detail = t("sourceNoRecordCurrent") + " · " + t("previousLabel") + " " + money(row.previousMinor);
+      else {
+        detail = money(row.previousMinor) + " → " + money(row.currentMinor);
+        if (row.percent !== null) detail += " · " + percent(row.percent, true);
+      }
+      list += (
+        '<li class="source-row">' +
+        categoryRowIcon(row.categoryId) +
+        '<div class="source-main"><div class="source-heading"><span class="source-name">' + catName(row.categoryId) + '</span><strong class="source-delta">' + moneyDelta(row.deltaMinor) + "</strong></div>" +
+        '<p class="source-detail">' + detail + '</p><p class="source-counts">' + t("sourceCounts", { current: count(row.currentCount), previous: count(row.previousCount) }) + "</p></div>" +
+        '<button type="button" class="text-button small source-bill-button" data-action="open-bills" data-category="' + row.categoryId + '" data-source="main" data-focus-key="bill-main-' + row.categoryId + '" aria-label="' + t("viewBillsAria", { category: catName(row.categoryId) }) + '">' + t("viewBills") + "</button>" +
+        "</li>"
       );
-    }
+    });
+    const rest = insight.otherNetMinor !== 0
+      ? '<p class="source-other-line">' + t("othersSource") + " <strong>" + moneyDelta(insight.otherNetMinor) + "</strong></p>"
+      : "";
     return (
-      '<section class="entry-review entry-review-a" aria-labelledby="entry-review-title">' +
-      '<div class="entry-review-top"><span class="eyebrow">' + t("reviewTag") + '</span><span class="entry-state-tag">' + entryStatusTag(monthSnapshot) + "</span></div>" +
-      '<h2 id="entry-review-title">' + t("reviewTitle") + "</h2>" +
-      '<p class="entry-review-copy">' + description + "</p>" +
-      '<button type="button" class="btn-primary" data-action="open-home" data-kind="month" data-focus-key="entry-month">' + t("entryOpenMonth") + " " + icon("arrowRight", 18) + "</button>" +
-      '<div class="entry-year-link">' + entryYearButtonHTML(yearSnapshot) + "</div>" +
+      '<section class="sources-section" aria-labelledby="sources-title">' +
+      '<div class="section-heading"><h2 id="sources-title">' + t("sectionChanges") + "</h2></div>" +
+      '<p class="section-note">' + t("sectionChangesNote") + "</p>" +
+      '<ul class="source-list">' + list + "</ul>" + rest +
       "</section>"
     );
   }
 
-  function entryStatsHTML() {
-    const defaults = defaultSnapshots();
-    const monthSnapshot = defaults.month;
-    const yearSnapshot = defaults.year;
-    const noFigures = monthSnapshot.state === "empty" || monthSnapshot.state === "unconvertedOnly";
-    const summary = noFigures
-      ? '<p class="summary-empty">' + t("summaryEmpty") + "</p>"
-      : summaryStripHTML(monthSnapshot, true);
+  function streakBlockHTML(snapshot) {
+    if (snapshot.kind !== "month") return "";
+    const s = snapshot.streakInsight;
+    if (!s || s.status !== "reported") return "";
+    const startKey = s.months[0];
+    const endKey = s.months[s.months.length - 1];
+    const start = formatPeriodTitle("month", startKey);
+    const end = formatPeriodTitle("month", endKey);
+    const isDown = s.direction === "decrease";
+    const title = t(isDown ? "streakDecreaseTitle" : "streakIncreaseTitle", {
+      category: catName(s.categoryId), count: count(s.changes)
+    });
+    const body = t(isDown ? "streakDecreaseBody" : "streakIncreaseBody", {
+      start: start, end: end, months: count(s.months.length),
+      from: money(s.values[0]), to: money(s.values[s.values.length - 1])
+    });
+    let monthButtons = "";
+    s.months.forEach(function (key, index) {
+      const p = M.parseMonthKey(key);
+      const label = formatShortPeriod("month", key);
+      monthButtons += (
+        '<li class="streak-month">' +
+        '<button type="button" class="streak-month-button" data-action="open-bills" data-category="' + s.categoryId + '" data-source="streak" data-bill-key="' + key + '" data-focus-key="bill-streak-' + key + '" aria-label="' + t("viewBillsMonthAria", { month: formatPeriodTitle("month", key), category: catName(s.categoryId) }) + '">' +
+        '<span class="streak-month-label">' + label + "</span>" +
+        '<strong class="streak-month-amount">' + money(s.values[index]) + "</strong>" +
+        '<span class="streak-month-link">' + t("viewBills") + " →</span>" +
+        "</button></li>"
+      );
+    });
+    let evidence = "";
+    if (state.evidenceOpen.streak) {
+      evidence = (
+        '<div class="evidence-panel streak-evidence" id="streak-evidence">' +
+        '<p class="evidence-total-line">' + t(isDown ? "streakEvidenceDown" : "streakEvidenceUp", {
+          months: count(s.months.length), changes: count(s.changes)
+        }) + "</p>" +
+        '<p class="evidence-note">' + t("streakEvidenceMonths") + "</p>" +
+        '<ul class="streak-value-list">' +
+        s.months.map(function (key, index) {
+          return "<li><span>" + formatShortPeriod("month", key) + "</span><strong>" + money(s.values[index]) + "</strong><small>" + count(s.counts[index]) + " " + t("recordsUnit") + "</small></li>";
+        }).join("") +
+        "</ul></div>"
+      );
+    }
     return (
-      '<div class="app-scroll entry-scroll">' +
-      '<header class="entry-head">' +
-      '<h1 tabindex="-1" data-focus-heading>' + t("analyticsTitle") + "</h1>" +
-      '<div class="entry-period-row"><span class="entry-period">' + formatPeriodTitle("month", monthSnapshot.key) + "</span>" + statusPill(monthSnapshot) + "</div>" +
-      "</header>" +
-      summary +
-      entryReviewBlockHTML(monthSnapshot, yearSnapshot) +
+      '<section class="streak-block" aria-labelledby="streak-title">' +
+      '<div class="section-heading"><p class="eyebrow">' + t("streakKicker") + '</p><h2 id="streak-title">' + title + "</h2></div>" +
+      '<p class="streak-body">' + body + "</p>" +
+      '<ol class="streak-months">' + monthButtons + "</ol>" +
+      '<button type="button" class="text-button small" data-action="toggle-evidence" data-evidence="streak" data-focus-key="' + evidenceToggleKey("streak") + '" aria-expanded="' + (state.evidenceOpen.streak ? "true" : "false") + '" aria-controls="streak-evidence">' +
+      t(state.evidenceOpen.streak ? "hideEvidence" : "viewEvidence") + "</button>" + evidence +
+      "</section>"
+    );
+  }
+
+  function yearChartHTML(snapshot) {
+    if (!visibility().chartValues) {
+      return '<div class="chart-hidden"><span aria-hidden="true">' + icon("eyeOff", 20) + "</span>" + t("chartHidden") + "</div>";
+    }
+    const monthly = snapshot.monthly;
+    if (!monthly || monthly.length !== 12) return "";
+    const max = Math.max(1, Math.max.apply(null, monthly.map(function (m) { return Math.max(m.incomeMinor, m.expenseMinor); }))) * 1.08;
+    const base = 119;
+    const chartHeight = 99;
+    const plotLeft = 30;
+    const group = (328 - plotLeft) / 12;
+    let svg = '<svg class="year-chart-svg" viewBox="0 0 328 152" role="img" aria-label="' + t("chartFigLabel") + '" aria-describedby="year-chart-caption">';
+    svg += '<g aria-hidden="true">';
+    for (let grid = 0; grid < 3; grid += 1) {
+      const y = base - (chartHeight * grid) / 2;
+      svg += '<line x1="' + plotLeft + '" y1="' + y.toFixed(1) + '" x2="326" y2="' + y.toFixed(1) + '" class="chart-grid-line"></line>';
+    }
+    monthly.forEach(function (monthData, index) {
+      const x = plotLeft + index * group + group / 2;
+      const label = formatMonthShort(monthData.month);
+      if (!monthData.hasAny || !monthData.hasEligible) {
+        svg += '<line x1="' + (x - 5).toFixed(1) + '" y1="' + base + '" x2="' + (x + 5).toFixed(1) + '" y2="' + base + '" class="chart-no-record"></line>';
+      } else {
+        const incomeHeight = Math.max(1, (monthData.incomeMinor / max) * chartHeight);
+        const expenseHeight = Math.max(1, (monthData.expenseMinor / max) * chartHeight);
+        svg += '<rect x="' + (x - 9).toFixed(1) + '" y="' + (base - incomeHeight).toFixed(1) + '" width="7.5" height="' + incomeHeight.toFixed(1) + '" rx="1.6" class="chart-bar-income"></rect>';
+        svg += '<rect x="' + (x + 1.5).toFixed(1) + '" y="' + (base - expenseHeight).toFixed(1) + '" width="7.5" height="' + expenseHeight.toFixed(1) + '" rx="1.6" class="chart-bar-expense"></rect>';
+      }
+      svg += '<text x="' + x.toFixed(1) + '" y="146" text-anchor="middle" class="chart-month-label">' + label + "</text>";
+    });
+    svg += '<text x="3" y="' + (base - chartHeight + 4).toFixed(1) + '" class="chart-scale-label">' + money(Math.round(max)) + "</text>";
+    svg += '<text x="3" y="' + (base - 2) + '" class="chart-scale-label">' + money(0) + "</text>";
+    svg += "</g></svg>";
+    const caption = snapshot.isComplete ? t("chartCaption") : t("chartCaptionIncomplete", { date: formatMonthDay(snapshot.asOf) });
+    const tableRows = monthly.map(function (monthData) {
+      const monthLabel = formatPeriodTitle("month", monthData.key);
+      let incomeText;
+      let expenseText;
+      if (!monthData.hasAny) {
+        incomeText = t("chartTableNoRecord");
+        expenseText = t("chartTableNoRecord");
+      } else if (!monthData.hasEligible) {
+        incomeText = t("chartTableNoEligible");
+        expenseText = t("chartTableNoEligible");
+      } else {
+        incomeText = money(monthData.incomeMinor);
+        expenseText = money(monthData.expenseMinor);
+      }
+      return '<tr><th scope="row">' + monthLabel + "</th><td>" + incomeText + "</td><td>" + expenseText + "</td></tr>";
+    }).join("");
+    return (
+      '<figure class="year-chart">' +
+      '<div class="chart-legend"><span><i class="legend-swatch income"></i>' + t("incomeLabel") + '</span><span><i class="legend-swatch expense"></i>' + t("expenseLabel") + "</span></div>" +
+      svg +
+      '<figcaption id="year-chart-caption">' + caption + "</figcaption>" +
+      '<details class="chart-table"><summary>' + t("chartTableCaption") + "</summary>" +
+      '<table><thead><tr><th scope="col">' + t("chartTableMonth") + '</th><th scope="col">' + t("chartTableIncome") + '</th><th scope="col">' + t("chartTableExpense") + "</th></tr></thead><tbody>" + tableRows + "</tbody></table></details>" +
+      "</figure>"
+    );
+  }
+
+  function leadInsightHTML(snapshot) {
+    const primary = snapshot.primaryInsight;
+    const view = primaryInsightText(snapshot);
+    if (!view) return "";
+    let actions = "";
+    if (primary.status === "reported" && primary.mainSourceIds.length) {
+      const first = primary.mainSourceIds[0];
+      actions += '<button type="button" class="text-button small" data-action="open-bills" data-category="' + first + '" data-source="main" data-focus-key="bill-main-lead" aria-label="' + t("viewBillsAria", { category: catName(first) }) + '">' + t("viewRelatedBills") + "</button>";
+    }
+    actions += '<button type="button" class="text-button small" data-action="toggle-evidence" data-evidence="main" data-focus-key="' + evidenceToggleKey("main") + '" aria-expanded="' + (state.evidenceOpen.main ? "true" : "false") + '" aria-controls="main-evidence">' +
+      t(state.evidenceOpen.main ? "hideEvidence" : "viewEvidence") + "</button>";
+    return (
+      '<section class="lead-insight">' +
+      '<p class="eyebrow">' + t("mainInsightKicker") + "</p>" +
+      '<h2 class="lead-title">' + view.title + "</h2>" +
+      '<p class="lead-copy">' + view.body + "</p>" +
+      '<div class="lead-actions">' + actions + "</div>" +
+      (state.evidenceOpen.main ? mainEvidenceHTML(snapshot) : "") +
+      "</section>"
+    );
+  }
+
+  function reviewBodyHTML(snapshot) {
+    if (snapshot.state !== "ready") {
+      return '<div class="review-body">' + stateBlockHTML(snapshot) + unconvertedHTML(snapshot) + '<p class="footnote">' + t("localOnlyFoot") + "</p></div>";
+    }
+    if (snapshot.totals.expenseMinor === 0) {
+      return '<div class="review-body">' + stateBlockHTML(snapshot) + unconvertedHTML(snapshot) + '<p class="footnote">' + t("localOnlyFoot") + "</p></div>";
+    }
+    const primary = snapshot.primaryInsight;
+    let html = '<div class="review-body">';
+    html += leadInsightHTML(snapshot);
+    if (!primaryInsightText(snapshot)) html += '<p class="insight-absent">' + t("noInsightReady") + "</p>";
+    html += summaryStripHTML(snapshot, true);
+    html += '<p class="count-line">' + t("includedCountLine", { count: count(snapshot.totals.expenseCount), days: count(snapshot.recordDayCount) }) + "</p>";
+    if (snapshot.kind === "year") html += yearChartHTML(snapshot);
+    html += changeSourcesHTML(snapshot);
+    html += streakBlockHTML(snapshot);
+    html += unconvertedHTML(snapshot);
+    html += '<p class="footnote">' + t("netNote") + "</p>";
+    html += '<p class="footnote">' + t("localOnlyFoot") + "</p>";
+    html += "</div>";
+    return html;
+  }
+
+  function homeScreenHTML(snapshot) {
+    const preview = snapshot.kind === "year"
+      ? noticeHTML("info", t("yearPreviewTitle"), t("yearPreviewBody"))
+      : "";
+    return (
+      '<div class="app-scroll report-scroll">' +
+      reportTopbar(snapshot) + reportHeaderHTML(snapshot) +
+      '<div class="report-content">' + preview + periodNoticesHTML(snapshot) + reviewBodyHTML(snapshot) + "</div></div>"
+    );
+  }
+
+  function billTabLabel(context, key, index) {
+    if (context.source === "main") {
+      return t(index === 0 ? "billsTabCurrent" : "billsTabPrevious", { period: formatPeriodTitle(context.kind, key) });
+    }
+    const p = M.parseMonthKey(key);
+    const years = new Set(context.keys.map(function (item) { return M.parseMonthKey(item).year; }));
+    const prefix = years.size > 1 ? (state.lang === "en" ? String(p.year).slice(-2) + " " : p.year + "年") : "";
+    return prefix + formatMonthShort(p.month);
+  }
+
+  function billTabsHTML(context) {
+    let inputs = "";
+    context.keys.forEach(function (key, index) {
+      inputs += '<label class="seg-option bill-tab"><input type="radio" name="bill-period" value="' + key + '" data-change="bill-period" data-focus-key="bill-tab-' + key + '"' + (state.billSelectedKey === key ? " checked" : "") + '><span>' + billTabLabel(context, key, index) + "</span></label>";
+    });
+    return '<fieldset class="segmented bill-period-switch" aria-label="' + t("billsPeriodGroup") + '"><legend class="visually-hidden">' + t("billsPeriodGroup") + "</legend>" + inputs + "</fieldset>";
+  }
+
+  function billsScreenHTML(snapshot) {
+    const context = state.billContext;
+    if (!context) return homeScreenHTML(snapshot);
+    if (context.keys.indexOf(state.billSelectedKey) === -1) state.billSelectedKey = context.keys[0];
+    const data = M.billsFor(state.scenario, context.categoryId, context.kind, state.billSelectedKey);
+    const leafs = (M.CATEGORY_META[context.categoryId] && M.CATEGORY_META[context.categoryId].leaves) || [context.categoryId];
+    const leafNames = leafs.map(function (id) { return catName(id); });
+    let rows = "";
+    data.transactions.forEach(function (tx) {
+      rows += (
+        '<li class="bill-row">' +
+        '<span class="bill-date">' + formatMonthDay(tx.transactionDate) + "</span>" +
+        '<span class="bill-main"><strong class="bill-merchant">' + merchantName(tx.merchantKey) + '</strong><small class="bill-leaf">' + catName(tx.categoryId) + "</small></span>" +
+        '<strong class="bill-amount">' + money(tx.baseAmountMinor) + "</strong>" +
+        "</li>"
+      );
+    });
+    const summary = '<div class="bill-summary"><strong>' + money(data.amountMinor) + '</strong><span>' + t("billsCountAmount", { count: count(data.includedCount) }) + "</span></div>";
+    const unconvertedNote = data.snapshot.totals.unconvertedCount > 0
+      ? '<p class="section-note">' + t("billsUnconvertedNote", { count: count(data.snapshot.totals.unconvertedCount) }) + "</p>"
+      : "";
+    return (
+      '<div class="app-scroll report-scroll bills-scroll">' +
+      '<header class="report-top"><button type="button" class="icon-button" data-action="back" data-focus-key="back" aria-label="' + t("back") + '">' + icon("chevronLeft", 23) + "</button>" +
+      '<div class="top-actions">' + iconButton("toggle-amounts", state.hideAmounts ? "eyeOff" : "eye", t(state.hideAmounts ? "showAmounts" : "hideAmounts"), "toggle-amounts", state.hideAmounts) + "</div></header>" +
+      '<header class="bills-head"><p class="eyebrow">' + t("billsEyebrow") + '</p><h1 tabindex="-1" data-focus-heading>' + t("billsTitle", { category: catName(context.categoryId) }) + "</h1>" +
+      '<p class="bills-sub">' + t("billsSubcategories", { category: catName(context.categoryId), list: joinList(leafNames) }) + "</p></header>" +
+      '<div class="bills-controls">' + billTabsHTML(context) + "</div>" +
+      '<section class="bills-summary-block" aria-label="' + t("billsTotalLabel") + '">' + summary +
+      '<p class="section-note">' + t("billsScopeNote") + "</p>" + unconvertedNote + "</section>" +
+      (rows ? '<ol class="bill-list">' + rows + "</ol>" : '<p class="bills-empty">' + t("billsEmpty") + "</p>") +
       '<p class="footnote">' + t("localOnlyFoot") + "</p>" +
       "</div>"
     );
   }
 
-  function meRowHTML(iconName, title, detail, key, cssClass) {
+  function entryStatsHTML() {
+    const month = defaultSnapshot();
+    const year = defaultYearSnapshot();
+    const primary = primaryInsightText(month);
+    const primaryInsight = month.primaryInsight;
+    const description = month.state === "empty"
+      ? t("entryEmpty")
+      : month.state === "single"
+        ? t("entrySingle", { count: count(month.totals.allRecordCount) })
+        : t("entryReady", { count: count(month.totals.includedRecordCount) });
+    const preview = primary
+      ? '<h2 class="entry-preview-title">' + primary.title + '</h2><p class="entry-preview-copy">' + primary.body + "</p>"
+      : '<p class="entry-preview-copy">' + description + "</p>";
+    const action = '<button type="button" class="btn-primary" data-action="open-home" data-kind="month" data-focus-key="entry-month">' + t("entryOpenMonth") + " " + icon("arrowRight", 18) + "</button>";
     return (
-      '<button type="button" class="me-row' + (cssClass ? " " + cssClass : "") + '" data-action="prototype-only" data-focus-key="me-' + key + '">' +
-      '<span class="me-row-icon" aria-hidden="true">' + icon(iconName, 20) + "</span>" +
-      '<span class="me-row-copy"><span class="me-row-title">' + title + '</span><span class="me-row-detail">' + detail + "</span></span>" +
-      '<span class="me-row-arrow" aria-hidden="true">' + icon("chevronRight", 18) + "</span>" +
-      "</button>"
+      '<div class="app-scroll entry-scroll">' +
+      '<header class="entry-head"><h1 tabindex="-1" data-focus-heading>' + t("analyticsTitle") + "</h1>" +
+      '<div class="entry-period-row"><span class="entry-period">' + formatPeriodTitle("month", month.key) + "</span>" + statusPill(month) + "</div></header>" +
+      summaryStripHTML(month, true) +
+      '<section class="entry-review entry-review-a" aria-labelledby="entry-review-title">' +
+      '<div class="entry-review-top"><span class="eyebrow">' + t("reviewTag") + '</span><span class="entry-state-tag">' + t(month.state === "empty" ? "entryEmptyTag" : month.state === "single" ? "entrySingleTag" : "entryReadyTag") + "</span></div>" +
+      '<h2 id="entry-review-title">' + t("reviewTitle") + "</h2>" + preview + action +
+      '<div class="entry-year-link"><button type="button" class="entry-year-button" data-action="open-home" data-kind="year" data-focus-key="entry-year">' +
+      '<span class="entry-year-title">' + t("entryYearTitle") + '</span><span class="entry-year-meta">' + t(year.state === "empty" ? "entryYearEmpty" : "entryYearReady", { period: formatPeriodTitle("year", year.key) }) + '</span><span class="entry-year-arrow" aria-hidden="true">' + icon("chevronRight", 18) + "</span></button></div>" +
+      "</section>" +
+      '<p class="footnote">' + t("localOnlyFoot") + "</p></div>"
     );
   }
 
-  function meReviewRowHTML(monthSnapshot) {
-    let subtitle;
-    if (monthSnapshot.state === "empty") subtitle = t("entryMeSubtitleEmpty");
-    else if (monthSnapshot.state === "single") subtitle = t("entryMeSubtitleSingle");
-    else subtitle = t("entryMeSubtitleReady", { period: formatPeriodTitle("month", monthSnapshot.key) });
+  function meRowHTML(iconName, title, detail, key) {
     return (
-      '<button type="button" class="me-review-row" data-action="open-home" data-kind="month" data-focus-key="me-review">' +
-      '<span class="me-review-icon" aria-hidden="true">' + icon("book", 21) + "</span>" +
-      '<span class="me-row-copy"><span class="me-row-title">' + t("reviewTag") + '</span><span class="me-row-detail">' + subtitle + '</span><span class="me-row-helper">' + t("entryMeHelper") + "</span></span>" +
-      '<span class="me-row-arrow" aria-hidden="true">' + icon("chevronRight", 19) + "</span>" +
-      "</button>"
+      '<button type="button" class="me-row" data-action="prototype-only" data-focus-key="me-' + key + '">' +
+      '<span class="me-row-icon" aria-hidden="true">' + icon(iconName, 20) + "</span>" +
+      '<span class="me-row-copy"><span class="me-row-title">' + title + '</span><span class="me-row-detail">' + detail + "</span></span>" +
+      '<span class="me-row-arrow" aria-hidden="true">' + icon("chevronRight", 18) + "</span></button>"
     );
   }
 
   function entryMeHTML() {
-    const monthSnapshot = defaultSnapshots().month;
-    const reviewBlock = state.direction === "b"
-      ? '<div class="me-b-review">' + meReviewRowHTML(monthSnapshot) + "</div>"
-      : '<section class="me-section me-review-section" aria-labelledby="me-review-heading"><h2 id="me-review-heading" class="me-section-title">' + t("reviewTag") + "</h2>" + meReviewRowHTML(monthSnapshot) + "</section>";
+    const month = defaultSnapshot();
+    let subtitle;
+    if (month.state === "empty") subtitle = t("entryMeSubtitleEmpty");
+    else if (month.state === "single") subtitle = t("entryMeSubtitleSingle");
+    else subtitle = t("entryMeSubtitleReady", { period: formatPeriodTitle("month", month.key) });
     return (
       '<div class="app-scroll entry-scroll me-scroll">' +
       '<header class="entry-head me-head"><h1 tabindex="-1" data-focus-heading>' + t("meTitle") + "</h1></header>" +
-      reviewBlock +
-      '<section class="me-section" aria-labelledby="me-section-bookkeeping">' +
-      '<h2 id="me-section-bookkeeping" class="me-section-title">' + t("meSectionBookkeeping") + "</h2>" +
-      '<div class="me-group">' +
-      meRowHTML("grid", t("meRowCategories"), t("meRowCategoriesDetail"), "categories") +
+      '<section class="me-section me-review-section" aria-labelledby="me-review-heading"><h2 id="me-review-heading" class="me-section-title">' + t("reviewTag") + "</h2>" +
+      '<button type="button" class="me-review-row me-review-single" data-action="open-home" data-kind="month" data-focus-key="me-review">' +
+      '<span class="me-review-icon" aria-hidden="true">' + icon("book", 21) + "</span>" +
+      '<span class="me-row-copy"><span class="me-row-title">' + t("reviewTag") + '</span><span class="me-row-detail">' + subtitle + '</span><span class="me-row-helper">' + t("entryMeHelper") + "</span></span>" +
+      '<span class="me-row-arrow" aria-hidden="true">' + icon("chevronRight", 19) + "</span></button></section>" +
+      '<section class="me-section" aria-labelledby="me-section-bookkeeping"><h2 id="me-section-bookkeeping" class="me-section-title">' + t("meSectionBookkeeping") + "</h2>" +
+      '<div class="me-group">' + meRowHTML("grid", t("meRowCategories"), t("meRowCategoriesDetail"), "categories") +
       meRowHTML("store", t("meRowMerchants"), t("meRowMerchantsDetail"), "merchants") +
-      meRowHTML("tag", t("meRowTags"), t("meRowTagsDetail"), "tags") +
-      "</div></section>" +
-      '<section class="me-section" aria-labelledby="me-section-data">' +
-      '<h2 id="me-section-data" class="me-section-title">' + t("meSectionData") + "</h2>" +
-      '<div class="me-group">' +
-      meRowHTML("archive", t("meRowData"), t("meRowDataDetail"), "data") +
+      meRowHTML("tag", t("meRowTags"), t("meRowTagsDetail"), "tags") + "</div></section>" +
+      '<section class="me-section" aria-labelledby="me-section-data"><h2 id="me-section-data" class="me-section-title">' + t("meSectionData") + "</h2>" +
+      '<div class="me-group">' + meRowHTML("archive", t("meRowData"), t("meRowDataDetail"), "data") +
       meRowHTML("globe", t("meRowCurrency"), t("meRowCurrencyDetail"), "currency") +
-      meRowHTML("sun", t("meRowAppearance"), t("meRowAppearanceDetail"), "appearance") +
-      "</div></section>" +
-      '<p class="footnote">' + t("localOnlyFoot") + "</p>" +
-      "</div>"
+      meRowHTML("sun", t("meRowAppearance"), t("meRowAppearanceDetail"), "appearance") + "</div></section>" +
+      '<p class="footnote">' + t("localOnlyFoot") + "</p></div>"
     );
   }
 
@@ -1126,230 +1005,83 @@
     const active = state.screen === "entry-me" ? "me" : "charts";
     function item(key, iconName, label) {
       const isActive = key === active;
-      return (
-        '<button type="button" class="tab-item' + (isActive ? " is-active" : "") + '" data-action="' + (key === "charts" || key === "me" ? "tab-" + key : "prototype-tab") + '" data-focus-key="tab-' + key + '"' + (isActive ? ' aria-current="page"' : "") + ">" +
-        icon(iconName, 22) + "<span>" + label + "</span></button>"
-      );
+      const action = key === "charts" || key === "me" ? "tab-" + key : "prototype-tab";
+      return '<button type="button" class="tab-item' + (isActive ? " is-active" : "") + '" data-action="' + action + '" data-focus-key="tab-' + key + '"' + (isActive ? ' aria-current="page"' : "") + ">" + icon(iconName, 22) + "<span>" + label + "</span></button>";
     }
-    return (
-      '<nav class="tabbar" aria-label="' + t("tabbarLabel") + '">' +
+    return '<nav class="tabbar" aria-label="' + t("tabbarLabel") + '">' +
       item("transactions", "list", t("tabTransactions")) +
       item("charts", "bars", t("tabCharts")) +
       item("add", "plus", t("tabAdd")) +
-      item("me", "me", t("tabMe")) +
-      "</nav>"
-    );
+      item("me", "me", t("tabMe")) + "</nav>";
   }
 
-  function detailSectionHTML(id, title, body, note) {
-    return (
-      '<section class="detail-section" data-section="' + id + '" aria-labelledby="section-' + id + '">' +
-      '<div class="section-heading"><h2 id="section-' + id + '">' + title + "</h2></div>" +
-      (note ? '<p class="section-note">' + note + "</p>" : "") +
-      body +
-      "</section>"
-    );
-  }
-
-  function detailNarrativesHTML(snapshot, ids) {
-    const views = [];
-    ids.forEach(function (id) {
-      const insight = snapshot.insights.find(function (item) { return item.id === id; });
-      if (!insight) return;
-      const view = insightView(insight, snapshot);
-      if (view) views.push(view);
-    });
-    if (!views.length) return "";
-    let html = '<div class="detail-narratives">';
-    views.forEach(function (view) {
-      html += '<div class="detail-narrative"><p class="story-kicker">' + view.kicker + '</p><h3>' + view.title + '</h3><p>' + view.body + "</p></div>";
-    });
-    html += "</div>";
-    return html;
-  }
-
-  function sentenceJoin(title, body) {
-    const clean = String(title).replace(/[.。]$/, "");
-    return state.lang === "en" ? clean + ". " + body : clean + "，" + body;
-  }
-
-  function detailChangesHTML(snapshot) {
-    if (!snapshot.comparison) return "";
-    const insightId = snapshot.kind === "month" ? "month.change" : "year.change";
-    let body = detailNarrativesHTML(snapshot, [insightId]);
-    body += changeListHTML(snapshot);
-    body += '<button type="button" class="text-button small detail-evidence-link" data-action="open-evidence" data-focus-key="view-evidence-detail">' + t("viewEvidence") + "</button>";
-    return detailSectionHTML("changes", t("sectionChanges"), body, t("changesNote"));
-  }
-
-  function detailStructureHTML(snapshot) {
-    let body = "";
-    if (snapshot.totals.expenseMinor > 0) {
-      const top = snapshot.insights.find(function (item) { return item.id === "topCategory"; });
-      if (top) {
-        const view = insightView(top, snapshot);
-        if (view) body += '<p class="top-category-line">' + sentenceJoin(view.title, view.body) + "</p>";
+  function shareDisplay(snapshot) {
+    const payload = M.buildSharePayload(snapshot, state.share);
+    const isMonth = snapshot.kind === "month";
+    const display = {
+      payload: payload,
+      kicker: t(isMonth ? "shareCardKickerMonth" : "shareCardKickerYear"),
+      period: formatPeriodTitle(snapshot.kind, snapshot.key),
+      brand: payload.brand || "",
+      hasContent: !!payload.hasContent,
+      contentLines: [],
+      messageTitle: t("shareNoContentTitle"),
+      messageBody: t("shareNoContentBody"),
+      footer: t("shareCardFooter")
+    };
+    if (!payload.hasContent) return display;
+    if (payload.amounts) {
+      const a = payload.amounts;
+      display.contentLines.push({ kind: "amount", text: t("shareCardTotal", { amount: money(a.expenseMinor) }) });
+      if (a.deltaMinor !== null && a.deltaMinor !== undefined) {
+        if (a.deltaMinor === 0) display.contentLines.push({ kind: "change", text: t("shareCardVersusFlat") });
+        else if (a.percent !== null && a.percent !== undefined) {
+          const key = a.deltaMinor > 0 ? "shareVersusUpAmount" : "shareVersusDownAmount";
+          display.contentLines.push({ kind: "change", text: t(key, { amount: money(Math.abs(a.deltaMinor)), percent: percent(a.percent, true) }) });
+        } else {
+          display.contentLines.push({ kind: "change", text: t(a.deltaMinor > 0 ? "shareVersusUpNoPercent" : "shareVersusDownNoPercent", { amount: money(Math.abs(a.deltaMinor)) }) });
+        }
       }
     }
-    body += categoryStructureHTML(snapshot);
-    return detailSectionHTML("structure", t("sectionStructure"), body, t("structureNote"));
-  }
-
-  function detailRhythmHTML(snapshot) {
-    let body = factsGridHTML(snapshot);
-    const ids = snapshot.kind === "month" ? ["streak", "frequency"] : ["year.months", "year.recordPeak"];
-    body += detailNarrativesHTML(snapshot, ids);
-    return detailSectionHTML("rhythm", t("sectionRhythm"), body, t("yearRecordPeakNote"));
-  }
-
-  function merchantsHTML(snapshot) {
-    if (!snapshot.merchants.length) return "";
-    let rows = "";
-    snapshot.merchants.forEach(function (merchant, index) {
-      rows += (
-        '<li class="merchant-row">' +
-        '<span class="merchant-rank" aria-hidden="true">' + (index + 1) + "</span>" +
-        '<span class="merchant-name">' + merchantName(merchant.key) + "</span>" +
-        '<span class="merchant-count">' + fmtCount(merchant.count) + " " + t("recordsUnit") + "</span>" +
-        '<span class="merchant-amount">' + displayMoney(merchant.amountMinor, state.hideAmounts) + "</span>" +
-        "</li>"
-      );
-    });
-    return detailSectionHTML("merchants", t("sectionMerchants"), '<ol class="merchant-list">' + rows + "</ol>", t("merchantsNote"));
-  }
-
-  function basisSectionHTML(snapshot) {
-    return detailSectionHTML(
-      "basis",
-      t("sectionBasis"),
-      '<p class="section-note">' + t("includedRecordLine", { included: fmtCount(snapshot.totals.includedCount), all: fmtCount(snapshot.totals.allRecordCount) }) +
-      " " + (snapshot.isComplete ? t("statusComplete") : t("statusThrough", { date: formatMonthDay(snapshot.asOf) })) + "</p>" +
-      '<p class="section-note">' + t("snapshotNote", { currency: snapshot.baseCurrency }) + "</p>" +
-      '<p class="section-note">' + t("categoriesNote") + "</p>" +
-      '<button type="button" class="text-button small detail-evidence-link" data-action="open-evidence" data-focus-key="view-evidence-detail">' + t("viewEvidence") + "</button>"
-    );
-  }
-
-  function yearChartSectionHTML(snapshot) {
-    return (
-      '<section class="detail-section detail-chart-section" data-section="months" aria-labelledby="section-months">' +
-      '<div class="section-heading"><h2 id="section-months">' + t("sectionMonths") + "</h2></div>" +
-      yearChartHTML(snapshot, true) +
-      "</section>"
-    );
-  }
-
-  function detailTabsHTML() {
-    function tab(id, label) {
-      return '<label class="seg-option"><input type="radio" name="detail-tab" value="' + id + '" data-change="detail-tab" data-focus-key="detail-' + id + '"' + (state.detailTab === id ? " checked" : "") + '><span>' + label + "</span></label>";
+    if (payload.categories && payload.categories.length) {
+      payload.categories.forEach(function (row) {
+        let line;
+        if (row.direction === "top") {
+          line = t("shareCategoryTop", { category: catName(row.categoryId) });
+        } else if (payload.amounts && row.deltaMinor !== undefined) {
+          line = t(row.direction === "up" ? "shareCardCategoryMore" : "shareCardCategoryLess", {
+            category: catName(row.categoryId), amount: money(Math.abs(row.deltaMinor))
+          });
+        } else {
+          line = t(row.direction === "up" ? "shareCardCategoryUp" : "shareCardCategoryDown", { category: catName(row.categoryId) });
+        }
+        display.contentLines.push({ kind: "category", text: line });
+      });
     }
-    return (
-      '<fieldset class="segmented chapter-switch">' +
-      '<legend class="visually-hidden">' + t("bDetailTabsLabel") + "</legend>" +
-      tab("changes", t("bTabChanges")) + tab("places", t("bTabPlaces")) + tab("rhythm", t("bTabRhythm")) +
-      "</fieldset>"
-    );
-  }
-
-  function detailContentHTML(snapshot) {
-    if (snapshot.state !== "ready" || snapshot.totals.expenseMinor === 0) {
-      return stateBlockHTML(snapshot);
-    }
-    const isYear = snapshot.kind === "year";
-    if (state.direction === "a") {
-      let html = "";
-      if (isYear) html += yearChartSectionHTML(snapshot);
-      html += detailChangesHTML(snapshot);
-      html += detailStructureHTML(snapshot);
-      html += detailRhythmHTML(snapshot);
-      if (isYear) html += merchantsHTML(snapshot);
-      html += unconvertedHTML(snapshot);
-      html += basisSectionHTML(snapshot);
-      return html;
-    }
-    let html = "";
-    if (state.detailTab === "changes") {
-      html += detailChangesHTML(snapshot) || detailStructureHTML(snapshot);
-    } else if (state.detailTab === "places") {
-      html += detailStructureHTML(snapshot);
-      html += factsGridHTML(snapshot);
-    } else {
-      if (isYear) html += yearChartSectionHTML(snapshot);
-      html += factsGridHTML(snapshot);
-      html += detailNarrativesHTML(snapshot, isYear ? ["year.months", "year.recordPeak"] : ["streak", "frequency"]);
-      if (isYear) html += merchantsHTML(snapshot);
-    }
-    html += unconvertedHTML(snapshot);
-    html += basisSectionHTML(snapshot);
-    return html;
-  }
-
-  function shareAmountLine(snapshot) {
-    if (!state.share.includeAmounts) return t("shareCardAmountHidden");
-    return t("shareCardTotal", { amount: fmtMoney(snapshot.totals.expenseMinor, snapshot.baseCurrency) });
-  }
-
-  function shareChangeLine(snapshot) {
-    if (!state.share.includeAmounts) return "";
-    const c = snapshot.comparison;
-    if (!c || !c.hasComparableExpense) return "";
-    if (c.expenseDeltaMinor === 0) return t("shareCardVersusFlat");
-    if (c.expensePercent === null) return "";
-    const key = c.expenseDeltaMinor > 0 ? "shareCardVersusUp" : "shareCardVersusDown";
-    return t(key, { percent: fmtPercent(Math.abs(c.expensePercent), false) });
-  }
-
-  function shareCategoryLines(snapshot) {
-    if (!state.share.includeCategories) return "";
-    const c = snapshot.comparison;
-    const parts = [];
-    let down = null;
-    let up = null;
-    if (c) {
-      down = c.categoryChanges.filter(function (row) { return row.deltaMinor < 0; }).sort(function (a, b) { return a.deltaMinor - b.deltaMinor; })[0] || null;
-      up = c.categoryChanges.filter(function (row) { return row.deltaMinor > 0; }).sort(function (a, b) { return b.deltaMinor - a.deltaMinor; })[0] || null;
-    }
-    if (down) {
-      parts.push(state.share.includeAmounts
-        ? t("shareCardCategoryLess", { category: catName(down.category), amount: fmtMoney(Math.abs(down.deltaMinor), snapshot.baseCurrency) })
-        : t("shareCardCategoryDown", { category: catName(down.category) }));
-    }
-    if (up) {
-      parts.push(state.share.includeAmounts
-        ? t("shareCardCategoryMore", { category: catName(up.category), amount: fmtMoney(Math.abs(up.deltaMinor), snapshot.baseCurrency) })
-        : t("shareCardCategoryUp", { category: catName(up.category) }));
-    }
-    if (parts.length) return parts.join(" · ");
-    if (snapshot.categories.length) {
-      const top = snapshot.categories[0];
-      const tenths = shareTenths(snapshot, top.id);
-      return catName(top.id) + " · " + formatShareTenths(tenths);
-    }
-    return "";
+    return display;
   }
 
   function shareCardHTML(snapshot) {
-    const isMonth = snapshot.kind === "month";
-    const monthName = isMonth ? formatMonthOnly(snapshot.period.month) : "";
-    const title = state.direction === "b"
-      ? t(isMonth ? "shareCardTitleMonth" : "shareCardTitleYear", { month: monthName })
-      : t(isMonth ? "shareCardHeadlineMonth" : "shareCardHeadlineYear", { month: monthName });
-    const palette = state.direction === "b" ? state.share.theme : "auto";
-    const brand = state.share.includeBrand
-      ? '<div class="share-card-brand">' + brandMark(20) + "<span>" + t("shareBrandLine") + "</span></div>"
-      : "";
-    const change = shareChangeLine(snapshot);
-    const categories = shareCategoryLines(snapshot);
+    const d = shareDisplay(snapshot);
+    const brand = d.brand ? '<div class="share-card-brand">' + brandMark(20) + "<span>" + d.brand.toUpperCase() + "</span></div>" : "";
+    let body = "";
+    if (d.hasContent) {
+      body = d.contentLines.map(function (line) {
+        if (line.kind === "amount") return '<p class="share-card-amount">' + line.text + "</p>";
+        if (line.kind === "change") return '<p class="share-card-change">' + line.text + "</p>";
+        return '<p class="share-card-categories">' + line.text + "</p>";
+      }).join("");
+    } else {
+      body = '<p class="share-empty-title">' + d.messageTitle + '</p><p class="share-empty-copy">' + d.messageBody + "</p>";
+    }
     return (
-      '<article class="share-card dir-' + state.direction + (state.share.includeAmounts ? " has-amounts" : " no-amounts") + '" data-palette="' + palette + '" data-has-amounts="' + (state.share.includeAmounts ? "true" : "false") + '" aria-labelledby="share-card-title">' +
+      '<article class="share-card' + (d.hasContent ? " has-amounts" : " no-amounts") + '" data-has-content="' + (d.hasContent ? "true" : "false") + '" aria-labelledby="share-card-title">' +
       brand +
-      '<div class="share-card-meta"><span>' + t(isMonth ? "shareCardKickerMonth" : "shareCardKickerYear") + "</span><span>" + formatPeriodTitle(snapshot.kind, snapshot.key) + "</span></div>" +
-      '<h2 class="share-card-title" id="share-card-title">' + title + "</h2>" +
+      '<div class="share-card-meta"><span>' + d.kicker + "</span><span>" + d.period + "</span></div>" +
+      '<h2 class="share-card-title" id="share-card-title">' + d.period + "</h2>" +
       '<div class="share-card-rule" aria-hidden="true"></div>' +
-      '<p class="share-card-amount">' + shareAmountLine(snapshot) + "</p>" +
-      (change ? '<p class="share-card-change">' + change + "</p>" : "") +
-      (categories ? '<p class="share-card-categories">' + categories + "</p>" : "") +
-      '<div class="share-card-footer"><span>' + t("shareCardFooter") + "</span><span aria-hidden=\"true\">↗</span></div>" +
+      body +
+      '<div class="share-card-footer"><span>' + d.footer + "</span><span aria-hidden=\"true\">↗</span></div>" +
       "</article>"
     );
   }
@@ -1364,34 +1096,21 @@
     );
   }
 
-  function shareThemeSwitchHTML() {
-    function option(value, label) {
-      return '<label class="seg-option"><input type="radio" name="share-theme" value="' + value + '" data-change="share-theme" data-focus-key="share-theme-' + value + '"' + (state.share.theme === value ? " checked" : "") + '><span>' + label + "</span></label>";
-    }
-    return (
-      '<fieldset class="segmented share-theme-switch">' +
-      '<legend class="visually-hidden">' + t("shareThemeLabel") + "</legend>" +
-      option("paper", t("shareThemePaper")) + option("pine", t("shareThemePine")) + option("ink", t("shareThemeInk")) +
-      "</fieldset>"
-    );
-  }
-
   function shareScreenHTML(snapshot) {
-    const topbar = '<header class="report-top">' +
-      '<button type="button" class="icon-button" data-action="back" data-focus-key="back" aria-label="' + t("back") + '">' + icon("chevronLeft", 23) + "</button>" +
-      "</header>";
+    const topbar = '<header class="report-top"><button type="button" class="icon-button" data-action="back" data-focus-key="back" aria-label="' + t("back") + '">' + icon("chevronLeft", 23) + "</button></header>";
+    const header = '<header class="share-head"><p class="eyebrow">' + t("shareTitle") + '</p><h1 tabindex="-1" data-focus-heading>' + t("shareResearchHeading") + "</h1>" +
+      '<p class="share-subtitle">' + t("shareSubtitle") + "</p></header>";
     if (snapshot.state !== "ready") {
-      return '<div class="app-scroll share-scroll">' + topbar +
-        '<header class="share-head"><h1 tabindex="-1" data-focus-heading>' + t("shareTitle") + "</h1></header>" +
-        stateBlockHTML(snapshot) +
-        '<p class="footnote">' + t("localOnlyFoot") + "</p>" +
-        "</div>";
+      return '<div class="app-scroll share-scroll">' + topbar + header +
+        noticeHTML("info", t("shareP4Deferred"), t("shareP4DeferredBody")) +
+        stateBlockHTML(snapshot) + "</div>";
     }
+    const display = shareDisplay(snapshot);
+    const disabled = display.hasContent ? "" : " disabled";
     return (
       '<div class="app-scroll share-scroll">' +
-      topbar +
-      '<header class="share-head"><p class="eyebrow">' + t("shareTitle") + '</p><h1 tabindex="-1" data-focus-heading>' + formatPeriodTitle(snapshot.kind, snapshot.key) + "</h1>" +
-      '<p class="share-subtitle">' + t("shareSubtitle") + "</p></header>" +
+      topbar + header +
+      noticeHTML("info", t("shareP4Deferred"), t("shareP4DeferredBody")) +
       '<section class="share-preview" aria-label="' + t("sharePreviewLabel") + '">' + shareCardHTML(snapshot) + "</section>" +
       '<section class="share-options" aria-labelledby="share-options-title">' +
       '<div class="section-heading"><h2 id="share-options-title">' + t("shareSettings") + "</h2></div>" +
@@ -1400,149 +1119,18 @@
       shareOptionRow("includeCategories", t("shareToggleCategories"), state.share.includeCategories) +
       shareOptionRow("includeBrand", t("shareToggleBrand"), state.share.includeBrand) +
       "</div>" +
-      (state.direction === "b"
-        ? '<div class="share-theme-row"><span class="option-copy">' + t("shareThemeLabel") + "</span>" + shareThemeSwitchHTML() + "</div>"
-        : "") +
+      '<p class="section-note">' + t("shareAtLeastOne") + "</p>" +
+      '<p class="section-note share-reset-note">' + t("shareResetNote") + "</p>" +
       '<p class="section-note">' + t("sharePrivateNote") + "</p>" +
       "</section>" +
       '<div class="share-actions">' +
-      '<button type="button" class="btn-primary" data-action="share-download" data-focus-key="share-download">' + icon("download", 18) + " " + t("shareSave") + "</button>" +
-      '<button type="button" class="btn-secondary" data-action="share-system" data-focus-key="share-system">' + icon("share", 18) + " " + t("shareSystem") + "</button>" +
+      '<button type="button" class="btn-primary" data-action="share-download" data-focus-key="share-download"' + disabled + ">" + icon("download", 18) + " " + t("shareSave") + "</button>" +
+      '<button type="button" class="btn-secondary" data-action="share-system" data-focus-key="share-system"' + disabled + ">" + icon("share", 18) + " " + t("shareSystem") + "</button>" +
       "</div>" +
+      (display.hasContent ? "" : '<p class="share-empty-note">' + t("shareDisabledBecauseEmpty") + "</p>") +
       '<p class="footnote">' + t("localOnlyFoot") + "</p>" +
       "</div>"
     );
-  }
-
-  function evidenceSheetHTML(snapshot) {
-    const hidden = state.hideAmounts;
-    const c = snapshot.comparison;
-    const currentPeriod = formatPeriodTitle(snapshot.kind, snapshot.key) + " · " + formatDateRange(snapshot.period.start, snapshot.effectiveEnd);
-    let previousPeriod = "";
-    if (c) {
-      previousPeriod = formatPeriodTitle(snapshot.kind, c.previous.key) + " · " + formatDateRange(c.previous.start, c.previous.end);
-    }
-    let evidence = "";
-    evidence += '<div class="evidence-periods">' +
-      '<div><span>' + t("currentLabel") + "</span><strong>" + currentPeriod + "</strong></div>" +
-      (c ? '<div><span>' + t("previousLabel") + "</span><strong>" + previousPeriod + "</strong></div>" : "") +
-      "</div>";
-    evidence += '<div class="evidence-tags"><span>' + t("evidenceIncluded", { count: fmtCount(snapshot.totals.includedCount) }) + "</span>" +
-      (snapshot.totals.unconvertedCount > 0 ? '<span class="evidence-excluded">' + t("evidenceUnconverted", { count: fmtCount(snapshot.totals.unconvertedCount) }) + "</span>" : "") +
-      "</div>";
-    if (c) {
-      let totalLine = t("evidenceTotal", {
-        previous: displayMoney(c.previousExpenseMinor, hidden),
-        current: displayMoney(snapshot.totals.expenseMinor, hidden),
-        delta: displayDelta(c.expenseDeltaMinor, hidden)
-      });
-      if (c.expensePercent !== null) totalLine += " · " + pctOrMask(c.expensePercent, hidden, true);
-      evidence += '<p class="evidence-equation">' + totalLine + "</p>";
-      let topChange = null;
-      if (snapshot.kind === "month") {
-        const primary = snapshot.insights.find(function (insight) { return insight.id === "month.change"; });
-        if (primary) topChange = primary.topDecrease || primary.topIncrease;
-      } else {
-        const primary = snapshot.insights.find(function (insight) { return insight.id === "year.change"; });
-        if (primary) topChange = snapshot.totals.expenseMinor >= c.previousExpenseMinor ? primary.topIncrease : primary.topDecrease;
-      }
-      if (topChange) {
-        evidence += '<p class="evidence-equation evidence-category">' + t("evidenceCategoryChange", {
-          category: catName(topChange.category),
-          previous: displayMoney(topChange.previousMinor, hidden),
-          current: displayMoney(topChange.currentMinor, hidden),
-          delta: displayDelta(topChange.deltaMinor, hidden)
-        }) + "</p>";
-      }
-    } else {
-      evidence += '<p class="evidence-equation">' + t("expenseLabel") + "：" + displayMoney(snapshot.totals.expenseMinor, hidden) + "</p>";
-      if (!snapshot.isComplete) evidence += '<p class="section-note">' + t(snapshot.kind === "month" ? "incompleteMonthBody" : "incompleteYearBody") + "</p>";
-    }
-    const formulas = [];
-    if (c) {
-      formulas.push(t("formulaChange"), t("formulaPercent"), t("formulaCategory"));
-    } else {
-      formulas.push(t("formulaChange"));
-    }
-    return (
-      '<div class="sheet-layer" data-sheet-scrim>' +
-      '<section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">' +
-      '<div class="sheet-grabber" aria-hidden="true"></div>' +
-      '<div class="sheet-head"><p class="eyebrow">' + t("reviewTag") + '</p><button type="button" class="icon-button sheet-close" data-action="close-sheet" data-focus-key="sheet-close" aria-label="' + t("close") + '">' + icon("close", 21) + "</button></div>" +
-      '<h2 id="sheet-title" tabindex="-1">' + t("evidenceTitle") + "</h2>" +
-      '<p class="sheet-intro">' + t("evidenceIntro") + "</p>" +
-      evidence +
-      '<div class="formula-box"><h3>' + t("evidenceTitle") + "</h3><ul>" +
-      formulas.map(function (formula) { return "<li>" + formula + "</li>"; }).join("") +
-      "</ul></div>" +
-      '<p class="sheet-source">' + t("formulaSource") + "</p>" +
-      "</section>" +
-      "</div>"
-    );
-  }
-
-  function homeScreenHTML(snapshot) {
-    let content = reportTopbar(snapshot) + reportHeaderHTML(snapshot, false) + periodNoticesHTML(snapshot);
-    content += '<div class="review-body">';
-    if (snapshot.state !== "ready" || snapshot.totals.expenseMinor === 0) {
-      content += stateBlockHTML(snapshot);
-      if (snapshot.state !== "unconvertedOnly") content += unconvertedHTML(snapshot);
-    } else {
-      const hero = heroSummaryHTML(snapshot);
-      const primary = primaryInsight(snapshot);
-      const story = storyHTML(primary, snapshot, "primary-story");
-      const cues = state.direction === "a" ? cuesHTML(snapshot, primary) : "";
-      const chart = snapshot.kind === "year" ? yearChartHTML(snapshot, false) : "";
-      const detailLink = (
-        '<div class="read-more-row">' +
-        '<button type="button" class="read-more-button" data-action="open-detail" data-focus-key="open-detail">' + t("openDetail") + " " + icon("arrowRight", 18) + "</button>" +
-        "</div>"
-      );
-      if (state.direction === "a") {
-        content += hero + story + cues + chart + detailLink;
-      } else {
-        content += story + hero + chart + detailLink;
-      }
-      content += unconvertedHTML(snapshot);
-      content += '<p class="footnote">' + t("netNote") + "</p>";
-    }
-    content += '<p class="footnote">' + t("localOnlyFoot") + "</p>";
-    content += "</div>";
-    return '<div class="app-scroll report-scroll">' + content + "</div>";
-  }
-
-  function detailScreenHTML(snapshot) {
-    let content = reportTopbar(snapshot) + reportHeaderHTML(snapshot, true) + periodNoticesHTML(snapshot);
-    if (snapshot.state === "ready" && snapshot.totals.expenseMinor > 0) {
-      if (state.direction === "b") content += detailTabsHTML();
-      content += '<div class="review-body detail-body">' + detailContentHTML(snapshot) + "</div>";
-      content += '<p class="footnote">' + t("netNote") + "</p>";
-    } else {
-      content += '<div class="review-body">' + stateBlockHTML(snapshot) + unconvertedHTML(snapshot) + "</div>";
-    }
-    content += '<p class="footnote">' + t("localOnlyFoot") + "</p>";
-    return '<div class="app-scroll report-scroll">' + content + "</div>";
-  }
-
-  function screenHTML(snapshot) {
-    if (state.screen === "entry-stats") return entryStatsHTML();
-    if (state.screen === "entry-me") return entryMeHTML();
-    if (state.screen === "home") return homeScreenHTML(snapshot);
-    if (state.screen === "detail") return detailScreenHTML(snapshot);
-    return shareScreenHTML(snapshot);
-  }
-
-  const SHARE_PALETTES = {
-    autoLight: { bg: "#FFFEFB", fg: "#17211E", muted: "#64716B", accent: "#1C564A", rule: "#DED8CA" },
-    autoDark: { bg: "#181D1A", fg: "#F2F0E7", muted: "#A5B0AA", accent: "#8DCEAB", rule: "#3A453E" },
-    paper: { bg: "#F8F2E5", fg: "#24312B", muted: "#6C766F", accent: "#295C4D", rule: "#D9CEBA" },
-    pine: { bg: "#21483D", fg: "#F7F0DD", muted: "#CBD9CC", accent: "#F0C48B", rule: "#5A7566" },
-    ink: { bg: "#1F1E1C", fg: "#F3EDE0", muted: "#B5AC9D", accent: "#E1B98C", rule: "#4A463E" }
-  };
-
-  function currentSharePalette() {
-    if (state.direction === "b") return SHARE_PALETTES[state.share.theme] || SHARE_PALETTES.paper;
-    return state.theme === "dark" ? SHARE_PALETTES.autoDark : SHARE_PALETTES.autoLight;
   }
 
   function segmentText(text) {
@@ -1582,35 +1170,29 @@
 
   function drawCanvasLines(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
     const lines = wrapCanvasText(ctx, text, maxWidth).slice(0, maxLines || 4);
-    lines.forEach(function (line, index) {
-      ctx.fillText(line, x, y + index * lineHeight);
-    });
+    lines.forEach(function (line, index) { ctx.fillText(line, x, y + index * lineHeight); });
     return y + lines.length * lineHeight;
   }
 
   function makeShareCanvas() {
     const snapshot = currentSnapshot();
-    const palette = currentSharePalette();
+    const display = shareDisplay(snapshot);
+    if (!display.hasContent) return null;
+    const palette = state.theme === "dark"
+      ? { bg: "#181D1A", fg: "#F2F0E7", muted: "#A5B0AA", accent: "#8DCEAB", rule: "#3A453E" }
+      : { bg: "#FFFEFB", fg: "#17211E", muted: "#64716B", accent: "#1C564A", rule: "#DED8CA" };
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1350;
     const ctx = canvas.getContext("2d");
-    const isMonth = snapshot.kind === "month";
-    const monthName = isMonth ? formatMonthOnly(snapshot.period.month) : "";
-    const period = formatPeriodTitle(snapshot.kind, snapshot.key);
-    const serif = "'Iowan Old Style', 'New York', 'Songti SC', 'Noto Serif CJK SC', Georgia, serif";
     const sans = "'SF Pro Display', 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif";
-    const title = state.direction === "b"
-      ? t(isMonth ? "shareCardTitleMonth" : "shareCardTitleYear", { month: monthName })
-      : t(isMonth ? "shareCardHeadlineMonth" : "shareCardHeadlineYear", { month: monthName });
-
     ctx.fillStyle = palette.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textBaseline = "top";
     ctx.fillStyle = palette.rule;
     ctx.fillRect(88, 86, 904, 2);
-
     let y = 128;
-    if (state.share.includeBrand) {
+    if (display.brand) {
       ctx.fillStyle = palette.accent;
       ctx.fillRect(88, y, 34, 34);
       ctx.fillStyle = palette.bg;
@@ -1619,60 +1201,62 @@
       ctx.fillRect(97, y + 20, 9, 2);
       ctx.fillStyle = palette.fg;
       ctx.font = "600 22px " + sans;
-      ctx.textBaseline = "top";
-      ctx.fillText(t("shareBrandLine"), 138, y + 5);
+      ctx.fillText(display.brand.toUpperCase(), 138, y + 5);
       y += 70;
     }
-
     ctx.fillStyle = palette.muted;
     ctx.font = "600 22px " + sans;
-    ctx.textBaseline = "top";
-    ctx.fillText(t(isMonth ? "shareCardKickerMonth" : "shareCardKickerYear"), 88, y);
+    ctx.fillText(display.kicker, 88, y);
     ctx.textAlign = "right";
-    ctx.fillText(period, 992, y);
+    ctx.fillText(display.period, 992, y);
     ctx.textAlign = "left";
     y += 70;
-
     ctx.fillStyle = palette.fg;
-    ctx.font = (state.direction === "b" ? "600 92px " : "700 86px ") + (state.direction === "b" ? serif : sans);
-    y = drawCanvasLines(ctx, title, 84, y, 920, state.direction === "b" ? 112 : 104, 3);
+    ctx.font = "700 86px " + sans;
+    y = drawCanvasLines(ctx, display.period, 84, y, 920, 102, 2);
     y += 42;
     ctx.fillStyle = palette.rule;
     ctx.fillRect(88, y, 904, 2);
     y += 58;
-
-    ctx.fillStyle = state.share.includeAmounts ? palette.fg : palette.accent;
-    ctx.font = (state.share.includeAmounts ? "600 64px " : "500 42px ") + sans;
-    y = drawCanvasLines(ctx, shareAmountLine(snapshot), 88, y, 900, state.share.includeAmounts ? 78 : 58, 2);
-    y += 20;
-
-    const change = shareChangeLine(snapshot);
-    if (change) {
-      ctx.fillStyle = palette.muted;
-      ctx.font = "500 34px " + sans;
-      y = drawCanvasLines(ctx, change, 88, y, 900, 48, 2);
-      y += 22;
-    }
-
-    const categories = shareCategoryLines(snapshot);
-    if (categories) {
-      ctx.fillStyle = palette.accent;
-      ctx.font = "600 32px " + sans;
-      y = drawCanvasLines(ctx, categories, 88, y, 900, 46, 3);
-      y += 28;
-    }
-
+    display.contentLines.forEach(function (line) {
+      if (line.kind === "amount") {
+        ctx.fillStyle = palette.fg;
+        ctx.font = "650 54px " + sans;
+        y = drawCanvasLines(ctx, line.text, 88, y, 900, 70, 2);
+        y += 14;
+      } else if (line.kind === "change") {
+        ctx.fillStyle = palette.muted;
+        ctx.font = "500 32px " + sans;
+        y = drawCanvasLines(ctx, line.text, 88, y, 900, 46, 2);
+        y += 12;
+      } else {
+        ctx.fillStyle = palette.accent;
+        ctx.font = "600 32px " + sans;
+        y = drawCanvasLines(ctx, line.text, 88, y, 900, 46, 2);
+        y += 10;
+      }
+    });
     ctx.fillStyle = palette.muted;
     ctx.font = "400 24px " + sans;
-    const footerY = 1260;
-    ctx.fillText(t("shareCardFooter"), 88, footerY);
-    ctx.textAlign = "right";
-    ctx.fillText(state.direction === "b" ? "B" : "A", 992, footerY);
-    ctx.textAlign = "left";
+    ctx.fillText(display.footer, 88, 1260);
     ctx.fillStyle = palette.rule;
     ctx.fillRect(88, 1224, 904, 2);
-
-    return { canvas: canvas, snapshot: snapshot, filename: "personal-ledger-review-" + snapshot.key + "-" + state.direction + ".png" };
+    window.P4_APP.lastShareExport = {
+      filename: "personal-ledger-review-" + snapshot.key + ".png",
+      width: 1080,
+      height: 1350,
+      period: display.period,
+      kicker: display.kicker,
+      brand: display.brand,
+      payload: JSON.parse(JSON.stringify(display.payload)),
+      contentLines: display.contentLines.map(function (line) { return { kind: line.kind, text: line.text }; })
+    };
+    return {
+      canvas: canvas,
+      snapshot: snapshot,
+      display: display,
+      filename: "personal-ledger-review-" + snapshot.key + ".png"
+    };
   }
 
   function canvasBlob(canvas) {
@@ -1687,6 +1271,7 @@
   async function downloadShareImage() {
     try {
       const made = makeShareCanvas();
+      if (!made) { showToast(t("shareDisabledBecauseEmpty")); return; }
       const blob = await canvasBlob(made.canvas);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -1705,6 +1290,7 @@
   async function systemShareImage() {
     try {
       const made = makeShareCanvas();
+      if (!made) { showToast(t("shareDisabledBecauseEmpty")); return; }
       const blob = await canvasBlob(made.canvas);
       const file = new File([blob], made.filename, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
@@ -1718,9 +1304,12 @@
     }
   }
 
-  function findFocusTarget(key) {
-    if (!key) return null;
-    return qs('[data-focus-key="' + key + '"]', els.appRoot) || qs('[data-focus-key="' + key + '"]', els.tabRoot);
+  function screenHTML(snapshot) {
+    if (state.screen === "entry-stats") return entryStatsHTML();
+    if (state.screen === "entry-me") return entryMeHTML();
+    if (state.screen === "bills") return billsScreenHTML(snapshot);
+    if (state.screen === "share") return shareScreenHTML(snapshot);
+    return homeScreenHTML(snapshot);
   }
 
   function commit(options) {
@@ -1732,29 +1321,29 @@
     const activeKey = activeInPhone && active.getAttribute ? active.getAttribute("data-focus-key") : null;
     const snapshot = currentSnapshot();
 
+    if (state.screen === "bills" && !state.billContext) state.screen = "home";
     applyStateToDocument(snapshot);
     els.appRoot.innerHTML = screenHTML(snapshot);
     els.tabRoot.innerHTML = state.screen === "entry-stats" || state.screen === "entry-me" ? tabbarHTML() : "";
-    els.sheetRoot.innerHTML = state.sheet === "evidence" ? evidenceSheetHTML(snapshot) : "";
-    els.appRoot.inert = state.sheet === "evidence";
-    els.tabRoot.inert = state.sheet === "evidence";
+    if (els.sheetRoot) els.sheetRoot.innerHTML = "";
 
     const scroller = qs(".app-scroll", els.appRoot);
-    if (scroller) scroller.scrollTop = opts.preserveScroll ? previousScroll : 0;
+    if (scroller) {
+      const targetScroll = opts.scrollTop !== undefined ? opts.scrollTop : opts.preserveScroll ? previousScroll : 0;
+      // Restored report position must be immediate, not a smooth animation
+      // from the top of the page. The stylesheet's smooth scrolling is for
+      // user-initiated movement only.
+      try { scroller.scrollTo({ top: targetScroll, left: 0, behavior: "instant" }); }
+      catch (error) { scroller.scrollTop = targetScroll; }
+    }
 
     let target = null;
-    if (state.sheet === "evidence") {
-      target = qs('[data-focus-key="sheet-close"]', els.sheetRoot);
-    } else if (opts.focusHeading) {
-      target = qs("[data-focus-heading]", els.appRoot);
-    } else {
+    if (opts.focusHeading) target = qs("[data-focus-heading]", els.appRoot);
+    else {
       const wantedKey = opts.focusKey !== undefined ? opts.focusKey : activeKey;
-      target = findFocusTarget(wantedKey);
+      if (wantedKey) target = qs('[data-focus-key="' + wantedKey + '"]', els.appRoot) || qs('[data-focus-key="' + wantedKey + '"]', els.tabRoot);
     }
-    if (target && typeof target.focus === "function") {
-      target.focus({ preventScroll: true });
-    }
-
+    if (target && typeof target.focus === "function") target.focus({ preventScroll: true });
     updateLab();
     updateURL();
   }
@@ -1769,34 +1358,67 @@
     }
     state.kind = kind === "year" ? "year" : "month";
     state.screen = "home";
-    state.detailTab = "changes";
-    state.sheet = null;
+    state.evidenceOpen = { main: false, streak: false };
+    state.billContext = null;
     commit({ focusHeading: true });
   }
 
-  function closeSheet() {
-    const triggerKey = state.returnFocusKey;
-    state.sheet = null;
-    state.returnFocusKey = null;
-    commit({ preserveScroll: true, focusKey: triggerKey || null });
+  function openShare() {
+    state.share = {
+      includeAmounts: false,
+      includeCategories: false,
+      includeBrand: false
+    };
+    state.shareReturn = state.screen === "entry-stats" || state.screen === "entry-me" ? "home" : state.screen;
+    state.screen = "share";
+    commit({ focusHeading: true });
+  }
+
+  function openBills(categoryId, source, key, triggerKey) {
+    const snapshot = currentSnapshot();
+    const context = source === "streak"
+      ? makeStreakBillContext(snapshot, categoryId, key)
+      : makeMainBillContext(snapshot, categoryId);
+    if (!context) return;
+    const scroller = qs(".app-scroll", els.appRoot);
+    state.returnScroll = scroller ? scroller.scrollTop : 0;
+    state.returnFocusKey = triggerKey || null;
+    state.billReturnScreen = state.screen;
+    state.billContext = context;
+    state.billSelectedKey = source === "streak"
+      ? (key && context.keys.indexOf(key) !== -1 ? key : context.keys[context.keys.length - 1])
+      : context.keys[0];
+    state.screen = "bills";
+    commit({ focusHeading: true });
+  }
+
+  function leaveBills() {
+    const trigger = state.returnFocusKey;
+    const top = state.returnScroll;
+    state.screen = state.billReturnScreen || "home";
+    state.billContext = null;
+    state.billSelectedKey = null;
+    commit({ scrollTop: top, focusKey: trigger || undefined });
+  }
+
+  function leaveShare() {
+    state.share = {
+      includeAmounts: false,
+      includeCategories: false,
+      includeBrand: false
+    };
+    state.screen = "home";
+    commit({ focusHeading: true });
   }
 
   function goBack() {
-    if (state.sheet) {
-      closeSheet();
-      return;
-    }
-    if (state.screen === "share") {
-      state.screen = state.shareReturn === "detail" ? "detail" : "home";
-    } else if (state.screen === "detail") {
-      state.screen = "home";
-    } else if (state.screen === "home") {
+    if (state.screen === "bills") { leaveBills(); return; }
+    if (state.screen === "share") { leaveShare(); return; }
+    if (state.screen === "home") {
       state.screen = state.entryOrigin === "entry-me" ? "entry-me" : "entry-stats";
-    } else {
-      return;
+      state.billContext = null;
+      commit({ focusHeading: true });
     }
-    state.sheet = null;
-    commit({ focusHeading: true });
   }
 
   function stepPeriod(direction) {
@@ -1806,106 +1428,78 @@
     const target = direction < 0 ? previousKeyFor(snapshot.kind, snapshot.key) : nextKeyFor(snapshot.kind, snapshot.key);
     if (snapshot.kind === "month") state.monthKey = target;
     else state.year = Number(target);
-    state.sheet = null;
+    state.evidenceOpen = { main: false, streak: false };
     commit({ focusKey: direction < 0 ? "prev" : "next" });
   }
 
   function applyScenario(scenario) {
-    state.scenario = oneOf(scenario, VALID_SCENARIOS, "complete");
+    state.scenario = oneOf(scenario, M.SCENARIOS, "complete");
     const defaults = M.getDefaultSelection(state.scenario);
     state.monthKey = defaults.month;
     state.year = defaults.year;
-    state.detailTab = "changes";
-    state.sheet = null;
+    state.evidenceOpen = { main: false, streak: false };
+    state.billContext = null;
+    state.billSelectedKey = null;
+    if (state.screen === "bills") state.screen = "home";
     commit();
   }
 
   function applyPreset(name) {
-    const complete = function () {
+    const base = function () {
       state.scenario = "complete";
       state.monthKey = "2026-11";
       state.year = 2025;
+      state.kind = "month";
+      state.screen = "home";
       state.hideAmounts = false;
-      state.sheet = null;
-      state.detailTab = "changes";
-    };
-    if (name === "entry") {
-      complete();
-      state.screen = "entry-stats";
+      state.evidenceOpen = { main: false, streak: false };
+      state.billContext = null;
+      state.billSelectedKey = null;
       state.entryOrigin = "entry-stats";
-      state.kind = "month";
-    } else if (name === "me") {
-      complete();
-      state.screen = "entry-me";
-      state.entryOrigin = "entry-me";
-      state.kind = "month";
-    } else if (name === "month-home") {
-      complete();
-      state.screen = "home";
-      state.kind = "month";
-    } else if (name === "month-detail") {
-      complete();
-      state.screen = "detail";
-      state.kind = "month";
-    } else if (name === "year-home") {
-      complete();
-      state.screen = "home";
-      state.kind = "year";
-      state.year = 2025;
-    } else if (name === "year-detail") {
-      complete();
-      state.screen = "detail";
-      state.kind = "year";
-      state.year = 2025;
-    } else if (name === "share") {
-      complete();
-      state.screen = "share";
-      state.kind = "month";
-      state.shareReturn = "home";
-      state.share.includeAmounts = false;
-      state.share.includeCategories = true;
-      state.share.includeBrand = false;
-      state.share.theme = "paper";
-    } else if (name === "hidden") {
-      complete();
-      state.screen = "home";
-      state.kind = "month";
-      state.hideAmounts = true;
-    } else if (name === "incomplete") {
-      complete();
-      state.screen = "home";
-      state.kind = "month";
-      state.monthKey = "2026-12";
-    } else if (name === "insufficient") {
-      state.scenario = "sparse";
-      state.screen = "home";
-      state.kind = "month";
-      state.monthKey = "2026-12";
-      state.year = 2026;
-      state.hideAmounts = false;
-      state.detailTab = "changes";
-      state.sheet = null;
-    } else if (name === "empty") {
-      state.scenario = "empty";
-      state.screen = "home";
-      state.kind = "month";
-      state.monthKey = "2026-12";
-      state.year = 2026;
-      state.hideAmounts = false;
-      state.detailTab = "changes";
-      state.sheet = null;
-    } else if (name === "unconverted") {
-      complete();
-      state.scenario = "unconverted";
-      state.screen = "home";
-      state.kind = "month";
-    } else if (name === "english-large") {
-      complete();
-      state.screen = "detail";
-      state.kind = "month";
-      state.lang = "en";
-      state.textSize = "large";
+      state.textSize = "normal";
       state.theme = "light";
+    };
+    if (name === "entry-stats") {
+      base(); state.screen = "entry-stats"; state.entryOrigin = "entry-stats";
+    } else if (name === "entry-me") {
+      base(); state.screen = "entry-me"; state.entryOrigin = "entry-me";
+    } else if (name === "home" || name === "evidence") {
+      base(); state.screen = "home"; state.evidenceOpen.main = name === "evidence";
+    } else if (name === "bills-main") {
+      base(); state.evidenceOpen.main = true; openBills("shopping", "main", null, "bill-main-shopping");
+      return;
+    } else if (name === "bills-main-prev") {
+      base(); openBills("shopping", "main", null, "bill-main-shopping");
+      state.billSelectedKey = state.billContext.keys[1];
+      commit({ preserveScroll: true });
+      return;
+    } else if (name === "bills-streak") {
+      base(); state.evidenceOpen.streak = true; openBills("transport", "streak", "2026-08", "bill-streak-2026-08");
+      return;
+    } else if (name === "hidden") {
+      base(); state.screen = "home"; state.hideAmounts = true;
+    } else if (name === "incomplete") {
+      base(); state.screen = "home"; state.monthKey = "2026-12";
+    } else if (name === "insufficient") {
+      base(); state.scenario = "sparse"; state.monthKey = M.getDefaultSelection("sparse").month; state.screen = "home";
+    } else if (name === "empty") {
+      base(); state.scenario = "empty"; state.screen = "home";
+    } else if (name === "unconverted") {
+      base(); state.scenario = "unconverted"; state.screen = "home";
+    } else if (name === "unconverted-hidden") {
+      base(); state.scenario = "unconverted"; state.screen = "home"; state.hideAmounts = true;
+    } else if (name === "share-default") {
+      base(); state.screen = "share";
+      state.share = { includeAmounts: false, includeCategories: false, includeBrand: false };
+    } else if (name === "share-amount") {
+      base(); state.screen = "share";
+      state.share = { includeAmounts: true, includeCategories: false, includeBrand: false };
+    } else if (name === "year") {
+      base(); state.kind = "year"; state.year = 2025; state.screen = "home";
+    } else if (name === "english-large") {
+      base(); state.lang = "en"; state.textSize = "large"; state.screen = "home";
+    } else if (name === "dark") {
+      base(); state.theme = "dark"; state.screen = "home";
     } else {
       return;
     }
@@ -1922,16 +1516,10 @@
         showToast(t("tabPrototype"));
         break;
       case "tab-charts":
-        state.screen = "entry-stats";
-        state.entryOrigin = "entry-stats";
-        state.sheet = null;
-        commit({ focusHeading: true });
+        state.screen = "entry-stats"; state.entryOrigin = "entry-stats"; commit({ focusHeading: true });
         break;
       case "tab-me":
-        state.screen = "entry-me";
-        state.entryOrigin = "entry-me";
-        state.sheet = null;
-        commit({ focusHeading: true });
+        state.screen = "entry-me"; state.entryOrigin = "entry-me"; commit({ focusHeading: true });
         break;
       case "back":
         goBack();
@@ -1943,25 +1531,16 @@
       case "open-home":
         openHomeFromEntry(actionEl.dataset.kind || "month");
         break;
-      case "open-detail":
-        state.screen = "detail";
-        state.detailTab = "changes";
-        state.sheet = null;
-        commit({ focusHeading: true });
-        break;
       case "open-share":
-        state.shareReturn = state.screen === "detail" ? "detail" : "home";
-        state.screen = "share";
-        state.sheet = null;
-        commit({ focusHeading: true });
+        openShare();
         break;
-      case "open-evidence":
-        state.returnFocusKey = actionEl.getAttribute("data-focus-key");
-        state.sheet = "evidence";
-        commit();
+      case "open-bills":
+        openBills(actionEl.dataset.category, actionEl.dataset.source || "main", actionEl.dataset.billKey || null, actionEl.getAttribute("data-focus-key"));
         break;
-      case "close-sheet":
-        closeSheet();
+      case "toggle-evidence":
+        if (actionEl.dataset.evidence === "streak") state.evidenceOpen.streak = !state.evidenceOpen.streak;
+        else state.evidenceOpen.main = !state.evidenceOpen.main;
+        commit({ preserveScroll: true, focusKey: evidenceToggleKey(actionEl.dataset.evidence === "streak" ? "streak" : "main") });
         break;
       case "prev":
         stepPeriod(-1);
@@ -1983,11 +1562,8 @@
   function onDocumentClick(event) {
     const labButton = event.target.closest("[data-lab]");
     if (labButton) {
-      const kind = labButton.dataset.lab;
-      const value = labButton.dataset.value;
-      if (kind === "direction") state.direction = oneOf(value, VALID_DIRECTIONS, "a");
-      if (kind === "theme") state.theme = oneOf(value, VALID_THEMES, "light");
-      if (kind === "text") state.textSize = oneOf(value, VALID_TEXT, "normal");
+      if (labButton.dataset.lab === "theme") state.theme = oneOf(labButton.dataset.value, VALID_THEMES, "light");
+      if (labButton.dataset.lab === "text") state.textSize = oneOf(labButton.dataset.value, VALID_TEXT, "normal");
       commit();
       return;
     }
@@ -2000,22 +1576,14 @@
       applyPreset(presetButton.dataset.preset);
       return;
     }
-    if (event.target.closest("[data-sheet-scrim]") && !event.target.closest(".sheet")) {
-      closeSheet();
-      return;
-    }
     const actionEl = event.target.closest("[data-action]");
-    if (!actionEl) return;
-    if (actionEl.disabled) return;
+    if (!actionEl || actionEl.disabled) return;
     handleAction(actionEl);
   }
 
   function onDocumentChange(event) {
     const target = event.target;
-    if (target === els.labScenario) {
-      applyScenario(target.value);
-      return;
-    }
+    if (target === els.labScenario) { applyScenario(target.value); return; }
     if (target === els.labLanguage) {
       state.lang = oneOf(target.value, VALID_LANGS, "zh-Hans");
       commit();
@@ -2024,45 +1592,19 @@
     const change = target.getAttribute("data-change");
     if (change === "kind") {
       state.kind = oneOf(target.value, VALID_KINDS, "month");
-      state.detailTab = "changes";
-      state.sheet = null;
+      state.evidenceOpen = { main: false, streak: false };
       commit({ focusKey: target.getAttribute("data-focus-key") });
-    } else if (change === "detail-tab") {
-      state.detailTab = oneOf(target.value, VALID_DETAIL_TABS, "changes");
-      commit({ focusKey: target.getAttribute("data-focus-key") });
+    } else if (change === "bill-period") {
+      state.billSelectedKey = target.value;
+      commit({ focusKey: target.getAttribute("data-focus-key"), scrollTop: 0 });
     } else if (change === "share-option") {
       state.share[target.dataset.option] = !!target.checked;
       commit({ preserveScroll: true, focusKey: target.getAttribute("data-focus-key") });
-    } else if (change === "share-theme") {
-      state.share.theme = oneOf(target.value, VALID_SHARE_THEMES, "paper");
-      commit({ preserveScroll: true, focusKey: target.getAttribute("data-focus-key") });
-    }
-  }
-
-  function onDocumentKeydown(event) {
-    if (event.key === "Escape" && state.sheet === "evidence") {
-      event.preventDefault();
-      closeSheet();
-      return;
-    }
-    if (event.key !== "Tab" || state.sheet !== "evidence") return;
-    const focusable = qsa('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', els.sheetRoot);
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !els.sheetRoot.contains(document.activeElement))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !els.sheetRoot.contains(document.activeElement))) {
-      event.preventDefault();
-      first.focus();
     }
   }
 
   function bindEvents() {
     document.addEventListener("click", onDocumentClick);
     document.addEventListener("change", onDocumentChange);
-    document.addEventListener("keydown", onDocumentKeydown);
   }
-
 })();

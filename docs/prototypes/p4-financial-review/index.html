@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#F7F5EE">
-  <meta name="description" content="Personal Ledger P4.0 个人财务回顾：两套可交互设计方向、月度与年度回顾、隐私分享与边界状态。所有数据均为本地虚构数据。">
-  <title>Personal Ledger · P4.0 财务回顾原型</title>
+  <meta name="description" content="Personal Ledger P4.0.1 个人财务回顾：唯一推荐设计、交易级确定性样本、洞察到相关账单、统一隐私策略与 P4.4 研究预览。所有数据均为本地虚构数据。">
+  <title>Personal Ledger · P4.0.1 财务回顾原型</title>
   <link rel="stylesheet" href="styles.css">
   <script defer src="model.js"></script>
   <script defer src="i18n.js"></script>
@@ -17,30 +17,23 @@
 
   <div class="lab-shell">
     <header class="lab-header">
-      <div class="lab-brand" aria-label="Personal Ledger P4.0 原型">
+      <div class="lab-brand" aria-label="Personal Ledger P4.0.1 原型">
         <span class="lab-mark" aria-hidden="true">
           <svg viewBox="0 0 36 36" width="36" height="36"><rect x="2" y="2" width="32" height="32" rx="10" fill="currentColor"></rect><path d="M11 11.5h14M11 18h14M11 24.5h8" fill="none" stroke="var(--lab-mark-line)" stroke-width="2.2" stroke-linecap="round"></path><circle cx="25.2" cy="24.5" r="2.2" fill="var(--lab-mark-line)"></circle></svg>
         </span>
         <span class="lab-brand-copy">
           <span class="lab-brand-name">Personal Ledger</span>
-          <span class="lab-brand-sub">P4.0 · 个人财务回顾 · 交互原型</span>
+          <span class="lab-brand-sub">P4.0.1 · 唯一推荐设计 · 个人财务回顾</span>
         </span>
       </div>
 
       <div class="lab-controls" aria-label="原型控制">
-        <div class="lab-control lab-control-direction">
-          <span class="lab-label">设计方向</span>
-          <div class="lab-segment" role="group" aria-label="设计方向">
-            <button type="button" data-lab="direction" data-value="a" aria-pressed="true">A · 清晰账本</button>
-            <button type="button" data-lab="direction" data-value="b" aria-pressed="false">B · 一页回看</button>
-          </div>
-        </div>
-
         <label class="lab-control">
           <span class="lab-label">模拟场景</span>
           <select id="labScenario" aria-label="模拟场景">
             <option value="complete">完整数据 · 2024–2026</option>
             <option value="unconverted">完整数据 + 未换算</option>
+            <option value="unconvertedOnly">仅未换算 · 无计入数据</option>
             <option value="sparse">数据不足 · 只有一笔</option>
             <option value="empty">无账单</option>
           </select>
@@ -77,29 +70,30 @@
 
     <div class="lab-layout">
       <aside class="lab-side lab-side-left" aria-label="原型说明">
-        <p class="lab-kicker">P4.0 · DESIGN STUDY</p>
-        <p class="lab-hero-title">财务回顾，<br>不是把统计<br>再画一遍。</p>
-        <p>这个原型只验证两件事：一段记录能不能被读成一页；以及在读、不读、分享时，数字有没有被认真对待。</p>
+        <p class="lab-kicker">P4.0.1 · ONE RECOMMENDED DESIGN</p>
+        <p class="lab-hero-title">这一个月的钱，<br>变了什么，<br>为什么？</p>
+        <p>唯一推荐方案：以 P4.0 的 A（清晰账本）为骨架，吸收 B 的阅读节奏。没有设计方向选择，也没有多主题。</p>
 
         <div class="lab-rule"></div>
 
         <h2>怎么试</h2>
         <ol class="lab-list">
-          <li>点手机底部的「图表」或「我的」，从两个入口进入。</li>
-          <li>在回顾里切换月度 / 年度、上一期 / 下一期。</li>
-          <li>点右上角的眼睛隐藏金额；再点分享，预览一张默认隐藏金额的卡片。</li>
-          <li>把场景切到「未换算」「数据不足」「无账单」，看边界而不只是看漂亮的数据。</li>
+          <li>从统计页或「我的」进入，先看月度回顾；再试年度复用示意。</li>
+          <li>读主洞察 → 展开计算依据 → 查看相关账单 → 切本期 / 上期 → 返回原位置。</li>
+          <li>看「持续变化」：8–11 月连续 3 次下降，分别点开各月账单。</li>
+          <li>点眼睛隐藏金额：检查主洞察、依据、来源、图表、未换算、账单里都没有金额。</li>
+          <li>打开分享：三类内容默认全关；打开任意项后退出重开，必须回到默认。</li>
         </ol>
 
         <div class="lab-rule"></div>
 
-        <p class="lab-small"><strong>虚构数据。</strong>所有金额、分类、商户与日期都在本机内存中生成；没有读取真实账本，没有网络请求，也没有第三方脚本。</p>
-        <p class="lab-small">方向 A：沿用应用的克制统计骨架。<br>方向 B：把一个月 / 一年读成有停顿的页面。</p>
+        <p class="lab-small"><strong>虚构数据。</strong>2,000 余笔交易在浏览器内存中确定性生成；报告、洞察、计数与账单列表都从同一组交易聚合。没有读取真实账本、没有网络请求、没有第三方脚本、没有持久化。</p>
+        <p class="lab-small">数据口径：2026-11 计入支出 ¥8,400.00（51 笔），较 2026-10 增加 ¥230.00；2025 全年 ¥92,080.00。P4.0 的 A/B 设计已保存在 <a href="history/p4.0/index.html">历史原型</a>。</p>
       </aside>
 
       <main class="lab-stage" aria-label="可交互原型">
         <div class="phone" id="phone">
-          <div class="phone-screen" id="phoneScreen" data-direction="a" data-theme="light">
+          <div class="phone-screen" id="phoneScreen" data-theme="light">
             <div class="statusbar" aria-hidden="true">
               <span class="status-time">9:41</span>
               <span class="dynamic-island"></span>
@@ -122,31 +116,36 @@
         <p class="lab-kicker">STATE MAP</p>
         <h2>快速到达</h2>
         <div class="map-grid">
-          <button type="button" data-preset="entry">月度入口</button>
-          <button type="button" data-preset="me">我的入口</button>
-          <button type="button" data-preset="month-home">月度首页</button>
-          <button type="button" data-preset="month-detail">月度详情</button>
-          <button type="button" data-preset="year-home">年度首页</button>
-          <button type="button" data-preset="year-detail">年度详情</button>
-          <button type="button" data-preset="share">分享预览</button>
+          <button type="button" data-preset="entry-stats">统计页入口</button>
+          <button type="button" data-preset="entry-me">我的页入口</button>
+          <button type="button" data-preset="home">月度首页</button>
+          <button type="button" data-preset="evidence">展开计算依据</button>
+          <button type="button" data-preset="bills-main">本期购物账单</button>
+          <button type="button" data-preset="bills-main-prev">上期购物账单</button>
+          <button type="button" data-preset="bills-streak">8 月交通账单</button>
           <button type="button" data-preset="hidden">隐藏金额</button>
           <button type="button" data-preset="incomplete">当前 · 未结束</button>
           <button type="button" data-preset="insufficient">数据不足</button>
           <button type="button" data-preset="empty">无账单</button>
           <button type="button" data-preset="unconverted">含未换算</button>
+          <button type="button" data-preset="unconverted-hidden">未换算 · 隐藏金额</button>
+          <button type="button" data-preset="share-default">分享默认状态</button>
+          <button type="button" data-preset="share-amount">分享 · 允许金额</button>
+          <button type="button" data-preset="year">年度 · 复用示意</button>
           <button type="button" data-preset="english-large">English · 大字号</button>
+          <button type="button" data-preset="dark">深色</button>
         </div>
 
         <div class="lab-rule"></div>
 
         <h2>现在显示</h2>
         <dl class="state-readout" aria-live="polite">
-          <div><dt>方向</dt><dd id="labReadDirection">A</dd></div>
           <div><dt>期间</dt><dd id="labReadPeriod">—</dd></div>
           <div><dt>场景</dt><dd id="labReadScenario">—</dd></div>
+          <div><dt>隐私</dt><dd id="labReadPrivacy">—</dd></div>
           <div><dt>状态</dt><dd id="labReadState">—</dd></div>
         </dl>
-        <p class="lab-small lab-footnote">原型不定义 Pro 门禁，不写数据库，不改正式 Swift 工程。截图与检查记录见目录内 README。</p>
+        <p class="lab-small lab-footnote">原型不定义 Pro 门禁，不写数据库，不改正式 Swift 工程。唯一推荐方案，不提供 A/B 或多主题。</p>
       </aside>
     </div>
   </div>

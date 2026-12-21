@@ -1,6 +1,6 @@
 # 账页 / Ledger
 
-> **P0–P3 已实施，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** 详情：[P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [产品章程](docs/product/PRODUCT.md) · [工程差异审计](docs/product/ENGINEERING-AUDIT.md)。
+> **P0–P3 已关闭，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** P4.0 只完成个人财务回顾的设计、研究、指标规范与可交互原型，等待独立审核；P4.1 未获批。详情：[P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [P4.0 决策记录](docs/product/P4.0-DECISIONS.md) · [可交互原型](docs/prototypes/p4-financial-review/index.html)。
 
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
@@ -51,9 +51,9 @@
 | GitHub Releases | 记录版本说明和 tag；不提供可安装的 iOS 包。请用 Xcode 自行构建。 |
 | 源码 | [github.com/skago/personal-ledger](https://github.com/skago/personal-ledger) |
 
-当前版本：**1.8.7 (Build 20)**。1.8.7 在 1.8.6 免费基线上增加安全副本回滚、多币种 CSV 导出 / 导入与应用内备份提醒；所有现有功能仍免费，Pro 仍留待未来获批的权益，暂不开放购买。详细变化见[更新日志](CHANGELOG.zh-CN.md)。
+当前版本：**1.8.8 (Build 21)**。1.8.8 在 1.8.7 免费基线上包含 P3 三语 / 支持工作与 P3.6 无障碍 / 文案修复；所有现有功能仍免费，Pro 仍留待未来获批的权益，暂不开放购买。P4.0 不新增 Swift 功能、门禁或 schema 变更。详细变化见[更新日志](CHANGELOG.zh-CN.md)与 [P4.0 决策记录](docs/product/P4.0-DECISIONS.md)。
 
-> 真机与商店状态：本轮之前，v1.8.3 (Build 16) 曾在真实 iPhone 15 Pro 上覆盖安装、启动并复核版本 / 账本 / 崩溃日志。2026-12-20 本次只读复核时设备仍为 v1.8.3 (16)，只读复制的 `ledger.sqlite` 仍为 9,059 笔交易 / 163 个分类，SHA-256 `39c753bc…728319`；没有写入真实账本，临时副本核对后已删除。**1.8.7 真机验收尚未做**，最近的真机验收没有完整跑 UI 自动化；真实 App Store Connect / StoreKit Sandbox 交易**尚未验证**。模拟器回归基线见下文。
+> 真机与商店状态：本轮之前，v1.8.3 (Build 16) 曾在真实 iPhone 15 Pro 上覆盖安装、启动并复核版本 / 账本 / 崩溃日志。2026-12-20 本次只读复核时设备仍为 v1.8.3 (16)，只读复制的 `ledger.sqlite` 仍为 9,059 笔交易 / 163 个分类，SHA-256 `39c753bc…728319`；没有写入真实账本，临时副本核对后已删除。**1.8.8 真机验收尚未做**，最近的真机验收没有完整跑 UI 自动化；真实 App Store Connect / StoreKit Sandbox 交易**尚未验证**。模拟器回归基线见下文。
 
 ## 运行
 
@@ -77,7 +77,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-2026-12-20 的模拟器基准：**115 个单元测试 + 48 个 UI 测试**（43 个功能流程 + 5 个性能流程）全部通过。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布审计](docs/product/RELEASE.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
+2026-12-21 的模拟器基准：**186 个单元测试 + 60 个 UI 测试**全部通过（P3.6 日志：`.build/verify-p36-unit.log`、`.build/verify-p36-ui.log`）。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。P4.0 仅文档 + HTML 原型，未重跑这些测试。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布审计](docs/product/RELEASE.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
 
 ```bash
 # 单元测试（iPhone 17，iOS 26.2）

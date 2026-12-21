@@ -1,6 +1,6 @@
 # 账页 / Ledger
 
-> **P0–P3 were implemented for 1.8.8: all current features are free; Pro is not for sale yet.** See the [P2 data-safety report](docs/product/P2-DATA-SAFETY.md), [P3 localization/support report](docs/product/P3-LOCALIZATION-SUPPORT.md), [product charter](docs/product/PRODUCT.md) and [engineering audit](docs/product/ENGINEERING-AUDIT.md).
+> **P0–P3 are closed for 1.8.8: all current features are free; Pro is not for sale yet.** P4.0 is design / research / interactive prototype only, awaiting independent review; P4.1 is not approved. See the [P2 data-safety report](docs/product/P2-DATA-SAFETY.md), [P3 localization/support report](docs/product/P3-LOCALIZATION-SUPPORT.md), [P4.0 decisions](docs/product/P4.0-DECISIONS.md) and [interactive prototype](docs/prototypes/p4-financial-review/index.html).
 
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
@@ -51,9 +51,9 @@ App Lock (Face ID / Touch ID / device passcode) is an iOS-authenticated UI gate,
 | GitHub Releases | Records version notes and tags; does not distribute an installable iOS build. Build from source in Xcode. |
 | Source | [github.com/skago/personal-ledger](https://github.com/skago/personal-ledger) |
 
-Current version: **1.8.7 (Build 20)**. 1.8.7 adds safety-copy rollback, multi-currency CSV export / import and the in-app backup reminder on the 1.8.6 free baseline. All current features remain free; Pro is kept for a future approved benefit and is not for sale. See the [changelog](CHANGELOG.md).
+Current version: **1.8.8 (Build 21)**. 1.8.8 includes the P3 trilingual / support work and P3.6 accessibility and copy fixes on the 1.8.7 free baseline. All current features remain free; Pro is kept for a future approved benefit and is not for sale. P4.0 adds no Swift feature, paywall or schema change. See the [changelog](CHANGELOG.md) and [P4.0 decisions](docs/product/P4.0-DECISIONS.md).
 
-> Device/store status: before this round, v1.8.3 (Build 16) was installed over the previous build on a physical iPhone 15 Pro and its version, ledger and crash logs were checked. A read-only recheck on 2026-12-20 found the device still on v1.8.3 (16); the copied `ledger.sqlite` still had 9,059 transactions / 163 categories and SHA-256 `39c753bc…728319`. Nothing wrote to the real ledger, and the temporary copy was deleted after checking. **Physical-device 1.8.7 acceptance has not been done**; the recent device acceptance did not include full UI automation, and real App Store Connect / StoreKit Sandbox purchases are **not verified**. The simulator regression baseline is below.
+> Device/store status: before this round, v1.8.3 (Build 16) was installed over the previous build on a physical iPhone 15 Pro and its version, ledger and crash logs were checked. A read-only recheck on 2026-12-20 found the device still on v1.8.3 (16); the copied `ledger.sqlite` still had 9,059 transactions / 163 categories and SHA-256 `39c753bc…728319`. Nothing wrote to the real ledger, and the temporary copy was deleted after checking. **Physical-device 1.8.8 acceptance has not been done**; the recent device acceptance did not include full UI automation, and real App Store Connect / StoreKit Sandbox purchases are **not verified**. The simulator regression baseline is below.
 
 ## Requirements and build
 
@@ -78,7 +78,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## Tests
 
-The 2026-12-20 simulator baseline is **115 unit tests + 48 UI tests** (43 functional flows plus 5 performance flows), all passing. UI tests use an isolated temporary database and test preferences via `-uiTesting` and do not touch a real ledger; automatic-backup and App Lock preferences also use a separate suite. See the [development/testing conventions](docs/development-testing-conventions.md) and [product release audit](docs/product/RELEASE.md) for the baseline and device work still pending. `PrivacyManifestTests` checks the privacy manifest bundled in the app.
+The 2026-12-21 simulator baseline is **186 unit tests + 60 UI tests**, all passing (P3.6 logs: `.build/verify-p36-unit.log` and `.build/verify-p36-ui.log`). UI tests use an isolated temporary database and test preferences via `-uiTesting` and do not touch a real ledger; automatic-backup and App Lock preferences also use a separate suite. P4.0 is documentation + HTML prototype only and did not re-run these tests. See the [development/testing conventions](docs/development-testing-conventions.md) and [product release audit](docs/product/RELEASE.md) for the baseline and device work still pending. `PrivacyManifestTests` checks the privacy manifest bundled in the app.
 
 ```bash
 # Unit tests (iPhone 17, iOS 26.2)

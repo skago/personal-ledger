@@ -6,7 +6,7 @@ enum DatabaseManagerError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .fileDatabaseRequired: "当前数据库不是文件数据库，无法执行此操作。"
+        case .fileDatabaseRequired: "当前账本不是文件存储，无法执行此操作。"
         }
     }
 }

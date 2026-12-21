@@ -40,7 +40,7 @@ struct CategoryEditorView: View {
 
     init(category: CategoryRecord) {
         self.mode = .edit(category)
-        _name = State(initialValue: category.name)
+        _name = State(initialValue: CategoryEditorNamePolicy.initialName(for: category))
         _type = State(initialValue: category.type)
         _parentId = State(initialValue: category.parentId)
         _icon = State(initialValue: category.icon)
@@ -101,7 +101,7 @@ struct CategoryEditorView: View {
                 Text("名称")
             } footer: {
                 if isUnmodifiedPreset {
-                    Text("预置分类的名称会随界面语言显示；这里保留存储的原名。若在此修改，保存后使用你输入的名称，不再自动翻译。")
+                    Text("预置分类名称会随界面语言显示。只修改图标或颜色时，不会改写原名；如明确改名，保存后将以你输入的名称为准。")
                 }
             }
 
@@ -318,7 +318,11 @@ struct CategoryEditorView: View {
 
     private func save() {
         guard !isSaving else { return }
-        let draft = CategoryDraft(name: name.trimmed, type: type, parentId: parentId,
+        let originalCategory: CategoryRecord?
+        if case .edit(let category) = mode { originalCategory = category } else { originalCategory = nil }
+        let resolvedName = CategoryEditorNamePolicy.resolvedName(entered: name,
+                                                                  original: originalCategory)
+        let draft = CategoryDraft(name: resolvedName, type: type, parentId: parentId,
                                   icon: icon, color: color, isActive: isActive,
                                   customIcon: customIcon)
         guard !draft.name.isEmpty else {

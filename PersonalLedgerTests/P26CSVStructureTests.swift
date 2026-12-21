@@ -88,8 +88,8 @@ final class P26CSVStructureTests: XCTestCase {
             XCTAssertEqual(parseError.actualColumnCount, 6)
             XCTAssertTrue(parseError.detail.contains("6"))
             XCTAssertTrue(parseError.detail.contains("5"))
-            XCTAssertTrue(parseError.detail.contains("第 3 个逻辑记录"))
-            XCTAssertTrue(parseError.detail.contains("第 4 个物理行"))
+            XCTAssertTrue(parseError.detail.contains("第 3 条记录"))
+            XCTAssertTrue(parseError.detail.contains("从文件第 4 行开始"))
             XCTAssertTrue(parseError.detail.contains("已停止导入"))
         }
         XCTAssertEqual(try count(), 0)

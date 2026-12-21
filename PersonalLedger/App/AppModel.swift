@@ -170,7 +170,7 @@ final class AppModel {
         } catch {
             let memory = try! DatabaseManager(inMemory: true)
             let model = AppModel(manager: memory)
-            model.bootError = "无法打开本地数据库。原数据文件未被修改。请关闭并重新打开 App；如仍失败，请先保留设备数据并联络开发者。\n\n\(error.localizedDescription)"
+            model.bootError = "无法打开账本数据。原始数据文件未被修改。请关闭并重新打开 App；如仍失败，请先保留设备数据并联络开发者。\n\n\(error.localizedDescription)"
             return model
         }
     }

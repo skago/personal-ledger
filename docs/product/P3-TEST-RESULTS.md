@@ -1,5 +1,7 @@
 # P3 全量测试结果
 
+> **P3.6 后记**：该表是 P3 当时基线（177 / 56）。P3.6 收尾后最终为 **186 单元 / 60 UI**，详见 [P3.6-UX-REVIEW-FIX.md](P3.6-UX-REVIEW-FIX.md) 第 5 节；本文件的 P3 baseline 数字保留作历史。
+
 > 结果日期：2026-12-21（本地模拟器）。版本 `1.8.8 (21)`，schema v7。仅本地；无真机、无真实 StoreKit 交易、无推送。
 
 ## 1. 最终结果
@@ -19,8 +21,8 @@ UI 测试：iPhone 17 Pro / iOS 26.5（设备 id `DF67A5A8-CF8D-4470-952F-F14C33
 ## 2. 完成于 P3 的回归 / 新测试
 
 - **单元测试 177** = P2.5 baseline 160 + P2.6 `P26CSVStructureTests` 6 + P3 `P3LocalizationTests` 7 + `P3SupportTests` 4。
-  - `P3LocalizationTests`：Hant 语言解析 / 系统语言、String Catalog 三语 fallback、所有 1,513 条键 en/hant 等价、`%arg` 动态模板（含「共 18 笔」「4 个子分类」）、分类稳定 ID / 改名 / 同名用户分类、语言切换不改数据、搜索本地化别名、地区十例、CSV 规范名、跨语言备份往返。
-  - `P3SupportTests`：12 个离线主题、无虚构邮箱、URL 为 HTTPS 并按语言生成、反馈模板只含用户填写字段与非唯一环境信息、反馈种类 / 可复现性三语翻译。
+  - `P3LocalizationTests`：Hant 语言解析 / 系统语言、String Catalog 三语 fallback、所有 1,513 条（P3 baseline）键 en/hant 等价、`%arg` 动态模板（含「共 18 笔」「4 个子分类」）、分类稳定 ID / 改名 / 同名用户分类、语言切换不改数据、搜索本地化别名、地区十例、CSV 规范名、跨语言备份往返。
+  - `P3SupportTests`：13 个离线主题、无虚构邮箱、URL 为 HTTPS 并按语言生成、反馈模板只含用户填写字段与非唯一环境信息、反馈种类 / 可复现性三语翻译。
 - **UI 测试 56** = 原 44 功能 + 5 性能 + P2.6 逐笔选择 1 + P3 新功能 2 + 三语 / 无障碍截图 4。
   - P2.6 `testDuplicateReviewUsesPerRowDecisionsAndResetsAfterMappingChange`（默认 9 → 冲突开启 10 → 关闭两条疑似 8；返回映射后重置；导入 8；原冲突仍可搜索）。
   - `testTraditionalChineseLanguageSwitchChangesPresetDisplayOnly`（手动切换 `zh-Hant`，分类管理显示「餐飲 / 早餐」，再切回 `zh-Hans`）。

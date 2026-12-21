@@ -18,7 +18,7 @@
 | 09 | 数据管理（概览、提醒、导入 / 导出） | [09](../screenshots/v1.8.8/zh-Hans/09-data-management.png) | [09](../screenshots/v1.8.8/zh-Hant/09-data-management.png) | [09](../screenshots/v1.8.8/en/09-data-management.png) |
 | 10 | 安全副本列表 | [10](../screenshots/v1.8.8/zh-Hans/10-safety-copies.png) | [10](../screenshots/v1.8.8/zh-Hant/10-safety-copies.png) | [10](../screenshots/v1.8.8/en/10-safety-copies.png) |
 | 11 | 安全副本详情 | [11](../screenshots/v1.8.8/zh-Hans/11-safety-copy-detail.png) | [11](../screenshots/v1.8.8/zh-Hant/11-safety-copy-detail.png) | [11](../screenshots/v1.8.8/en/11-safety-copy-detail.png) |
-| 12 | 帮助与反馈（12 个离线主题入口） | [12](../screenshots/v1.8.8/zh-Hans/12-help.png) | [12](../screenshots/v1.8.8/zh-Hant/12-help.png) | [12](../screenshots/v1.8.8/en/12-help.png) |
+| 12 | 帮助与反馈（13 个离线主题入口） | [12](../screenshots/v1.8.8/zh-Hans/12-help.png) | [12](../screenshots/v1.8.8/zh-Hant/12-help.png) | [12](../screenshots/v1.8.8/en/12-help.png) |
 | 13 | 反馈表单（类型、内容、可选复现信息） | [13](../screenshots/v1.8.8/zh-Hans/13-feedback-form.png) | [13](../screenshots/v1.8.8/zh-Hant/13-feedback-form.png) | [13](../screenshots/v1.8.8/en/13-feedback-form.png) |
 | 14 | 关于账页（版本 / 隐私 / 开源许可入口） | [14](../screenshots/v1.8.8/zh-Hans/14-about.png) | [14](../screenshots/v1.8.8/zh-Hant/14-about.png) | [14](../screenshots/v1.8.8/en/14-about.png) |
 | 15 | CSV 导入字段映射 | [15](../screenshots/v1.8.8/zh-Hans/15-import-mapping.png) | [15](../screenshots/v1.8.8/zh-Hant/15-import-mapping.png) | [15](../screenshots/v1.8.8/en/15-import-mapping.png) |
@@ -35,19 +35,19 @@
 | 日期 / 数值 / 货币格式随地区 | ✅（地区独立） | ✅ | ✅（US/GB/DE/…） | `testLanguageAndRegionComposeIndependentlyAcrossLocaleMatrix` |
 | 搜索按本地化预置名命中 | ✅ | ✅ | ✅ | 04 截图（Lunch / 午餐）；`testKeywordSearchFindsLocalizedPresetCategoryWithoutChangingStoredName` |
 | 分类关键词不会逃出日期 / 类型过滤 | ✅ | ✅ | ✅ | 全量 `TransactionSearchTests` |
-| 帮助 12 个离线主题 | ✅ | ✅ | ✅ | 12 截图；`testHelpCatalogHasTwelveDistinctOfflineTopics` |
+| 帮助 13 个离线主题 | ✅ | ✅ | ✅ | 12 截图；`testHelpCatalogHasThirteenDistinctOfflineTopics` |
 | 反馈无邮箱时显示回退、无死按钮 | ✅ | ✅ | ✅（同一实现） | `testHelpFeedbackAndAboutExposeRealSupportPathsWithoutDeadEmail` |
 | 关于页隐私 / 开源 / 第三方许可入口 | ✅ | ✅ | ✅ | 14 截图；同一 UI 测试；`SupportConfiguration` URL 测试 |
 | CSV 规范名跨语言稳定 | ✅ | ✅ | ✅ | 全量测试 `testLanguageSwitchDoesNotRewriteStoredCategoryNamesAndCSVKeepsCanonicalNames` |
 | 旧备份跨语言往返 | ✅ | ✅ | ✅ | `testBackupMadeInOneLanguageRestoresCanonicalCategoryIdentityInAnotherLanguage` |
-| 大字号 / 深色视觉检查 | ✅（简体证据；实现共用） | 同一布局 / 词表 | 同一布局 / 词表 | [截图索引](P3-SCREENSHOT-INDEX.md) |
+| 大字号 / 深色视觉检查 | ✅（P3.6 AXL / XXXL 真实交互，轻 / 深） | ✅（P3.6 AXL / XXXL 真实交互） | ✅（P3.6 AXL / XXXL 真实交互） | [P3.6 报告](P3.6-UX-REVIEW-FIX.md) · [截图索引](P3-SCREENSHOT-INDEX.md) |
 
 ## 3. 本轮视觉 / 可用性修正
 
 - **英文分类磁贴溢出**：`Default` 徽标把英文名称挤成 `Entert…` / `Trans…`；修复为名称可换行、徽标单独一行、名称允许缩放到字号。对应 03 截图。
 - **大字号关键数字**：`AccessibilityXL` 下首页三列 summary 的数字被截断；改为 accessibility 字号时纵向全宽。首页计数 / 记一笔按钮也改为上下排列，日期标题允许两行。对应 a11y 截图。
 - **插值文案没用到译文**：旧 `Text("共 \(n) 笔")` 在英文下仍显示中文；改走显式 `L10n.localized`，修正了 `%arg` 模板优先级。对应修复后的 04 / 05 / 08 / 09 / 16 截图。
-- **英文 CSV 映射表头**：界面标签是英文，右侧未翻译的中文是用户 CSV 的原始列名（数据），不应被当作 UI 文案。Screenshot 15 保留该真实数据。
+- **英文 CSV 映射表头（P3.6 更新）**：P3.6 的 DEBUG 演示 fixture 已按系统语言生成中文 / 繁體 / English 表头；English 与 Hant 均可自动映射，右侧是文件里的本地化列名，不冒充 UI 文案。真实用户 CSV 的原始列名仍按文件显示、不翻译。Screenshot 15 是 P3.6 重跑后的数据。
 
 ## 4. 尚未声称通过
 

@@ -210,7 +210,7 @@ enum CSVCodec {
                 throw ParseError(
                     kind: .invalidCharacterAfterClosingQuote,
                     recordNumber: currentRecordNumber(), physicalLine: line,
-                    detail: "CSV 文件第 \(currentRecordNumber()) 个逻辑记录第 \(line) 个物理行：闭合引号后出现非法字符「\(character)」。引号闭合后只能接分隔符、换行或空白。已停止导入，未写入任何账单。"
+                    detail: "CSV 第 \(currentRecordNumber()) 条记录（从文件第 \(line) 行开始）：闭合引号后出现无法识别的字符「\(character)」。闭合引号后只能接分隔符、换行或空白。已停止导入，未写入任何账单。"
                 )
             }
 
@@ -219,7 +219,7 @@ enum CSVCodec {
                     throw ParseError(
                         kind: .quoteInUnquotedField,
                         recordNumber: currentRecordNumber(), physicalLine: line,
-                        detail: "CSV 文件第 \(currentRecordNumber()) 个逻辑记录第 \(line) 个物理行：引号只能出现在字段开头，或作为字段内的两个连续引号（\"\"）转义。已停止导入，未写入任何账单。"
+                        detail: "CSV 第 \(currentRecordNumber()) 条记录（从文件第 \(line) 行开始）：引号只能出现在字段开头，或在字段内用两个连续引号（\"\"）表示。已停止导入，未写入任何账单。"
                     )
                 }
                 inQuotes = true
@@ -245,7 +245,7 @@ enum CSVCodec {
             throw ParseError(
                 kind: .unterminatedQuote,
                 recordNumber: currentRecordNumber(), physicalLine: quoteStartLine,
-                detail: "CSV 文件第 \(currentRecordNumber()) 个逻辑记录的引号从第 \(quoteStartLine) 个物理行开始，直到文件末尾（第 \(line) 个物理行）仍未闭合。无法确定记录边界，已停止导入，未写入任何账单。"
+                detail: "CSV 第 \(currentRecordNumber()) 条记录的引号从文件第 \(quoteStartLine) 行开始，直到文件末尾（第 \(line) 行）仍未闭合。无法确定记录边界，已停止导入，未写入任何账单。"
             )
         }
         if !field.isEmpty || !row.isEmpty || justClosedQuote {
@@ -274,7 +274,7 @@ enum CSVCodec {
                     throw ParseError(
                         kind: .inconsistentFieldCount,
                         recordNumber: recordNumber, physicalLine: lineNumber,
-                        detail: "CSV 文件第 \(recordNumber) 个逻辑记录（第 \(lineNumber) 个物理行）有 \(current.count) 列，但表头有 \(expected) 列。字段数量不一致可能让金额、币种或备注错位；请给包含逗号的字段加双引号，或修正分隔符。已停止导入，未写入任何账单。",
+                        detail: "CSV 第 \(recordNumber) 条记录（从文件第 \(lineNumber) 行开始）有 \(current.count) 列，但表头有 \(expected) 列。列数不一致可能让金额、币种或备注错位；请给包含逗号的字段加双引号，或修正分隔符。已停止导入，未写入任何账单。",
                         expectedColumnCount: expected, actualColumnCount: current.count
                     )
                 }

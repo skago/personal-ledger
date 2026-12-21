@@ -5,6 +5,7 @@ import SwiftUI
 struct EntryFlowView: View {
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @State private var type: TransactionType = .expense
     @State private var categories: [CategoryRecord] = []
@@ -145,34 +146,52 @@ struct EntryFlowView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
-                .padding(.bottom, 30)
+                .padding(.bottom, dynamicTypeSize.isAccessibilitySize ? 112 : 30)
             }
             .scrollDismissesKeyboard(.interactively)
         }
     }
 
     private var topBar: some View {
-        ZStack {
-            typeSwitch
-            HStack {
-                Button {
-                    noteFocused = false
-                    router.cancelNewEntry()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.body.weight(.semibold))
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // Keep the type choices on their own full-width row so long
+                // English labels and scaled Chinese labels never turn into "…".
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        entryBackButton
+                        Spacer()
+                    }
+                    typeSwitch
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("返回")
-                .accessibilityIdentifier("quickEntry.back")
-                Spacer()
+            } else {
+                ZStack {
+                    typeSwitch
+                    HStack {
+                        entryBackButton
+                        Spacer()
+                    }
+                }
             }
         }
         .padding(.horizontal, 10)
         .padding(.top, 6)
         .padding(.bottom, 4)
+    }
+
+    private var entryBackButton: some View {
+        Button {
+            noteFocused = false
+            router.cancelNewEntry()
+        } label: {
+            Image(systemName: "chevron.left")
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("返回")
+        .accessibilityIdentifier("quickEntry.back")
     }
 
     private var typeSwitch: some View {
@@ -185,7 +204,12 @@ struct EntryFlowView: View {
                     Text(option.title)
                         .font(.subheadline.weight(selected ? .semibold : .regular))
                         .foregroundStyle(selected ? option.tint : Color.secondary)
-                        .frame(width: 65, height: 34)
+                        .lineLimit(1)
+                        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.62 : 1)
+                        .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? 0 : 65,
+                               maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : 65,
+                               minHeight: dynamicTypeSize.isAccessibilitySize ? 48 : 34,
+                               maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : 34)
                         .background(selected ? option.tint.opacity(0.13) : Color.clear, in: Capsule())
                 }
                 .buttonStyle(.plain)
@@ -195,6 +219,7 @@ struct EntryFlowView: View {
         }
         .padding(3)
         .background(Color.ledgerFill, in: Capsule())
+        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil)
     }
 
     // MARK: - Category chooser
@@ -222,7 +247,7 @@ struct EntryFlowView: View {
                     .foregroundStyle(.secondary)
             }
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 16) {
+            LazyVGrid(columns: categoryGridColumns, spacing: 16) {
                 ForEach(presentedCategories) { category in
                     categoryCell(category)
                 }
@@ -239,6 +264,11 @@ struct EntryFlowView: View {
                     .padding(.vertical, 30)
             }
         }
+    }
+
+    private var categoryGridColumns: [GridItem] {
+        let count = dynamicTypeSize.isAccessibilitySize ? 2 : 4
+        return Array(repeating: GridItem(.flexible(), spacing: 8), count: count)
     }
 
     private var categoryPickerSheet: some View {
@@ -278,39 +308,7 @@ struct EntryFlowView: View {
                     .font(.caption.weight(.medium))
                     .accessibilityIdentifier("categorySelect.editFavorites")
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(currentFavorites) { category in
-                        Button {
-                            chooseCategory(category)
-                        } label: {
-                            HStack(spacing: 5) {
-                                if let filename = category.customIcon,
-                                   let image = app.categoryIcons.image(named: filename) {
-                                    Image(uiImage: image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 18, height: 18)
-                                        .clipShape(Circle())
-                                } else {
-                                    Image(systemName: LedgerSymbols.validName(category.icon, fallback: "tag.fill"))
-                                        .font(.caption.weight(.semibold))
-                                }
-                                Text(category.displayName)
-                                    .font(.caption.weight(.medium))
-                                    .lineLimit(1)
-                            }
-                            .foregroundStyle(Color(hex: category.color))
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 34)
-                            .background(Color(hex: category.color).opacity(0.12), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("常用分类 \(category.displayName)")
-                        .accessibilityIdentifier("quickEntry.favorite.\(category.id)")
-                    }
-                }
-            }
+            quickCategoryList(currentFavorites, isRecent: false)
         }
     }
 
@@ -318,40 +316,64 @@ struct EntryFlowView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("最近使用")
                 .font(.subheadline.weight(.semibold))
+            quickCategoryList(recentCategories, isRecent: true)
+        }
+    }
+
+    @ViewBuilder
+    private func quickCategoryList(_ items: [CategoryRecord], isRecent: Bool) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            // A horizontal chip strip hides most of its content at very large
+            // text sizes. Give every shortcut a readable full-width row so it
+            // is visible and reachable without a tiny sideways gesture.
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(items) { category in
+                    quickCategoryButton(category, isRecent: isRecent)
+                }
+            }
+        } else {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(recentCategories) { category in
-                        Button {
-                            chooseCategory(category)
-                        } label: {
-                            HStack(spacing: 5) {
-                                if let filename = category.customIcon,
-                                   let image = app.categoryIcons.image(named: filename) {
-                                    Image(uiImage: image)
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 18, height: 18)
-                                        .clipShape(Circle())
-                                } else {
-                                    Image(systemName: LedgerSymbols.validName(category.icon, fallback: "tag.fill"))
-                                        .font(.caption.weight(.semibold))
-                                }
-                                Text(category.displayName)
-                                    .font(.footnote.weight(.medium))
-                                    .lineLimit(1)
-                            }
-                            .foregroundStyle(Color(hex: category.color))
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 36)
-                            .background(Color(hex: category.color).opacity(0.12), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("最近使用 \(category.displayName)")
-                        .accessibilityIdentifier("quickEntry.recent.\(category.id)")
+                    ForEach(items) { category in
+                        quickCategoryButton(category, isRecent: isRecent)
                     }
                 }
             }
         }
+    }
+
+    private func quickCategoryButton(_ category: CategoryRecord, isRecent: Bool) -> some View {
+        Button {
+            chooseCategory(category)
+        } label: {
+            HStack(spacing: 5) {
+                if let filename = category.customIcon,
+                   let image = app.categoryIcons.image(named: filename) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 18, height: 18)
+                        .clipShape(Circle())
+                } else {
+                    Image(systemName: LedgerSymbols.validName(category.icon, fallback: "tag.fill"))
+                        .font(.caption.weight(.semibold))
+                }
+                Text(category.displayName)
+                    .font(isRecent ? .footnote.weight(.medium) : .caption.weight(.medium))
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .multilineTextAlignment(.leading)
+            }
+            .foregroundStyle(Color(hex: category.color))
+            .padding(.horizontal, 10)
+            .frame(minHeight: dynamicTypeSize.isAccessibilitySize ? 48 : (isRecent ? 36 : 34))
+            .background(Color(hex: category.color).opacity(0.12), in: Capsule())
+            .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil,
+                   alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(L10n.localized(isRecent ? "最近使用" : "常用分类")) \(category.displayName)")
+        .accessibilityIdentifier(isRecent ? "quickEntry.recent.\(category.id)" : "quickEntry.favorite.\(category.id)")
     }
 
     private var categorySettingsCell: some View {
@@ -541,7 +563,9 @@ struct EntryFlowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(selectedCategory == nil ? "选择分类" : "当前分类 \(categoryPath)，点按更换分类")
+        .accessibilityLabel(selectedCategory == nil
+                            ? L10n.localized("选择分类")
+                            : L10n.localized("当前分类 \(categoryPath)，点按更换分类"))
         .accessibilityIdentifier("quickEntry.category")
     }
 
@@ -718,7 +742,15 @@ struct EntryFlowView: View {
             keypadRow(keys: [.digit("7"), .digit("8"), .digit("9"), .date])
             keypadRow(keys: [.digit("4"), .digit("5"), .digit("6"), .operator("+")])
             keypadRow(keys: [.digit("1"), .digit("2"), .digit("3"), .operator("-")])
-            keypadRow(keys: [.digit("."), .digit("0"), .delete, .submit])
+            if dynamicTypeSize.isAccessibilitySize {
+                // “Delete” and “Done” cannot share a quarter-width key at
+                // accessibility sizes without being clipped. Give the two
+                // long labels their own half-width row instead.
+                keypadRow(keys: [.digit("."), .digit("0")])
+                keypadRow(keys: [.delete, .submit])
+            } else {
+                keypadRow(keys: [.digit("."), .digit("0"), .delete, .submit])
+            }
         }
         .padding(.top, 2)
         .accessibilityElement(children: .contain)
@@ -780,9 +812,11 @@ struct EntryFlowView: View {
             Text(L10n.localized(title))
                 .font(font)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.42 : 0.8)
+                .padding(.horizontal, 2)
                 .foregroundStyle(foreground)
-                .frame(maxWidth: .infinity, minHeight: 52)
+                .frame(maxWidth: .infinity,
+                       minHeight: dynamicTypeSize.isAccessibilitySize ? 64 : 52)
                 .background(background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .contentShape(Rectangle())
         }

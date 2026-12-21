@@ -42,7 +42,7 @@ enum SafetyBackupStore {
     /// returned as `.unreadable` and cannot hide the other entries.
     static func list(manager: DatabaseManager) throws -> [SafetyBackupItem] {
         guard let directory = directoryURL(for: manager) else {
-            throw LedgerError.file("当前账本没有文件数据库，无法访问安全副本。")
+            throw LedgerError.file("当前账本不是文件存储，无法访问安全副本。")
         }
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory) else {

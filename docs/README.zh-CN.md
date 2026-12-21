@@ -6,7 +6,7 @@
 
 - [产品规划（负责人决定已记录，P0–P2 已实施）](product/PRODUCT.md)：产品章程、商业模式、品牌、P0–P8 路线图、发布审计、运营与工程差异审计。
 - [P2 数据安全交付报告](product/P2-DATA-SAFETY.md) · [P2.5 审核修复](product/P2.5-REVIEW-FIX.md) · [P2.6 CSV 列数守卫](product/P2.6-CSV-COLUMN-GUARD.md) · [P2 数据界面截图](screenshots/p2-data-safety/)
-- [P3 本地化与支持](product/P3-LOCALIZATION-SUPPORT.md) · [本地化覆盖与残留](product/P3-LOCALIZATION-COVERAGE.md) · [三语验收矩阵](product/P3-TRILINGUAL-ACCEPTANCE-MATRIX.md) · [P3 截图索引](product/P3-SCREENSHOT-INDEX.md) · [测试结果](product/P3-TEST-RESULTS.md) · [历史数据兼容](product/P3-HISTORICAL-COMPATIBILITY.md)
+- [P3 本地化与支持](product/P3-LOCALIZATION-SUPPORT.md) · [P3.6 无障碍与文案收尾](product/P3.6-UX-REVIEW-FIX.md) · [P4 候选功能预研](product/P4-FEATURE-ASSESSMENT.md) · [本地化覆盖与残留](product/P3-LOCALIZATION-COVERAGE.md) · [三语验收矩阵](product/P3-TRILINGUAL-ACCEPTANCE-MATRIX.md) · [P3 截图索引](product/P3-SCREENSHOT-INDEX.md) · [测试结果](product/P3-TEST-RESULTS.md) · [历史数据兼容](product/P3-HISTORICAL-COMPATIBILITY.md)
 - [公开隐私政策](privacy/zh-Hans/index.md) · [公开支持页面](support/zh-Hans/index.md)
 - [App Store 提交材料](app-store/README.zh-CN.md)
 - [当前发布审计（1.8.7 P2 后）](product/RELEASE.md) · [v1.8.5 历史发布清单](release-checklist-v1.8.5.zh-CN.md)

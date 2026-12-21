@@ -231,7 +231,7 @@ final class P25ReviewRegressionTests: XCTestCase {
                 XCTAssertEqual(parseError?.kind, kind)
                 XCTAssertEqual(parseError?.recordNumber, record)
                 XCTAssertEqual(parseError?.physicalLine, line)
-                XCTAssertTrue(parseError?.detail.contains("第 2 个逻辑记录") == true)
+                XCTAssertTrue(parseError?.detail.contains("第 2 条记录") == true)
                 XCTAssertTrue(parseError?.detail.contains("已停止导入") == true)
             }
         }

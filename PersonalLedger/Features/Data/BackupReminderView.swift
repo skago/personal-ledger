@@ -23,20 +23,14 @@ struct BackupReminderSection: View {
     var body: some View {
         Section {
             if isDue {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("该做一次独立完整备份了", systemImage: "bell.badge.fill")
-                        .font(.headline)
-                        .foregroundStyle(.orange)
-                        .accessibilityIdentifier("backupReminder.due")
-                    Text(L10n.localized("当前账本有 \(transactionCount) 笔账单。上次独立完整备份：\(lastBackupText)。"))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Label("该做一次独立完整备份了", systemImage: "bell.badge.fill")
+                    .font(.headline)
+                    .foregroundStyle(.orange)
+                    .accessibilityIdentifier("backupReminder.due")
                 Button {
                     onExportFullBackup()
                 } label: {
-                    Label("导出完整备份…", systemImage: "square.and.arrow.up")
+                    Label("立即导出完整备份", systemImage: "square.and.arrow.up")
                 }
                 .accessibilityIdentifier("backupReminder.export")
                 Button {
@@ -65,10 +59,17 @@ struct BackupReminderSection: View {
                 }
             }
             .accessibilityIdentifier("backupReminder.interval")
+
+            NavigationLink {
+                HelpArticleView(topic: HelpContent.backup.first { $0.id == "backup-reminder" }!)
+            } label: {
+                Label("备份提醒规则", systemImage: "questionmark.circle")
+            }
+            .accessibilityIdentifier("backupReminder.help")
         } header: {
             Text("备份提醒")
         } footer: {
-            Text("仅当你确实有一个保存到其他位置的独立完整备份后，才算已完成备份。安全副本、CSV、范围备份和仅保存在 App 沙盒里的本机自动快照都不算；写入所选文件夹也不代表已验证云同步成功。提醒只在数据管理页内出现，不会遮挡记账或保存。")
+            Text("只有保存到其他位置的独立完整备份才算。")
         }
         .alert("操作未完成", isPresented: Binding(
             get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } }
@@ -85,13 +86,6 @@ struct BackupReminderSection: View {
         }
         let kind = app.backupReminder.lastBackupKind?.label ?? L10n.localized("完整备份")
         return "\(DateDisplay.dateTime(date)) · \(kind)"
-    }
-
-    private var lastBackupText: String {
-        guard let date = app.backupReminder.lastIndependentBackupAt else {
-            return L10n.localized("尚未进行")
-        }
-        return DateDisplay.dateTime(date)
     }
 
     private var reminderStatusText: String {

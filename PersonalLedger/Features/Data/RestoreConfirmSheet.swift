@@ -87,7 +87,7 @@ struct RestoreConfirmSheet: View {
                 LabeledContent("分类", value: L10n.localized("\(backup.counts.categories) 个"))
                 LabeledContent("备份时间", value: DateDisplay.timestamp(backup.backupCreatedAt))
                 LabeledContent("App 版本", value: backup.appVersion)
-                LabeledContent("格式 / 数据库版本", value: "v\(backup.formatVersion) / v\(backup.schemaVersion)")
+                LabeledContent("格式 / 数据版本", value: "v\(backup.formatVersion) / v\(backup.schemaVersion)")
                 LabeledContent("基准货币", value: backup.currency)
                 if let scope = backup.exportScope {
                     LabeledContent("源文件范围", value: BackupScopeDescription.text(for: scope, categories: backup.categories))
@@ -178,8 +178,8 @@ struct RestoreConfirmSheet: View {
             } else {
                 Section {
                     Label("恢复前会自动生成当前数据的全量安全副本", systemImage: "checkmark.shield")
-                    Label("完整备份会先在临时数据库中构建并校验，失败不会改动当前数据", systemImage: "checkmark.shield")
-                    Label("校验通过后原子替换数据库，并立即刷新账单、搜索和统计", systemImage: "checkmark.shield")
+                    Label("完整备份会先在临时副本中构建并校验，失败不会改动当前数据", systemImage: "checkmark.shield")
+                    Label("校验通过后替换当前账本，并立即刷新账单、搜索和统计", systemImage: "checkmark.shield")
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)

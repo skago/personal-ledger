@@ -15,6 +15,7 @@ struct EntryEditorView: View {
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let mode: EntryEditorMode
 
@@ -199,7 +200,12 @@ struct EntryEditorView: View {
                     Text(type.title)
                         .font(.subheadline.weight(selected ? .semibold : .regular))
                         .foregroundStyle(selected ? type.tint : .secondary)
-                        .frame(width: 92, height: 36)
+                        .lineLimit(1)
+                        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.62 : 1)
+                        .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? 0 : 92,
+                               maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : 92,
+                               minHeight: dynamicTypeSize.isAccessibilitySize ? 48 : 36,
+                               maxHeight: dynamicTypeSize.isAccessibilitySize ? nil : 36)
                         .background(selected ? type.softTint : Color.clear, in: Capsule())
                 }
                 .buttonStyle(.plain)

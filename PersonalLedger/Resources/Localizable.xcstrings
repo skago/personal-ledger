@@ -134,7 +134,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg · %arg columns · %arg rows"
+            "value": "%arg · columns: %arg · rows: %arg"
           }
         },
         "zh-Hant": {
@@ -214,7 +214,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg categories · %arg tags"
+            "value": "Categories: %arg · Tags: %arg"
           }
         },
         "zh-Hant": {
@@ -230,7 +230,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg categories · %arg tags · %arg favorite merchants"
+            "value": "Categories: %arg · Tags: %arg · Favorite merchants: %arg"
           }
         },
         "zh-Hant": {
@@ -246,7 +246,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg subcategories"
+            "value": "Subcategories: %arg"
           }
         },
         "zh-Hant": {
@@ -262,7 +262,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg backups"
+            "value": "Backups: %arg"
           }
         },
         "zh-Hant": {
@@ -294,7 +294,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg items · Current result: %arg"
+            "value": "Rows: %arg · Current results: %arg"
           }
         },
         "zh-Hant": {
@@ -310,7 +310,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg invalid records were not imported"
+            "value": "Invalid rows not imported: %arg"
           }
         },
         "zh-Hant": {
@@ -326,7 +326,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg transactions"
+            "value": "Transactions: %arg"
           }
         },
         "zh-Hant": {
@@ -342,7 +342,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg transactions · %arg"
+            "value": "Transactions: %arg · %arg"
           }
         },
         "zh-Hant": {
@@ -358,7 +358,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg transactions"
+            "value": "Transactions: %arg"
           }
         },
         "zh-Hant": {
@@ -374,7 +374,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg transactions, %arg categories, %arg tags, %arg favorite categories, %arg favorite merchants"
+            "value": "Transactions: %arg · Categories: %arg · Tags: %arg · Favorite categories: %arg · Favorite merchants: %arg"
           }
         },
         "zh-Hant": {
@@ -390,7 +390,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg transactions will move to the category selected below. Tags and notes stay unchanged. Migration and deletion happen in a single transaction; if it fails, no data is changed."
+            "value": "Selected transactions: %arg. They will move to the category selected below. Tags and notes stay unchanged. Migration and deletion happen in a single transaction; if it fails, no data is changed."
           }
         },
         "zh-Hant": {
@@ -486,7 +486,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg category: %arg, %arg transactions, %arg, %arg of total"
+            "value": "Category: %arg; category value: %arg; transactions: %arg; amount: %arg; share of total: %arg"
           }
         },
         "zh-Hant": {
@@ -502,7 +502,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg favorites · %arg of 5 selected"
+            "value": "Favorites for %arg: %arg of 5 selected"
           }
         },
         "zh-Hant": {
@@ -726,7 +726,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg, %arg subcategories"
+            "value": "%arg · Subcategories: %arg"
           }
         },
         "zh-Hant": {
@@ -742,7 +742,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg, %arg transactions, income %arg, expenses %arg, net %arg, %arg"
+            "value": "%arg · Transactions: %arg · Income: %arg · Expenses: %arg · Net: %arg · %arg"
           }
         },
         "zh-Hant": {
@@ -1132,7 +1132,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The CSV file's %argth logical record (%argth physical row) has a %arg column, but the header has a %arg column. Inconsistent number of fields may result in misplaced amount, currency or remarks; please add double quotes to fields containing commas, or correct the delimiter. The import has stopped and no transactions have been written."
+            "value": "CSV record %arg (starting on file line %arg) has %arg columns, but the header has %arg. Mismatched columns can shift amounts, currencies or notes; put fields containing commas in double quotes or fix the delimiter. Import stopped; no transactions were written."
           }
         },
         "zh-Hant": {
@@ -1187,6 +1187,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "CSV 的列數不一致時怎麼辦？"
+          }
+        }
+      }
+    },
+    "CSV 第 %arg 条记录的引号从文件第 %arg 行开始，直到文件末尾（第 %arg 行）仍未闭合。无法确定记录边界，已停止导入，未写入任何账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The quoted field in CSV record %arg starts on file line %arg and remains unclosed at the end of the file (line %arg). Record boundaries can’t be determined; import stopped and no transactions were written."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV 第 %arg 條記錄的引號從檔案第 %arg 行開始，直到檔案結尾（第 %arg 行）仍未閉合。無法判斷記錄邊界，已停止匯入，未寫入任何帳單。"
+          }
+        }
+      }
+    },
+    "CSV 第 %arg 条记录（从文件第 %arg 行开始）有 %arg 列，但表头有 %arg 列。列数不一致可能让金额、币种或备注错位；请给包含逗号的字段加双引号，或修正分隔符。已停止导入，未写入任何账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV record %arg (starting on file line %arg) has %arg columns, but the header has %arg. Mismatched columns can shift amounts, currencies or notes; put fields containing commas in double quotes or fix the delimiter. Import stopped; no transactions were written."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV 第 %arg 條記錄（從檔案第 %arg 行開始）有 %arg 欄，但表頭有 %arg 欄。欄數不一致可能讓金額、幣種或備註錯位；請為包含逗號的欄位加上雙引號，或修正分隔符。已停止匯入，未寫入任何帳單。"
+          }
+        }
+      }
+    },
+    "CSV 第 %arg 条记录（从文件第 %arg 行开始）：引号只能出现在字段开头，或在字段内用两个连续引号（\"\"）表示。已停止导入，未写入任何账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV record %arg (starting on file line %arg): quotation marks may appear only at the start of a field, or as two consecutive quotes (\"\") inside a field. Import stopped; no transactions were written."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV 第 %arg 條記錄（從檔案第 %arg 行開始）：引號只能出現在欄位開頭，或在欄位內以兩個連續引號（\"\"）表示。已停止匯入，未寫入任何帳單。"
+          }
+        }
+      }
+    },
+    "CSV 第 %arg 条记录（从文件第 %arg 行开始）：闭合引号后出现无法识别的字符「%arg」。闭合引号后只能接分隔符、换行或空白。已停止导入，未写入任何账单。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV record %arg (starting on file line %arg): unexpected character “%arg” after a closing quote. Only a separator, line break, or whitespace may follow. Import stopped; no transactions were written."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV 第 %arg 條記錄（從檔案第 %arg 行開始）：結束引號後出現無法辨識的字元「%arg」。結束引號後只能接分隔符、換行或空白。已停止匯入，未寫入任何帳單。"
+          }
+        }
+      }
+    },
+    "CSV 表头与每条记录的列数必须一致。金额内含逗号时，请用双引号括住（例如 \"1,234.56\"）；含换行或逗号的备注也一样。如果某条记录比表头多列或少列，导入会在写入前停止，并显示记录号、从文件第几行开始、表头列数与实际列数。请先修正文件或用表格软件重新导出。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every CSV row must have the same number of columns as the header. Enclose an amount or note containing a comma or line break in double quotes, for example \"1,234.56\". If a record has more or fewer columns than the header, import stops before writing and shows the record, its starting line in the file, and the expected and actual column counts. Fix the file or export it again from your spreadsheet."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CSV 表頭與每條記錄的欄數必須一致。金額內含逗號時，請用雙引號括住（例如 \"1,234.56\"）；含換行或逗號的備註也一樣。如果某條記錄比表頭多欄或少欄，匯入會在寫入前停止，並顯示記錄號、從檔案第幾行開始、表頭欄數與實際欄數。請先修正檔案或用試算表軟體重新匯出。"
           }
         }
       }
@@ -1580,7 +1660,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%arg” is linked to %arg transactions. Deleting it won’t delete those transactions; it only removes the tag links."
+            "value": "“%arg” is linked to transactions: %arg. Deleting it won’t delete those transactions; it only removes the tag links."
           }
         },
         "zh-Hant": {
@@ -2151,6 +2231,22 @@
         }
       }
     },
+    "不支持的账本数据版本（%arg）。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ledger data version (%arg) isn’t supported."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支援的帳本資料版本（%arg）。"
+          }
+        }
+      }
+    },
     "不支持科学计数法（如 1e3）；请填写普通十进制金额": {
       "localizations": {
         "en": {
@@ -2508,7 +2604,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "trading hours"
+            "value": "Transaction time"
           }
         },
         "zh-Hant": {
@@ -2572,7 +2668,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "trading currency"
+            "value": "Transaction currency"
           }
         },
         "zh-Hant": {
@@ -4076,7 +4172,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg unconverted transactions are excluded from income/expense totals"
+            "value": "Unconverted transactions excluded from income/expense totals: %arg"
           }
         },
         "zh-Hant": {
@@ -4668,7 +4764,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Category bar chart, %arg categories, total %arg"
+            "value": "Category bar chart · Categories: %arg · Total: %arg"
           }
         },
         "zh-Hant": {
@@ -4764,7 +4860,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Category pie chart, %arg categories, total %arg"
+            "value": "Category pie chart · Categories: %arg · Total: %arg"
           }
         },
         "zh-Hant": {
@@ -4780,7 +4876,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Category pie chart, %arg categories, total %arg"
+            "value": "Category pie chart · Categories: %arg · Total: %arg"
           }
         },
         "zh-Hans": {
@@ -5586,7 +5682,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "feedback"
+            "value": "Feedback"
           }
         },
         "zh-Hant": {
@@ -5801,6 +5897,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "只刪除這份儲存在本機的安全副本，不會修改目前帳本。刪除後無法還原這份副本。"
+          }
+        }
+      }
+    },
+    "只有保存到其他位置的独立完整备份才算。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only an independent full backup saved somewhere else counts."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有儲存到其他位置的獨立完整備份才算。"
           }
         }
       }
@@ -7677,6 +7789,38 @@
         }
       }
     },
+    "备份提醒怎样判定？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How is the backup reminder decided?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份提醒如何判定？"
+          }
+        }
+      }
+    },
+    "备份提醒规则": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup reminder rules"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "備份提醒規則"
+          }
+        }
+      }
+    },
     "备份摘要": {
       "localizations": {
         "en": {
@@ -8338,7 +8482,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It has %arg subcategories. Handle the subcategories first, then come back to migrate or disable this category."
+            "value": "This category contains subcategories: %arg. Handle them first, then come back to migrate or disable this category."
           }
         },
         "zh-Hant": {
@@ -8621,6 +8765,22 @@
         }
       }
     },
+    "完整备份会先在临时副本中构建并校验，失败不会改动当前数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The full backup is first built and checked in a temporary copy; if that fails, current data is untouched."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完整備份會先在暫存副本中建立並驗證，失敗不會改動目前資料。"
+          }
+        }
+      }
+    },
     "完整备份会先在临时数据库中构建并校验，失败不会改动当前数据": {
       "localizations": {
         "en": {
@@ -8834,7 +8994,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import %arg pens; skip exact duplicate %arg items; skip possible duplicate %arg items; skip conflict %arg items; exclude abnormal %arg items; create new categories %arg items; create new tags %arg items"
+            "value": "Imported: %arg; exact duplicates skipped: %arg; possible duplicates skipped: %arg; conflicts skipped: %arg; invalid rows excluded: %arg; categories created: %arg; tags created: %arg"
           }
         },
         "zh-Hant": {
@@ -9330,7 +9490,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg categories will be created."
+            "value": "New categories: %arg."
           }
         },
         "zh-Hant": {
@@ -9346,7 +9506,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg tags will be created: %arg"
+            "value": "New tags: %arg · %arg"
           }
         },
         "zh-Hant": {
@@ -9698,7 +9858,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imported from “%arg”: %arg transactions. Home, Search, and stats are refreshed."
+            "value": "Imported from “%arg” · Transactions: %arg. Home, Search, and stats are refreshed."
           }
         },
         "zh-Hant": {
@@ -10434,7 +10594,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%arg categories selected"
+            "value": "Selected categories: %arg"
           }
         },
         "zh-Hant": {
@@ -11362,7 +11522,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No %arg transactions in this time range."
+            "value": "No matching transactions in this time range: %arg"
           }
         },
         "zh-Hant": {
@@ -11469,12 +11629,44 @@
         }
       }
     },
+    "当前账本不是文件存储，无法执行此操作。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ledger isn’t stored as a file, so this action isn’t available."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前帳本不是檔案儲存，無法執行此操作。"
+          }
+        }
+      }
+    },
+    "当前账本不是文件存储，无法访问安全副本。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This ledger isn’t stored as a file, so safety copies aren’t available."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前帳本不是檔案儲存，無法存取安全副本。"
+          }
+        }
+      }
+    },
     "当前账本有 %arg 笔账单。上次独立完整备份：%arg。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This ledger has %arg transactions. Last independent full backup: %arg."
+            "value": "This ledger has transactions: %arg. Last independent full backup: %arg."
           }
         },
         "zh-Hans": {
@@ -12648,7 +12840,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "fold"
+            "value": "Collapse"
           }
         },
         "zh-Hant": {
@@ -14168,7 +14360,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Added %arg transactions, overwrote %arg, skipped %arg; added %arg categories and %arg tags."
+            "value": "Added: %arg · Overwritten: %arg · Skipped: %arg; categories added: %arg; tags added: %arg."
           }
         },
         "zh-Hant": {
@@ -14527,6 +14719,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法開啟本機帳本"
+          }
+        }
+      }
+    },
+    "无法打开账本数据。原始数据文件未被修改。请关闭并重新打开 App；如仍失败，请先保留设备数据并联络开发者。\n\n%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t open the ledger data. Your original data file was not modified. Close and reopen the app; if it still fails, keep the device data and contact the developer.\n\n%arg"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開啟帳本資料。原始資料檔未被修改。請關閉並重新開啟 App；如仍失敗，請先保留裝置資料並聯絡開發者。\n\n%arg"
           }
         }
       }
@@ -15375,6 +15583,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "替換資料庫失敗，已嘗試保留原資料：%arg"
+          }
+        }
+      }
+    },
+    "替换账本失败，已尝试保留原数据：%arg": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t replace the ledger. The original data was preserved: %arg"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "替換帳本失敗，已嘗試保留原資料：%arg"
           }
         }
       }
@@ -16312,7 +16536,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "View %arg details, %arg transactions, %arg, share %arg"
+            "value": "View %arg details · Transactions: %arg · %arg · Share of total: %arg"
           }
         },
         "zh-Hans": {
@@ -16649,6 +16873,22 @@
         }
       }
     },
+    "校验通过后替换当前账本，并立即刷新账单、搜索和统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After validation, the current ledger is replaced and transactions, search, and stats refresh immediately."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證通過後取代目前帳本，並立即重新整理帳單、搜尋和統計。"
+          }
+        }
+      }
+    },
     "核心功能免费": {
       "localizations": {
         "en": {
@@ -16693,6 +16933,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "格式 / 資料庫版本"
+          }
+        }
+      }
+    },
+    "格式 / 数据版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Format / data version"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "格式 / 資料版本"
           }
         }
       }
@@ -18366,7 +18622,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Click to select a category"
+            "value": "Tap to choose a category"
           }
         },
         "zh-Hant": {
@@ -19214,7 +19470,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Confirm excluding %arg invalid records and continue"
+            "value": "Confirm excluding invalid rows: %arg and continue"
           }
         },
         "zh-Hant": {
@@ -19365,6 +19621,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "立即備份"
+          }
+        }
+      }
+    },
+    "立即导出完整备份": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export full backup now"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "立即匯出完整備份"
           }
         }
       }
@@ -20110,7 +20382,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "automatic matching"
+            "value": "Auto-match"
           }
         },
         "zh-Hant": {
@@ -21038,7 +21310,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "First check “Confirm excluding %arg invalid records and continue”"
+            "value": "First check “Confirm excluding invalid rows: %arg and continue”"
           }
         },
         "zh-Hant": {
@@ -21753,6 +22025,22 @@
         }
       }
     },
+    "账页不会因此删除或重建你的原始数据文件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ledger won’t delete or rebuild your original data file because of this."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳頁不會因此刪除或重建你的原始資料檔案。"
+          }
+        }
+      }
+    },
     "账页反馈": {
       "localizations": {
         "en": {
@@ -22222,7 +22510,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No favorite %arg categories yet. Add some below."
+            "value": "No favorite categories for %arg yet. Add some below."
           }
         },
         "zh-Hant": {
@@ -22581,6 +22869,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "這份備份只包含部分交易，只能通過選擇性合併還原。完整 JSON 備份的完整替換仍然免費。"
+          }
+        }
+      }
+    },
+    "这份备份来自更新版本的账页，当前版本无法恢复。请先更新 App。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This backup was created by a newer version of Ledger. Update the app before restoring."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這份備份來自較新版本的帳頁，目前版本無法還原。請先更新 App。"
           }
         }
       }
@@ -23780,7 +24084,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "privacy policy"
+            "value": "Privacy Policy"
           }
         },
         "zh-Hant": {
@@ -23883,6 +24187,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "預期結果"
+          }
+        }
+      }
+    },
+    "预置分类名称会随界面语言显示。只修改图标或颜色时，不会改写原名；如明确改名，保存后将以你输入的名称为准。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preset category names follow the interface language. Changing only the icon or color keeps the original stored name; if you enter a new name, that name is saved and used as-is."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "預設分類名稱會隨介面語言顯示。只修改圖示或顏色時，不會改寫原名；如明確改名，儲存後將以你輸入的名稱為準。"
           }
         }
       }

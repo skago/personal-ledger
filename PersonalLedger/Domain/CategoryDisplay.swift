@@ -66,3 +66,25 @@ extension TransactionDetails {
 extension CategoryBreakdown {
     var displayName: String { CategoryDisplay.name(id: id, storedName: name) }
 }
+
+
+/// Editing policy for a shipped preset category whose stored name is still the
+/// seed name. The editor shows the localized display name, but keeping that
+/// text (for example while changing only the icon or color) must save the
+/// original stored value. Any actual text edit becomes the user's custom name.
+enum CategoryEditorNamePolicy {
+    static func initialName(for category: CategoryRecord) -> String {
+        guard let canonical = CategoryDisplay.canonicalNames[category.id],
+              category.name == canonical else { return category.name }
+        return CategoryDisplay.name(id: category.id, storedName: category.name)
+    }
+
+    static func resolvedName(entered: String, original: CategoryRecord?) -> String {
+        let trimmed = entered.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let original,
+              let canonical = CategoryDisplay.canonicalNames[original.id],
+              original.name == canonical,
+              trimmed == initialName(for: original) else { return trimmed }
+        return original.name
+    }
+}

@@ -3,7 +3,8 @@ import GRDB
 
 /// Debug/UI-test fixture only. Production builds never call this seeder.
 enum DemoDataSeeder {
-    static func seedIfEmpty(manager: DatabaseManager) throws {
+    static func seedIfEmpty(manager: DatabaseManager,
+                            language: DemoDataLocale = .current) throws {
         try manager.write { db in
             guard try LedgerTransaction.fetchCount(db) == 0 else { return }
             let today = DateOnly.today()
@@ -44,12 +45,33 @@ enum DemoDataSeeder {
                 let transaction = LedgerTransaction(
                     id: "demo-tx-\(sourceId ?? UUID().uuidString)",
                     type: type, amountMinor: amount, transactionDate: date.string,
-                    categoryId: categoryId, merchant: merchant, note: note,
+                    categoryId: categoryId, merchant: language.merchant(merchant),
+                    note: note.map { language.note($0) },
                     createdAt: now, updatedAt: now, importBatchId: nil, sourceRecordId: sourceId
                 )
                 try transaction.insert(db)
                 for tagId in tagIds {
                     try TransactionTagRecord(transactionId: transaction.id, tagId: tagId).insert(db)
+                }
+            }
+
+            // The default tags and merchant presets are seeded in Chinese by
+            // SeedData. For this isolated DEBUG demo only, give them the
+            // screenshot language's natural words. IDs, relations and every
+            // normal user database stay untouched.
+            for tag in try TagRecord.fetchAll(db) {
+                let localized = language.tagName(id: tag.id, original: tag.name)
+                if localized != tag.name {
+                    try db.execute(sql: "UPDATE tags SET name = ? WHERE id = ?",
+                                   arguments: [localized, tag.id])
+                }
+            }
+            for preset in try MerchantPresetRecord.fetchAll(db) {
+                guard let index = Int(preset.id.replacingOccurrences(of: "merchant-preset-", with: "")) else { continue }
+                let localized = language.merchantPreset(index: index - 1, original: preset.name)
+                if localized != preset.name {
+                    try db.execute(sql: "UPDATE merchant_presets SET name = ? WHERE id = ?",
+                                   arguments: [localized, preset.id])
                 }
             }
         }

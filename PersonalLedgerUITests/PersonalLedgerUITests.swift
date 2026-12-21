@@ -1741,7 +1741,13 @@ extension PersonalLedgerUITests {
         help.tap()
         XCTAssertTrue(app.buttons["help.topic.first-entry"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["help.topic.duplicates"].exists)
-        XCTAssertTrue(app.buttons["help.topic.csv-columns"].exists)
+        // P3.6 added the backup-reminder topic to the backup section, so the
+        // later import/export topics can start below the lazily loaded list
+        // viewport. Scroll them into view instead of assuming they are on the
+        // first screen (the topic still has to exist and be reachable).
+        let csvColumns = app.buttons["help.topic.csv-columns"]
+        scrollToHittable(csvColumns, app: app)
+        XCTAssertTrue(csvColumns.exists)
         let problem = app.buttons["help.feedback.problem"]
         scrollToHittable(problem, app: app)
         problem.tap()

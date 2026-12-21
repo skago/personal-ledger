@@ -35,8 +35,8 @@ final class P3LocalizationTests: XCTestCase {
         XCTAssertEqual(L10n.localized("帮助与反馈"), "Help & feedback")
         XCTAssertEqual(L10n.localized("待分类"), "Uncategorized")
         // Specific templates must win over a generic "%arg %arg" candidate.
-        XCTAssertEqual(L10n.localized("3 个子分类"), "3 subcategories")
-        XCTAssertEqual(L10n.localized("4 个子分类"), "4 subcategories")
+        XCTAssertEqual(L10n.localized("3 个子分类"), "Subcategories: 3")
+        XCTAssertEqual(L10n.localized("4 个子分类"), "Subcategories: 4")
         XCTAssertEqual(L10n.localized("共 18 笔"), "Entries: 18")
         XCTAssertEqual(L10n.localized("共 2 笔"), "Entries: 2")
     }
@@ -188,11 +188,11 @@ final class P3SupportTests: XCTestCase {
         super.tearDown()
     }
 
-    func testHelpCatalogHasTwelveDistinctOfflineTopics() {
+    func testHelpCatalogHasThirteenDistinctOfflineTopics() {
         let topics = HelpContent.faq + HelpContent.backup + HelpContent.importExport
-        XCTAssertEqual(topics.count, 12)
-        XCTAssertEqual(HelpContent.totalTopics, 12)
-        XCTAssertEqual(Set(topics.map(\.id)).count, 12)
+        XCTAssertEqual(topics.count, 13)
+        XCTAssertEqual(HelpContent.totalTopics, 13)
+        XCTAssertEqual(Set(topics.map(\.id)).count, 13)
         XCTAssertTrue(topics.allSatisfy { !$0.title.trimmed.isEmpty && $0.body.count > 20 })
         XCTAssertFalse(HelpContent.faq.contains { $0.body.contains("http") })
     }

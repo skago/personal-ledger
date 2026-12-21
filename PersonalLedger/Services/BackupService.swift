@@ -230,9 +230,9 @@ enum BackupService {
         guard backup.schemaVersion >= 1,
               backup.schemaVersion <= Migrations.currentSchemaVersion else {
             if backup.schemaVersion > Migrations.currentSchemaVersion {
-                throw LedgerError.file("备份的数据库版本高于当前 App，已停止恢复以保护数据。")
+                throw LedgerError.file("这份备份来自更新版本的账页，当前版本无法恢复。请先更新 App。")
             }
-            throw LedgerError.file("不支持的数据库结构版本（\(backup.schemaVersion)）。")
+            throw LedgerError.file("不支持的账本数据版本（\(backup.schemaVersion)）。")
         }
         guard CurrencyCatalog.isValidCode(backup.currency),
               backup.currency == backup.appSettings.currency else {
@@ -484,7 +484,7 @@ enum BackupService {
         } catch {
             try? manager.reopenFileConnection()
             try? FileManager.default.removeItem(at: tempURL)
-            throw LedgerError.file("替换数据库失败，已尝试保留原数据：\(error.localizedDescription)")
+            throw LedgerError.file("替换账本失败，已尝试保留原数据：\(error.localizedDescription)")
         }
         return RestoreResult(summary: backup.summaryText, safetyBackupURL: safetyURL)
     }

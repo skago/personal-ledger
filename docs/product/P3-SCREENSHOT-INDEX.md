@@ -2,6 +2,7 @@
 
 > 设备：iPhone 17 Pro · iOS 26.5 · 1206 × 2622（402 × 874 pt @3x）· 竖屏。版本 `1.8.8 (21)` · schema v7。
 > 全部为真实 App 的 XCUIScreen 截图（`XCUITest` attachment），非合成图；使用隔离 `-seedDemo` 数据和 DEBUG 导入夹具 `p26-duplicate-review.csv`。未使用真实账本 / 真机。
+> **P3.6 更新**：三语 48 张、AXL 浅色 / 深色与设备集均由最终 P3.6 代码重跑；演示商户 / 备注 / 标签 / 导入表头已按系统语言准备。修复前后与交互证据见 [P3.6-UX-REVIEW-FIX.md](P3.6-UX-REVIEW-FIX.md)。
 
 ## 1. 标准三套（浅色，各 16 张，共 48 张）
 
@@ -53,7 +54,7 @@
 - 标准设备 iPhone 17 Pro：即上面三语集（402 × 874 pt，1206 × 2622）。
 - 大设备 [iPhone 17 Pro Max](../screenshots/v1.8.8/device-iphone17promax/)（iOS 26.5，1320 × 2868）。
 
-视觉检查确认三种尺寸无关键金额 / 分类 / 按钮丢失；小设备的状态栏通知是只在补充集出现的系统层提示。标准 + 16e + 17 Pro Max 的截图是同一最终代码、同一 seed 流程。
+视觉检查确认三种尺寸无关键金额 / 分类 / 按钮丢失；小设备的状态栏通知是只在补充集出现的系统层提示。标准 + 16e + 17 Pro Max 的截图是同一 P3.6 最终代码、同一 seed 流程。P3.6 真实交互（AXL / XXXL、浅 / 深、小 / 标准屏）见 P3.6 报告；本次 16e / 17 Pro Max 仍仅重跑简体 screenshot flow。
 
 ## 4. 复现与归属
 

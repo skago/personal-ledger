@@ -90,21 +90,21 @@ struct ImportColumnMapping: Equatable {
 
     static func guessed(headers: [String]) -> ImportColumnMapping {
         let synonyms: [ImportField: Set<String>] = [
-            .date: ["日期", "交易日期", "交易时间", "时间", "记账日期", "发生日期", "入账日期", "date", "transactiondate", "occurredat"],
-            .type: ["类型", "收支类型", "收支", "交易类型", "方向", "收支方向", "type", "inouttype"],
-            .amount: ["金额", "原始金额", "交易金额", "金额元", "金额人民币", "发生额", "amount", "money", "originalamount"],
-            .currency: ["原始币种", "交易币种", "币种", "货币", "币别", "currency", "originalcurrency", "transactioncurrency"],
-            .baseCurrency: ["基准币种", "基准货币", "本币", "basecurrency", "homecurrency"],
-            .baseAmount: ["基准金额", "基准货币金额", "换算金额", "折算金额", "baseamount", "convertedamount", "basecurrencyamount"],
-            .exchangeRate: ["汇率", "交易汇率", "汇率快照", "exchangerate", "rate", "fxrate"],
-            .conversionStatus: ["换算状态", "转换状态", "conversionstatus"],
-            .category: ["一级分类", "分类", "类别", "账目分类", "父分类", "category", "parentcategory"],
-            .subcategory: ["二级分类", "子分类", "子类别", "细分类", "subcategory"],
-            .merchant: ["商户", "商家", "交易对方", "交易对象", "对方", "商户对象", "merchant", "payee", "counterparty"],
-            .note: ["备注", "说明", "描述", "note", "description", "memo", "remark"],
-            .tags: ["标签", "标记", "tags", "tag"],
-            .recordId: ["记录id", "交易id", "交易记录id", "transactionid", "recordid", "ledgerid", "uuid"],
-            .sourceId: ["来源id", "来源记录id", "原始id", "来源唯一id", "交易单号", "订单号", "原记录id", "sourceid", "id", "externalid"]
+            .date: ["日期", "交易日期", "交易时间", "时间", "记账日期", "发生日期", "入账日期", "交易時間", "記帳日期", "發生日期", "入帳日期", "date", "transactiondate", "occurredat"],
+            .type: ["类型", "收支类型", "收支", "交易类型", "方向", "收支方向", "類型", "收支類型", "交易類型", "type", "inouttype"],
+            .amount: ["金额", "原始金额", "交易金额", "金额元", "金额人民币", "发生额", "金額", "原始金額", "交易金額", "金額元", "金額人民幣", "發生額", "amount", "money", "originalamount"],
+            .currency: ["原始币种", "交易币种", "币种", "货币", "币别", "原始幣種", "交易幣種", "幣種", "貨幣", "幣別", "currency", "originalcurrency", "transactioncurrency"],
+            .baseCurrency: ["基准币种", "基准货币", "本币", "基準幣種", "基準貨幣", "本幣", "basecurrency", "homecurrency"],
+            .baseAmount: ["基准金额", "基准货币金额", "换算金额", "折算金额", "基準金額", "基準貨幣金額", "換算金額", "折算金額", "baseamount", "convertedamount", "basecurrencyamount"],
+            .exchangeRate: ["汇率", "交易汇率", "汇率快照", "匯率", "交易匯率", "匯率快照", "exchangerate", "rate", "fxrate"],
+            .conversionStatus: ["换算状态", "转换状态", "換算狀態", "轉換狀態", "conversionstatus"],
+            .category: ["一级分类", "分类", "类别", "账目分类", "父分类", "一級分類", "分類", "類別", "帳目分類", "父分類", "category", "parentcategory"],
+            .subcategory: ["二级分类", "子分类", "子类别", "细分类", "二級分類", "子分類", "子類別", "細分類", "subcategory"],
+            .merchant: ["商户", "商家", "交易对方", "交易对象", "对方", "商户对象", "商戶", "交易對方", "交易對象", "對方", "商戶對象", "merchant", "payee", "counterparty"],
+            .note: ["备注", "说明", "描述", "備註", "說明", "note", "description", "memo", "remark"],
+            .tags: ["标签", "标记", "標籤", "標記", "tags", "tag"],
+            .recordId: ["记录id", "交易id", "交易记录id", "記錄id", "交易記錄id", "transactionid", "recordid", "ledgerid", "uuid"],
+            .sourceId: ["来源id", "来源记录id", "原始id", "来源唯一id", "交易单号", "订单号", "原记录id", "來源id", "來源記錄id", "來源唯一id", "交易單號", "訂單號", "原記錄id", "sourceid", "id", "externalid"]
         ]
         var mapping = ImportColumnMapping()
         var used = Set<String>()

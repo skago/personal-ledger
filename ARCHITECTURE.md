@@ -154,6 +154,7 @@ Migrations are registered in `Data/Migrations.swift`; the order (must be append-
 | Edit transaction | `Features/Entry/EntryEditorView.swift` (reuses `TransactionDraft`, writes to the database, archives) |
 | Search | `Features/Search/SearchView.swift`, `SearchFilterSheet.swift`, `Data/TransactionRepository.swift` |
 | Charts | `Features/Analytics/AnalyticsView.swift`, `Data/AnalyticsRepository.swift`, `Domain/AnalyticsModels.swift` |
+| Monthly financial review (P4.1.2) | `Features/Review/FinancialReviewView.swift`, `FinancialReviewBillsView.swift`, `Domain/FinancialReview*`, `Data/FinancialReviewRepository.swift`, `Domain/AmountPrivacy.swift`; entries from `AnalyticsView` and `ManageHomeView`; `managePath` in `AppRouter` |
 | Me / Settings | `Features/Manage/ManageHomeView.swift`, `Features/Settings/SettingsViews.swift`, `Features/Settings/CurrencySettingsViews.swift` |
 | Data management | `Features/Data/DataManagementView.swift`, `Services/BackupService.swift`, `Features/Data/RestoreConfirmSheet.swift` |
 | Automatic backup | `Services/AutoBackupController.swift`, `Services/BackupFileCodec.swift`, `Features/Data/AutoBackupSettingsView.swift` |

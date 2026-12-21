@@ -152,6 +152,7 @@ PersonalLedgerApp
 | 编辑账单 | `Features/Entry/EntryEditorView.swift`（复用 `TransactionDraft`、写库、归档） |
 | 搜索 | `Features/Search/SearchView.swift`、`SearchFilterSheet.swift`、`Data/TransactionRepository.swift` |
 | 图表 | `Features/Analytics/AnalyticsView.swift`、`Data/AnalyticsRepository.swift`、`Domain/AnalyticsModels.swift` |
+| 月度财务回顾（P4.1.2） | `Features/Review/FinancialReviewView.swift`、`FinancialReviewBillsView.swift`、`Domain/FinancialReview*`、`Data/FinancialReviewRepository.swift`、`Domain/AmountPrivacy.swift`；入口在 `AnalyticsView` 与 `ManageHomeView`；`AppRouter.managePath` |
 | 我的/设置 | `Features/Manage/ManageHomeView.swift`、`Features/Settings/SettingsViews.swift`、`Features/Settings/CurrencySettingsViews.swift` |
 | 数据管理 | `Features/Data/DataManagementView.swift`、`Services/BackupService.swift`、`Features/Data/RestoreConfirmSheet.swift` |
 | 自动备份 | `Services/AutoBackupController.swift`、`Services/BackupFileCodec.swift`、`Features/Data/AutoBackupSettingsView.swift` |

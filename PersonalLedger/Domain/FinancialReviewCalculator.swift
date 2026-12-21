@@ -81,6 +81,7 @@ enum FinancialReviewCalculator {
             period: period,
             currentTotals: source.currentTotals,
             previousTotals: source.previousTotals,
+            previousUnconverted: source.previousUnconverted,
             ledgerRange: source.ledgerRange
         )
         let comparison = reason == nil
@@ -129,6 +130,7 @@ enum FinancialReviewCalculator {
             changeInsight: changeInsight,
             streakInsight: streakInsight,
             unconverted: source.currentUnconverted,
+            previousUnconverted: source.previousUnconverted,
             largestExpense: largestExpense,
             ledgerRange: source.ledgerRange
         )
@@ -139,12 +141,19 @@ enum FinancialReviewCalculator {
         period: FinancialReviewPeriod,
         currentTotals: FinancialReviewTotals,
         previousTotals: FinancialReviewTotals?,
+        previousUnconverted: [UnconvertedCurrencyBucket] = [],
         ledgerRange: FinancialReviewLedgerRange?
     ) -> FinancialReviewComparisonUnavailableReason? {
         if !period.isComplete { return .currentPeriodIncomplete }
         if currentTotals.includedRecordCount == 0 { return .noCurrentEligibleRecords }
         if ledgerRange == nil || ledgerRange!.earliest > period.previousStart {
             return .insufficientLedgerHistory
+        }
+        if let previousTotals, previousTotals.allRecordCount > 0,
+           previousTotals.includedRecordCount == 0 {
+            return previousUnconverted.isEmpty
+                ? .noPreviousEligibleRecords
+                : .previousPeriodUnconvertedOnly
         }
         if previousTotals == nil || previousTotals!.includedRecordCount == 0 {
             return .noPreviousEligibleRecords

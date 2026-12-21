@@ -32,7 +32,7 @@ struct FinancialReviewPeriod: Equatable, Sendable {
             end: end,
             effectiveEnd: min(end, asOf),
             asOf: asOf,
-            isComplete: asOf >= end,
+            isComplete: asOf > end,
             previousStart: previousStart,
             previousEnd: previousEnd
         )
@@ -83,6 +83,10 @@ enum FinancialReviewComparisonUnavailableReason: String, Equatable, Sendable {
     case currentPeriodIncomplete
     case noCurrentEligibleRecords
     case noPreviousEligibleRecords
+    /// The previous period contains bills, but every one of them is missing a
+    /// conversion snapshot. This is deliberately distinct from "no previous
+    /// bills": the ledger has history, just no eligible base-currency figure.
+    case previousPeriodUnconvertedOnly
     case insufficientLedgerHistory
 }
 
@@ -295,6 +299,10 @@ struct FinancialReviewReport: Equatable, Sendable {
     let changeInsight: FinancialReviewChangeInsight
     let streakInsight: FinancialReviewStreakOutcome
     let unconverted: [UnconvertedCurrencyBucket]
+    /// Previous-period unconverted buckets survive even when the comparison
+    /// gate is closed, so the UI can explain "all previous bills are
+    /// unconverted" instead of claiming there were no bills.
+    let previousUnconverted: [UnconvertedCurrencyBucket]
     let largestExpense: FinancialReviewLargestExpense?
     let ledgerRange: FinancialReviewLedgerRange?
 

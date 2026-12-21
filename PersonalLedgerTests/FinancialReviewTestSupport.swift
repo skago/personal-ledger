@@ -72,7 +72,9 @@ enum FinancialReviewTestSupport {
                        monthlyCategoryAggregates: [FinancialReviewMonthlyCategoryAggregate]? = nil,
                        largestExpense: LedgerTransaction? = nil,
                        currentCounts: [String: Int]? = nil,
-                       previousCounts: [String: Int]? = nil) -> FinancialReviewSourceData {
+                       previousCounts: [String: Int]? = nil,
+                       currentUnconverted: [UnconvertedCurrencyBucket] = [],
+                       previousUnconverted: [UnconvertedCurrencyBucket] = []) -> FinancialReviewSourceData {
         let period = FinancialReviewPeriod.month(anchor: date(anchor),
                                                  asOf: asOf.map(date) ?? Self.asOf)
         let currentExpenseCount = currentCounts?.values.reduce(0, +)
@@ -145,8 +147,8 @@ enum FinancialReviewTestSupport {
             ledgerRange: ledger,
             currentTotals: currentTotals,
             previousTotals: previousTotals,
-            currentUnconverted: [],
-            previousUnconverted: [],
+            currentUnconverted: currentUnconverted,
+            previousUnconverted: previousUnconverted,
             monthlyCategories: monthly,
             categories: allCategories,
             largestExpense: largestExpense
@@ -167,7 +169,9 @@ enum FinancialReviewTestSupport {
                        monthlyCategoryAggregates: [FinancialReviewMonthlyCategoryAggregate]? = nil,
                        largestExpense: LedgerTransaction? = nil,
                        currentCounts: [String: Int]? = nil,
-                       previousCounts: [String: Int]? = nil) throws -> FinancialReviewReport {
+                       previousCounts: [String: Int]? = nil,
+                       currentUnconverted: [UnconvertedCurrencyBucket] = [],
+                       previousUnconverted: [UnconvertedCurrencyBucket] = []) throws -> FinancialReviewReport {
         try FinancialReviewCalculator.report(from: source(
             anchor: anchor, asOf: asOf,
             currentExpense: currentExpense, previousExpense: previousExpense,
@@ -178,7 +182,9 @@ enum FinancialReviewTestSupport {
             categories: categories,
             monthlyCategoryAggregates: monthlyCategoryAggregates,
             largestExpense: largestExpense,
-            currentCounts: currentCounts, previousCounts: previousCounts
+            currentCounts: currentCounts, previousCounts: previousCounts,
+            currentUnconverted: currentUnconverted,
+            previousUnconverted: previousUnconverted
         ))
     }
 }

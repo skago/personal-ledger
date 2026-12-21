@@ -461,7 +461,7 @@
     return {
       range,
       effectiveEnd,
-      isComplete: range.end <= asOf,
+      isComplete: range.end < asOf,
       rows,
       eligible,
       expenses,

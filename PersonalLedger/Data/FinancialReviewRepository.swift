@@ -101,9 +101,10 @@ struct FinancialReviewRepository {
            let ledgerRange = ledger.range,
            ledgerRange.earliest <= period.previousStart {
             previousTotals = try loadPeriodTotals(db: db, range: period.previousRange)
-            if previousTotals?.includedRecordCount ?? 0 > 0 {
-                previousUnconverted = try loadUnconverted(db: db, range: period.previousRange)
-            }
+            // Load the previous unconverted groups even when there are no
+            // eligible previous rows. Otherwise an all-unconverted previous
+            // month would be indistinguishable from "no previous bills".
+            previousUnconverted = try loadUnconverted(db: db, range: period.previousRange)
         }
 
         let categoryLookbackStart = period.isComplete ? period.lookbackStart : period.start

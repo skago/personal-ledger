@@ -723,6 +723,121 @@ final class FinancialReviewRepositoryTests: XCTestCase {
                        .unavailable(.comparisonUnavailable(.noCurrentEligibleRecords)))
         XCTAssertEqual(report.streakInsight, .unavailable(.insufficientLedgerHistory))
     }
+
+    // MARK: - P4.1.2-A boundary and previous-unconverted state
+
+    @discardableResult
+    private func insertRaw(_ manager: DatabaseManager, id: String,
+                           type: TransactionType = .expense, amountMinor: Int64,
+                           date: String, categoryId: String = "cat-expense-dining",
+                           unconverted: Bool = false) throws -> LedgerTransaction {
+        let transaction = LedgerTransaction(
+            id: id, type: type, amountMinor: amountMinor, transactionDate: date,
+            categoryId: categoryId, merchant: "fixture", note: nil,
+            createdAt: "\(date)T12:00:00.000Z", updatedAt: "\(date)T12:00:00.000Z",
+            importBatchId: nil, sourceRecordId: nil,
+            originalCurrency: unconverted ? "USD" : "CNY",
+            baseCurrency: unconverted ? nil : "CNY",
+            baseAmountMinor: unconverted ? nil : amountMinor,
+            exchangeRate: unconverted ? nil : "1",
+            rateSource: unconverted ? nil : "base",
+            rateRecordedAt: unconverted ? nil : "\(date)T12:00:00.000Z",
+            conversionStatus: unconverted ? "unconverted" : "converted"
+        )
+        try manager.write { try transaction.insert($0) }
+        return transaction
+    }
+
+    func testPreviousPeriodUnconvertedOnlyIsDistinctFromNoPreviousBills() throws {
+        let manager = try TestSupport.manager()
+        try insertRaw(manager, id: "oct-1", amountMinor: 1_850,
+                      date: "2026-10-01", unconverted: true)
+        try insertRaw(manager, id: "oct-2", amountMinor: 650,
+                      date: "2026-10-15", unconverted: true)
+        try insertRaw(manager, id: "nov-1", amountMinor: 1_000, date: "2026-11-03")
+        let repository = FinancialReviewRepository(manager: manager)
+
+        let report = try repository.report(anchor: anchorNovember, asOf: asOf)
+        XCTAssertEqual(report.state, .singleRecord)
+        XCTAssertEqual(report.totals.expenseMinor, 1_000)
+        XCTAssertNil(report.comparison)
+        XCTAssertEqual(report.comparisonUnavailableReason, .previousPeriodUnconvertedOnly)
+        XCTAssertEqual(report.changeInsight,
+                       .unavailable(.comparisonUnavailable(.previousPeriodUnconvertedOnly)))
+        XCTAssertEqual(report.previousUnconverted.count, 1)
+        XCTAssertEqual(report.previousUnconverted.first?.currencyCode, "USD")
+        XCTAssertEqual(report.previousUnconverted.first?.count, 2)
+        XCTAssertEqual(report.previousUnconverted.first?.amountMinor, 2_500)
+        XCTAssertTrue(report.categories.allSatisfy { $0.previousAmountMinor == nil })
+        XCTAssertEqual(report.totals.expenseMinor, 1_000,
+                       "previous unconverted amounts must not enter the base total")
+
+        // Make one previous bill eligible. The comparison opens, keeps the
+        // remaining unconverted group, and uses only the converted base.
+        try manager.write { db in
+            try db.execute(sql: """
+                UPDATE transactions
+                   SET conversion_status = 'converted', base_currency = 'CNY',
+                       base_amount_minor = 1850, original_currency = 'CNY',
+                       exchange_rate = '1', rate_source = 'base',
+                       rate_recorded_at = '2026-10-01T12:00:00.000Z'
+                 WHERE id = 'oct-1'
+                """)
+        }
+        let partial = try repository.report(anchor: anchorNovember, asOf: asOf)
+        let comparison = try XCTUnwrap(partial.comparison)
+        XCTAssertNil(partial.comparisonUnavailableReason)
+        XCTAssertEqual(comparison.previousTotals.expenseMinor, 1_850)
+        XCTAssertEqual(comparison.previousTotals.includedRecordCount, 1)
+        XCTAssertEqual(comparison.previousTotals.unconvertedCount, 1)
+        XCTAssertEqual(comparison.previousUnconverted.first?.count, 1)
+        XCTAssertEqual(comparison.previousUnconverted.first?.amountMinor, 650)
+        XCTAssertEqual(comparison.expenseDeltaMinor, 1_000 - 1_850)
+        XCTAssertEqual(partial.changeInsight.isAnalysis, true)
+    }
+
+    func testNoPreviousEligibleBillsWithEnoughLedgerHistory() throws {
+        let manager = try TestSupport.manager()
+        try insertRaw(manager, id: "sep-1", amountMinor: 500, date: "2026-09-01")
+        try insertRaw(manager, id: "nov-1", amountMinor: 1_000, date: "2026-11-03")
+        let report = try FinancialReviewRepository(manager: manager)
+            .report(anchor: anchorNovember, asOf: asOf)
+        XCTAssertNil(report.comparison)
+        XCTAssertEqual(report.comparisonUnavailableReason, .noPreviousEligibleRecords)
+        XCTAssertTrue(report.previousUnconverted.isEmpty)
+    }
+
+    func testLastDayTransactionCountsTowardIncompleteMonthAndRecomputesAfterMonthEnd() throws {
+        let manager = try TestSupport.manager()
+        try insertRaw(manager, id: "oct-1", amountMinor: 500, date: "2026-10-01")
+        try insertRaw(manager, id: "nov-1", amountMinor: 1_000, date: "2026-11-01")
+        try insertRaw(manager, id: "nov-2", amountMinor: 300, date: "2026-11-30")
+        let repository = FinancialReviewRepository(manager: manager)
+
+        let lastDay = try repository.report(anchor: anchorNovember,
+                                            asOf: FinancialReviewTestSupport.date("2026-11-30"))
+        XCTAssertFalse(lastDay.period.isComplete)
+        XCTAssertEqual(lastDay.period.effectiveEnd, FinancialReviewTestSupport.date("2026-11-30"))
+        XCTAssertEqual(lastDay.totals.expenseMinor, 1_300)
+        XCTAssertEqual(lastDay.totals.expenseCount, 2)
+        XCTAssertNil(lastDay.comparison)
+        XCTAssertEqual(lastDay.comparisonUnavailableReason, .currentPeriodIncomplete)
+
+        try insertRaw(manager, id: "nov-3", amountMinor: 200, date: "2026-11-30")
+        let stillLastDay = try repository.report(anchor: anchorNovember,
+                                                 asOf: FinancialReviewTestSupport.date("2026-11-30"))
+        XCTAssertFalse(stillLastDay.period.isComplete)
+        XCTAssertEqual(stillLastDay.totals.expenseMinor, 1_500,
+                       "a bill on the final day is still part of the current incomplete month")
+        XCTAssertNil(stillLastDay.comparison)
+
+        let nextMonth = try repository.report(anchor: anchorNovember,
+                                              asOf: FinancialReviewTestSupport.date("2026-12-01"))
+        XCTAssertTrue(nextMonth.period.isComplete)
+        XCTAssertEqual(nextMonth.totals.expenseMinor, 1_500)
+        XCTAssertEqual(nextMonth.comparison?.previousTotals.expenseMinor, 500)
+        XCTAssertEqual(nextMonth.comparison?.expenseDeltaMinor, 1_000)
+    }
 }
 
 private extension FinancialReviewReport {
@@ -730,5 +845,13 @@ private extension FinancialReviewReport {
     /// expense facts is not part of production API.
     func changeInsightDiff(before: FinancialReviewReport) -> Int64 {
         totals.expenseMinor - before.totals.expenseMinor
+    }
+}
+
+
+private extension FinancialReviewChangeInsight {
+    var isAnalysis: Bool {
+        if case .analysis = self { return true }
+        return false
     }
 }

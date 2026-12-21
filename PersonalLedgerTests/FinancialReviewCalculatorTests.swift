@@ -518,4 +518,99 @@ final class FinancialReviewCalculatorTests: XCTestCase {
         XCTAssertEqual(CurrencyCatalog.fractionDigits(for: "KRW"), 0)
         XCTAssertEqual(CurrencyCatalog.fractionDigits(for: "KWD"), 3)
     }
+
+    // MARK: - P4.1.2-A completion boundary
+
+    func testMonthIsCompleteOnlyAfterItsLastDayHasPassed() {
+        let d = FinancialReviewTestSupport.date
+        func complete(_ anchor: String, _ asOf: String) -> Bool {
+            FinancialReviewPeriod.month(anchor: d(anchor), asOf: d(asOf)).isComplete
+        }
+        XCTAssertFalse(complete("2026-11-15", "2026-11-29"))
+        XCTAssertFalse(complete("2026-11-15", "2026-11-30"))
+        XCTAssertTrue(complete("2026-11-15", "2026-12-01"))
+        XCTAssertFalse(complete("2026-01-15", "2026-01-31"))
+        XCTAssertTrue(complete("2026-01-15", "2026-02-01"))
+        XCTAssertFalse(complete("2025-02-15", "2025-02-28"))
+        XCTAssertTrue(complete("2025-02-15", "2025-03-01"))
+        XCTAssertFalse(complete("2024-02-15", "2024-02-29"))
+        XCTAssertTrue(complete("2024-02-15", "2024-03-01"))
+        XCTAssertFalse(complete("2026-12-15", "2026-12-31"))
+        XCTAssertTrue(complete("2026-12-15", "2027-01-01"))
+        let january = FinancialReviewPeriod.month(
+            anchor: d("2027-01-15"), asOf: d("2027-02-01")
+        )
+        XCTAssertTrue(january.isComplete)
+        XCTAssertEqual(january.previousStart, d("2026-12-01"))
+        XCTAssertEqual(january.previousEnd, d("2026-12-31"))
+    }
+
+    func testLastDayReportStillIncludesTheDayButDoesNotCompareUntilNextMonth() throws {
+        let d = FinancialReviewTestSupport.date
+        let lastDay = try FinancialReviewTestSupport.report(
+            anchor: "2026-11-15", asOf: "2026-11-30",
+            currentExpense: ["a": 100], previousExpense: ["a": 90]
+        )
+        XCTAssertFalse(lastDay.period.isComplete)
+        XCTAssertEqual(lastDay.period.effectiveEnd, d("2026-11-30"))
+        XCTAssertEqual(lastDay.totals.expenseMinor, 100)
+        XCTAssertNil(lastDay.comparison)
+        XCTAssertEqual(lastDay.comparisonUnavailableReason, .currentPeriodIncomplete)
+        XCTAssertEqual(lastDay.streakInsight, .unavailable(.currentPeriodIncomplete))
+
+        let nextMonth = try FinancialReviewTestSupport.report(
+            anchor: "2026-11-15", asOf: "2026-12-01",
+            currentExpense: ["a": 100], previousExpense: ["a": 90]
+        )
+        XCTAssertTrue(nextMonth.period.isComplete)
+        XCTAssertEqual(nextMonth.comparison?.previousTotals.expenseMinor, 90)
+        XCTAssertEqual(nextMonth.comparison?.expenseDeltaMinor, 10)
+        if case .analysis(let value) = nextMonth.changeInsight {
+            XCTAssertEqual(value.kind, .increase)
+        } else {
+            XCTFail("the month must compare once the next day starts")
+        }
+    }
+
+    func testPreviousPeriodUnconvertedOnlyIsNotNoPreviousBills() throws {
+        let bucket = UnconvertedCurrencyBucket(currencyCode: "USD", type: .expense,
+                                               count: 2, amountMinor: 2_500)
+        let only = try FinancialReviewTestSupport.report(
+            currentExpense: ["a": 10], previousExpense: [:],
+            previousUnconvertedCount: 2, previousUnconverted: [bucket]
+        )
+        XCTAssertNil(only.comparison)
+        XCTAssertEqual(only.comparisonUnavailableReason, .previousPeriodUnconvertedOnly)
+        XCTAssertEqual(only.previousUnconverted, [bucket])
+        XCTAssertEqual(only.changeInsight,
+                       .unavailable(.comparisonUnavailable(.previousPeriodUnconvertedOnly)))
+        XCTAssertEqual(only.totals.expenseMinor, 10)
+
+        let none = try FinancialReviewTestSupport.report(
+            currentExpense: ["a": 10], previousExpense: [:]
+        )
+        XCTAssertEqual(none.comparisonUnavailableReason, .noPreviousEligibleRecords)
+        XCTAssertTrue(none.previousUnconverted.isEmpty)
+    }
+
+    func testPreviousPartialUnconvertedComparesEligibleBaseAndKeepsExcludedBuckets() throws {
+        let currentBucket = UnconvertedCurrencyBucket(currencyCode: "EUR", type: .expense,
+                                                     count: 1, amountMinor: 900)
+        let previousBucket = UnconvertedCurrencyBucket(currencyCode: "USD", type: .expense,
+                                                       count: 2, amountMinor: 3_100)
+        let report = try FinancialReviewTestSupport.report(
+            currentExpense: ["food": 200], previousExpense: ["food": 100],
+            currentUnconvertedCount: 1, previousUnconvertedCount: 2,
+            currentUnconverted: [currentBucket], previousUnconverted: [previousBucket]
+        )
+        XCTAssertEqual(report.comparisonUnavailableReason, nil)
+        XCTAssertEqual(report.comparison?.previousTotals.expenseMinor, 100,
+                       "unconverted previous rows never enter the base comparison")
+        XCTAssertEqual(report.comparison?.previousTotals.unconvertedCount, 2)
+        XCTAssertEqual(report.comparison?.previousUnconverted, [previousBucket])
+        XCTAssertEqual(report.unconverted, [currentBucket])
+        XCTAssertEqual(report.totals.expenseMinor, 200)
+        XCTAssertEqual(report.comparison?.expenseDeltaMinor, 100)
+        XCTAssertEqual(report.comparison?.expenseChangeRate, Decimal(string: "100.0"))
+    }
 }

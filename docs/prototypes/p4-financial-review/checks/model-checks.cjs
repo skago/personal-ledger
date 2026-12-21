@@ -744,6 +744,40 @@ test("period rules: the first fully covered previous month can be compared", fun
   assert.ok(snap.comparison !== null);
 });
 
+// ---- P4.1.2-A: the final calendar day is still part of the open month ----
+test("completion boundary: the last day is incomplete, the next day completes the month", function () {
+  const cases = [
+    ["2026-11", "2026-11-29", false],
+    ["2026-11", "2026-11-30", false],
+    ["2026-11", "2026-12-01", true],
+    ["2026-01", "2026-01-31", false],
+    ["2026-01", "2026-02-01", true],
+    ["2025-02", "2025-02-28", false],
+    ["2025-02", "2025-03-01", true],
+    ["2024-02", "2024-02-29", false],
+    ["2024-02", "2024-03-01", true],
+    ["2026-12", "2026-12-31", false],
+    ["2026-12", "2027-01-01", true]
+  ];
+  for (const c of cases) {
+    const s = M.snapshot("complete", "month", c[0], { asOf: c[1] });
+    assert.equal(s.isComplete, c[2], c[0] + " asOf " + c[1]);
+    if (!s.isComplete) {
+      assert.equal(s.comparison, null);
+      assert.equal(s.comparisonReason, "periodIncomplete");
+    }
+  }
+});
+test("completion boundary: last-day totals stay current and comparison opens after month end", function () {
+  const lastDay = M.snapshot("complete", "month", "2026-11", { asOf: "2026-11-30" });
+  assert.equal(lastDay.effectiveEnd, "2026-11-30");
+  assert.equal(lastDay.totals.expenseMinor, 840000);
+  assert.equal(lastDay.comparison, null);
+  const nextDay = M.snapshot("complete", "month", "2026-11", { asOf: "2026-12-01" });
+  assert.equal(nextDay.isComplete, true);
+  assert.equal(nextDay.comparison.expenseDeltaMinor, 23000);
+});
+
 // ---- Output sanity ----
 if (failures.length) {
   console.error("MODEL CHECKS: " + passed + " passed, " + failures.length + " failed");

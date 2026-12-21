@@ -38,7 +38,7 @@
 | [app.js](app.js) | 单一推荐设计的界面、状态、证据展开、相关账单、返回恢复、隐私 wrapper、导出 canvas。 |
 | [i18n.js](i18n.js) | 简体中文 / 繁體中文 / English 文案、分类与商户名。 |
 | [styles.css](styles.css) | 独立样式；无外部字体 / 图片。 |
-| [checks/model-checks.cjs](checks/model-checks.cjs) | **可重复运行、零依赖的数据检查脚本**：195 组期间基线 + 72 条针对性断言（267 pass）。 |
+| [checks/model-checks.cjs](checks/model-checks.cjs) | **可重复运行、零依赖的数据检查脚本**：195 组期间基线 + 74 条针对性断言（269 pass）。 |
 | [checks/dom-regression.cjs](checks/dom-regression.cjs) | 可重复浏览器 DOM 回归（需本机 `playwright-core`，不入仓库依赖）：unconvertedOnly 单区块 / 单 ID / 无旧阈值文案 / 三语，16 条断言。 |
 | [checks/README.md](checks/README.md) | 数据检查的范围、命令与本次结果。 |
 | [screenshots/](screenshots/) | P4.0.1 的 29 张新截图 + 前后对比图；索引见 [P4.0.1 截图索引](../../product/P4.0.1-SCREENSHOT-INDEX.md)。 |
@@ -91,11 +91,11 @@
 
 ```bash
 node docs/prototypes/p4-financial-review/checks/model-checks.cjs
-# MODEL CHECKS: 267 passed, 0 failed
+# MODEL CHECKS: 269 passed, 0 failed
 # Baseline matrix: 156 (39 periods × 4 scenarios) + 39 unconvertedOnly = 195
 ```
 
-旧 P4.0 的 156 组期间检查脚本在本轮仓库中未找到；新脚本从零重建 156 组基线（39 期间 × 4 旧场景），再加 39 组新场景和 72 条 targeted 断言 = 267。不要把这写成“原 156 组原样复跑”。
+旧 P4.0 的 156 组期间检查脚本在本轮仓库中未找到；新脚本从零重建 156 组基线（39 期间 × 4 旧场景），再加 39 组新场景和 74 条 targeted 断言 = 269（P4.1.2-A 新增 2 条月末边界）。不要把这写成“原 156 组原样复跑”。
 
 ## 5. 隐私：统一披露策略
 

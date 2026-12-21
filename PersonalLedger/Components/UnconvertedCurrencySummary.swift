@@ -4,6 +4,9 @@ import SwiftUI
 /// valid exchange rate. They are NEVER added to base-currency totals.
 struct UnconvertedCurrencySummary: View {
     let buckets: [UnconvertedCurrencyBucket]
+    /// P4.1.2 privacy: hide original-currency amounts (and their accessibility
+    /// text) without changing the counts, currency code or which bills exist.
+    var amountHidden: Bool = false
 
     var body: some View {
         if !buckets.isEmpty {
@@ -23,8 +26,10 @@ struct UnconvertedCurrencySummary: View {
                             .foregroundStyle(bucket.type.tint)
                         Text(bucket.currencyCode)
                             .font(.caption2.monospaced())
-                        Text(CurrencyDisplay.number(minor: bucket.amountMinor,
-                                                    currencyCode: bucket.currencyCode))
+                        Text(amountHidden
+                             ? AmountPrivacy.masked
+                             : CurrencyDisplay.number(minor: bucket.amountMinor,
+                                                      currencyCode: bucket.currencyCode))
                             .font(.caption.weight(.medium))
                             .monospacedDigit()
                         Spacer(minLength: 4)

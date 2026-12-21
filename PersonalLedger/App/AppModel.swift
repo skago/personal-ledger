@@ -218,6 +218,10 @@ final class AppModel {
                     try db.execute(sql: "DELETE FROM transactions")
                 }
             }
+            // P4.1.2 deterministic review scenarios are DEBUG-only and are
+            // applied after all generic seed flags so they fully own the
+            // fixture contents for a review UI test launch.
+            try FinancialReviewUISeed.seedIfRequested(manager: manager)
             if seedSafetyBackup {
                 // Test-only fixture for the safety-copy browser UI. Still goes
                 // through the same writer used by restore/import.

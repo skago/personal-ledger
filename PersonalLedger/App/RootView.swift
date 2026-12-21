@@ -83,6 +83,12 @@ struct RootView: View {
             // for it. All current features are available without it.
             await app.pro.start()
         }
+        .onChange(of: app.locale) { _, _ in
+            // Changing the interface language rebuilds the tab roots (see the
+            // `.id("root-…")` above). The 我的 stack used to reset with that
+            // rebuild; keep that behaviour now that its path is router-owned.
+            router.managePath.removeAll()
+        }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
@@ -117,7 +123,15 @@ struct RootView: View {
         EntryTabView()
     }
     private var manageTab: some View {
-        NavigationStack { ManageHomeView() }
+        NavigationStack(path: Binding(
+            get: { router.managePath },
+            set: { router.managePath = $0 }
+        )) {
+            ManageHomeView()
+                .navigationDestination(for: BillsRoute.self) { route in
+                    BillsRouteDestinationView(route: route)
+                }
+        }
     }
 
     private var preferredColorScheme: ColorScheme? {
@@ -165,7 +179,7 @@ private struct BillsTabView: View {
 }
 
 /// Single destination mapping for both 明细 and 图表 NavigationStacks.
-private struct BillsRouteDestinationView: View {
+struct BillsRouteDestinationView: View {
     let route: BillsRoute
 
     @ViewBuilder
@@ -182,6 +196,10 @@ private struct BillsRouteDestinationView: View {
         case .edit(let id):
             EntryEditorView(mode: .edit(id))
                 .id("edit-\(id)")
+        case .financialReview(let entry):
+            FinancialReviewView(entry: entry)
+        case .reviewBills(let context):
+            FinancialReviewBillsView(context: context)
         }
     }
 }

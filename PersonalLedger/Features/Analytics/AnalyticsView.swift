@@ -158,6 +158,7 @@ struct AnalyticsView: View {
                 if !snapshot.unconverted.isEmpty {
                     UnconvertedCurrencySummary(buckets: snapshot.unconverted)
                 }
+                financialReviewEntry
                 if let selectedBucket {
                     selectedBucketBanner(selectedBucket)
                 }
@@ -180,6 +181,44 @@ struct AnalyticsView: View {
             await load()
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// Compact, native-feeling entry to the monthly review. No promotional
+    /// card, badge or gating: it reads like any other analytics navigation row.
+    private var financialReviewEntry: some View {
+        Button {
+            router.openFinancialReview()
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "book.closed.fill")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 34, height: 34)
+                    .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("月度回顾")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.primary)
+                    Text(L10n.localized("最近完整月份：\(DateDisplay.monthTitle(FinancialReviewPeriod.latestCompleteMonth(asOf: FinancialReviewClock.today)))"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(Color(uiColor: .secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(Rectangle())
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L10n.localized("月度回顾，查看最近完整月份的收支与变化"))
+        .accessibilityIdentifier("analytics.financialReview")
     }
 
     private func selectedBucketBanner(_ bucket: TrendBucket) -> some View {

@@ -500,6 +500,9 @@ private struct TimeGroupHeaderRow: View {
 
 struct TransactionRowView: View {
     let detail: TransactionDetails
+    /// P4.1.2: when true the amount strings (including the VoiceOver label) are
+    /// replaced before formatting; opacity/blur is never used to mask data.
+    var amountHidden: Bool = false
 
     private var subline: String? {
         let merchant = detail.transaction.merchant?.nilIfBlank
@@ -522,6 +525,11 @@ struct TransactionRowView: View {
         if let note = detail.transaction.note?.nilIfBlank { parts.append(note) }
         if !detail.tags.isEmpty {
             parts.append(detail.tags.map { "#\($0.name)" }.joined(separator: " "))
+        }
+        if amountHidden {
+            parts.append(L10n.localized(detail.transaction.type.title))
+            parts.append(L10n.localized("金额已隐藏"))
+            return parts.joined(separator: "，")
         }
         let amount = Money.plain(
             detail.transaction.amountMinor,
@@ -555,19 +563,32 @@ struct TransactionRowView: View {
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
-                MoneyText(minor: detail.transaction.amountMinor,
-                          type: detail.transaction.type,
-                          style: .plain,
-                          font: .body, weight: .medium,
-                          currencyCode: detail.transaction.effectiveOriginalCurrency)
+                if amountHidden {
+                    Text(AmountPrivacy.masked)
+                        .font(.body)
+                        .fontWeight(.medium)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .foregroundStyle(detail.transaction.type.tint)
+                } else {
+                    MoneyText(minor: detail.transaction.amountMinor,
+                              type: detail.transaction.type,
+                              style: .plain,
+                              font: .body, weight: .medium,
+                              currencyCode: detail.transaction.effectiveOriginalCurrency)
+                }
                 if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
-                    if let base = detail.transaction.statisticalBaseMinor {
+                    if amountHidden {
+                        Text(AmountPrivacy.masked)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if let base = detail.transaction.statisticalBaseMinor {
                         Text(L10n.localized("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .accessibilityIdentifier("transaction.baseAmount.\(detail.transaction.id)")
                     } else {
-                        Text("未换算")
+                        Text(L10n.localized("未换算"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.orange)
                             .accessibilityIdentifier("transaction.unconverted.\(detail.transaction.id)")

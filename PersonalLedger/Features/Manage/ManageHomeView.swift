@@ -12,6 +12,9 @@ enum ManageRoute: Hashable {
     case appearance
     case help
     case about
+    case financialReview(FinancialReviewEntry)
+    case reviewBills(FinancialReviewBillsContext)
+    case bills(BillsRoute)
 }
 
 struct ManageHomeView: View {
@@ -108,6 +111,15 @@ struct ManageHomeView: View {
                 Text("数据与隐私")
             } footer: {
                 Text("所有账单与设置仅保存在这台设备，无云端同步；可手动导出 JSON，也可启用自动备份。")
+            }
+
+            Section("回顾") {
+                NavigationLink(value: ManageRoute.financialReview(.manage)) {
+                    ManageMenuRow(icon: "book.closed.fill", color: .teal,
+                                  title: "月度回顾",
+                                  subtitle: "查看最近完整月份的收支与变化")
+                }
+                .accessibilityIdentifier("manage.financialReview")
             }
 
             Section("应用设置") {
@@ -249,6 +261,12 @@ struct ManageHomeView: View {
             HelpCenterView()
         case .about:
             AboutView()
+        case .financialReview(let entry):
+            FinancialReviewView(entry: entry)
+        case .reviewBills(let context):
+            FinancialReviewBillsView(context: context)
+        case .bills(let route):
+            BillsRouteDestinationView(route: route)
         }
     }
 

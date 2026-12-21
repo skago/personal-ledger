@@ -9,6 +9,20 @@ struct FinancialReviewDateRange: Equatable, Hashable, Sendable {
     var isValid: Bool { start <= end }
 }
 
+extension FinancialReviewPeriod {
+    /// First day of the natural month containing `date`.
+    static func monthStart(containing date: DateOnly) -> DateOnly {
+        date.firstDayOfMonth
+    }
+
+    /// The most recent natural month that has fully ended. Because the current
+    /// month is always open until the next month starts, this is simply the
+    /// month before the one containing `asOf`.
+    static func latestCompleteMonth(asOf date: DateOnly) -> DateOnly {
+        date.firstDayOfMonth.adding(months: -1)
+    }
+}
+
 /// The calendar context of one monthly review. `asOf` is the data cutoff; an
 /// incomplete month reports only `start ... effectiveEnd` and never compares.
 struct FinancialReviewPeriod: Equatable, Sendable {

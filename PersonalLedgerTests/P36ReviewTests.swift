@@ -136,7 +136,7 @@ final class P36LocalizationAuditTests: XCTestCase {
         let en = try XCTUnwrap(bundleJSON("LocalizationFallback"))
         let hant = try XCTUnwrap(bundleJSON("LocalizationFallback.zh-Hant"))
         XCTAssertEqual(Set(en.keys), Set(hant.keys))
-        XCTAssertEqual(en.count, 1533)
+        XCTAssertEqual(en.count, 1638)
         for (key, value) in en {
             XCTAssertEqual(value.components(separatedBy: "%arg").count,
                            key.components(separatedBy: "%arg").count,

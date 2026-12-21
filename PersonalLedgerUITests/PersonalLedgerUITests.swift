@@ -202,7 +202,13 @@ final class PersonalLedgerUITests: XCTestCase {
         XCTAssertTrue(app.buttons["manage.merchants"].exists)
         XCTAssertTrue(app.staticTexts["记账与分类"].exists)
         XCTAssertTrue(app.staticTexts["数据与隐私"].exists)
-        XCTAssertTrue(app.staticTexts["应用设置"].exists)
+        // P4.1.2 adds the compact 月度回顾 section above 应用设置, so the lazy
+        // list needs one scroll before this existing assertion.
+        let appSettingsHeader = app.staticTexts["应用设置"]
+        if !appSettingsHeader.exists {
+            for _ in 0..<6 where !appSettingsHeader.exists { app.swipeUp() }
+        }
+        XCTAssertTrue(appSettingsHeader.exists)
         attach("05-manage")
 
         openEntry(app)

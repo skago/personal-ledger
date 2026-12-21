@@ -231,9 +231,38 @@ struct TransactionRepository {
         }
     }
 
+    /// Same search semantics as `search`, but the result population and every
+    /// returned count/total is restricted to rows that are eligible for base
+    /// currency aggregates. The original search keeps its existing behaviour
+    /// (its totalCount includes unconverted rows). This method is used by the
+    /// monthly financial review so its drill-down can never disagree with the
+    /// report's included-record scope.
+    func searchEligible(filter: SearchFilter, limit: Int = 80,
+                        offset: Int = 0) throws -> SearchResultPage {
+        try manager.read { db in
+            try Self.searchEligiblePage(db, filter: filter, limit: limit, offset: offset)
+        }
+    }
+
+    func searchEligibleAsync(filter: SearchFilter, limit: Int = 80,
+                             offset: Int = 0) async throws -> SearchResultPage {
+        try await manager.read { db in
+            try Self.searchEligiblePage(db, filter: filter, limit: limit, offset: offset)
+        }
+    }
+
+    /// Single-db eligible page for batch callers that already hold a read
+    /// transaction (and for query-count assertions).
+    static func searchEligiblePage(_ db: Database, filter: SearchFilter,
+                                   limit: Int = 80, offset: Int = 0) throws -> SearchResultPage {
+        try searchPage(db, filter: filter, limit: limit, offset: offset,
+                       eligibleOnly: true)
+    }
+
     private static func searchPage(_ db: Database, filter: SearchFilter,
-                                   limit: Int, offset: Int) throws -> SearchResultPage {
-        let built = whereClause(filter, db: db)
+                                   limit: Int, offset: Int,
+                                   eligibleOnly: Bool = false) throws -> SearchResultPage {
+        let built = whereClause(filter, eligibleOnly: eligibleOnly, db: db)
         let aggregate = try Row.fetchOne(
             db,
             sql: """
@@ -246,8 +275,10 @@ struct TransactionRepository {
             arguments: StatementArguments(built.arguments)
         )
         let total = aggregate?["count"] as Int? ?? 0
-        let unconverted = try unconvertedBuckets(db: db, whereSQL: built.sql,
-                                                  arguments: built.arguments)
+        let unconverted = eligibleOnly
+            ? []
+            : try unconvertedBuckets(db: db, whereSQL: built.sql,
+                                     arguments: built.arguments)
         guard total > 0 else {
             return SearchResultPage(items: [], totalCount: 0, incomeMinor: 0,
                                     expenseMinor: 0, hasMore: false, unconverted: unconverted)
@@ -399,6 +430,11 @@ struct TransactionRepository {
     }
 
     static func whereClause(_ filter: SearchFilter, db: Database) -> SQLWhere {
+        whereClause(filter, eligibleOnly: false, db: db)
+    }
+
+    static func whereClause(_ filter: SearchFilter, eligibleOnly: Bool,
+                            db: Database) -> SQLWhere {
         var clauses = ["1 = 1"]
         var arguments: [(any DatabaseValueConvertible)?] = []
 
@@ -493,6 +529,9 @@ struct TransactionRepository {
             }
             clauses.append(keywordClause)
             arguments.append(contentsOf: keywordArguments.map { Optional($0) as (any DatabaseValueConvertible)? })
+        }
+        if eligibleOnly {
+            clauses.append("COALESCE(t.conversion_status, 'converted') <> 'unconverted'")
         }
         return SQLWhere(sql: clauses.joined(separator: " AND "), arguments: arguments)
     }

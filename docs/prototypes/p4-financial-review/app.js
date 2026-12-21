@@ -585,10 +585,10 @@
         })
       };
     }
-    if (insight.status === "noReportableChange") {
+    if (insight.status === "noChange") {
       return {
-        title: t(kind === "month" ? "noReportableMonthTitle" : "noReportableYearTitle"),
-        body: t("noReportableBody", { threshold: money(M.REPORTABLE_EPSILON_MINOR) })
+        title: t(kind === "month" ? "primaryFlatMonth" : "primaryFlatYear"),
+        body: t("noChangeBody")
       };
     }
     const rows = insight.categoryChanges;
@@ -597,9 +597,7 @@
     let titleKey;
     if (insight.direction === "increase") titleKey = kind === "month" ? "primaryIncreaseMonth" : "primaryIncreaseYear";
     else if (insight.direction === "decrease") titleKey = kind === "month" ? "primaryDecreaseMonth" : "primaryDecreaseYear";
-    else titleKey = Math.abs(insight.total.deltaMinor) === 0
-      ? (kind === "month" ? "primaryFlatMonth" : "primaryFlatYear")
-      : (kind === "month" ? "primaryNearFlatMonth" : "primaryNearFlatYear");
+    else titleKey = kind === "month" ? "primaryFlatMonth" : "primaryFlatYear";
     const title = t(titleKey, { amount: money(Math.abs(insight.total.deltaMinor)) });
     const bodyParts = [];
     if (insight.direction === "increase") bodyParts.push(t("sourceLeadIncrease", { sources: sourcePhrase(mainRows) }));
@@ -619,7 +617,7 @@
     if (!insight || insight.status === "unavailable") return "";
     const c = snapshot.comparison;
     let html = '<section class="evidence-panel" id="main-evidence" aria-labelledby="main-evidence-title">';
-    html += '<div class="evidence-title-row"><h3 id="main-evidence-title">' + t("evidenceTitle") + '</h3><span class="evidence-formula-tag">M15–M17</span></div>';
+    html += '<div class="evidence-title-row"><h3 id="main-evidence-title">' + t("evidenceTitle") + '</h3></div>';
     if (c) {
       const percentText = insight.total.percent !== null && insight.total.percent !== undefined
         ? t("evidencePercentSuffix", { percent: percent(insight.total.percent, true) })
@@ -649,7 +647,7 @@
     } else {
       html += '<p class="evidence-total-line">' + t("expenseLabel") + " · " + money(snapshot.totals.expenseMinor) + "</p>";
     }
-    html += '<p class="evidence-note">' + t("evidenceThresholdNote", { threshold: money(M.REPORTABLE_EPSILON_MINOR) }) + "</p>";
+    html += '<p class="evidence-note">' + t("evidenceExactComparisonNote") + "</p>";
     if (c && (c.previousUnconvertedCount > 0 || snapshot.totals.unconvertedCount > 0)) {
       html += '<p class="evidence-note">' + t("evidenceUnconvertedBoth", { current: count(snapshot.totals.unconvertedCount), previous: count(c.previousUnconvertedCount) }) + "</p>";
     }
@@ -851,7 +849,8 @@
 
   function reviewBodyHTML(snapshot) {
     if (snapshot.state !== "ready") {
-      return '<div class="review-body">' + stateBlockHTML(snapshot) + unconvertedHTML(snapshot) + '<p class="footnote">' + t("localOnlyFoot") + "</p></div>";
+      const stateUnconverted = snapshot.state === "unconvertedOnly" ? "" : unconvertedHTML(snapshot);
+      return '<div class="review-body">' + stateBlockHTML(snapshot) + stateUnconverted + '<p class="footnote">' + t("localOnlyFoot") + "</p></div>";
     }
     if (snapshot.totals.expenseMinor === 0) {
       return '<div class="review-body">' + stateBlockHTML(snapshot) + unconvertedHTML(snapshot) + '<p class="footnote">' + t("localOnlyFoot") + "</p></div>";

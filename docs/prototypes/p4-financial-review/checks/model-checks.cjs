@@ -90,6 +90,7 @@ function assertSnapshotInvariants(snapshot, scenario) {
     const offsets = rows.filter(function (row) { return p.offsetIds.includes(row.categoryId); });
     assert.ok(main.length >= 1);
     assert.equal(p.direction === "increase" || p.direction === "decrease" || p.direction === "flat", true);
+    assert.equal(p.changeKind, p.direction === "flat" ? "structureChange" : p.direction);
     for (const row of main) {
       if (p.direction === "increase") assert.ok(row.deltaMinor > 0);
       if (p.direction === "decrease") assert.ok(row.deltaMinor < 0);
@@ -103,10 +104,16 @@ function assertSnapshotInvariants(snapshot, scenario) {
       p.total.deltaMinor
     );
   }
-  if (snapshot.primaryInsight.status === "noReportableChange") {
+  if (snapshot.primaryInsight.status === "noChange") {
     const p = snapshot.primaryInsight;
-    assert.ok(Math.abs(p.total.deltaMinor) < M.REPORTABLE_EPSILON_MINOR);
-    assert.ok(p.categoryChanges.every(function (row) { return Math.abs(row.deltaMinor) < M.REPORTABLE_EPSILON_MINOR; }));
+    assert.equal(p.changeKind, "noChange");
+    assert.equal(p.direction, "flat");
+    assert.equal(p.total.deltaMinor, 0);
+    assert.ok(p.categoryChanges.every(function (row) { return row.deltaMinor === 0; }));
+    assert.deepEqual(p.mainSourceIds, []);
+    assert.deepEqual(p.offsetIds, []);
+    assert.equal(p.otherNetMinor, 0);
+    assert.equal(p.tiesMain, false);
   }
   if (snapshot.isComplete && snapshot.kind === "month" && snapshot.key === "2026-12") {
     assert.equal(snapshot.isComplete, false);
@@ -311,6 +318,7 @@ test("direction: equal total with changed structure is reported as flat structur
   const p = M.buildPrimaryInsight(s);
   assert.equal(p.status, "reported");
   assert.equal(p.direction, "flat");
+  assert.equal(p.changeKind, "structureChange");
   assert.equal(p.structural, true);
   assert.equal(p.tiesMain, true);
   assert.deepEqual(p.mainSourceIds.slice().sort(), ["food", "shopping"]);
@@ -355,24 +363,43 @@ test("direction: equal top changes are both kept, not arbitrarily tie-broken", f
   assert.deepEqual(p.mainSourceIds.slice().sort(), ["leisure", "shopping"]);
   assert.deepEqual(p.offsetIds, ["food"]);
 });
-test("direction: sub-threshold total and categories are explicitly no reportable change", function () {
-  const s = syntheticSnapshot(100000, 100500, [row("food", 100000, 100500)]);
-  const p = M.buildPrimaryInsight(s);
-  assert.equal(p.status, "noReportableChange");
-});
-test("direction: product threshold is inclusive at exactly 1000 minor units", function () {
-  const s = syntheticSnapshot(100000, 101000, [row("food", 100000, 101000)]);
+test("direction: one minor unit increase is reported without a fixed threshold", function () {
+  const s = syntheticSnapshot(100000, 100001, [row("food", 100000, 100001)]);
   const p = M.buildPrimaryInsight(s);
   assert.equal(p.status, "reported");
-  assert.equal(p.total.deltaMinor, 1000);
+  assert.equal(p.changeKind, "increase");
+  assert.equal(p.direction, "increase");
+  assert.equal(p.total.deltaMinor, 1);
+  assert.deepEqual(p.mainSourceIds, ["food"]);
 });
-test("direction: small total but large structural move is reported as flat structure", function () {
+test("direction: exactly equal totals and categories are noChange", function () {
+  const s = syntheticSnapshot(100000, 100000, [row("food", 100000, 100000)]);
+  const p = M.buildPrimaryInsight(s);
+  assert.equal(p.status, "noChange");
+  assert.equal(p.changeKind, "noChange");
+  assert.equal(p.total.deltaMinor, 0);
+  assert.deepEqual(p.mainSourceIds, []);
+  assert.deepEqual(p.offsetIds, []);
+  assert.equal(p.otherNetMinor, 0);
+});
+test("direction: a small non-zero net change follows its sign even when categories move a lot", function () {
   const s = syntheticSnapshot(100000, 100100, [row("shopping", 30000, 80000), row("food", 70000, 20100)]);
   const p = M.buildPrimaryInsight(s);
   assert.equal(p.status, "reported");
-  assert.equal(p.direction, "flat");
-  assert.equal(p.structural, true);
+  assert.equal(p.changeKind, "increase");
+  assert.equal(p.direction, "increase");
   assert.deepEqual(p.mainSourceIds, ["shopping"]);
+  assert.deepEqual(p.offsetIds, ["food"]);
+  assert.equal(p.otherNetMinor, 0);
+});
+test("direction: equal-sized offsetting decreases are all kept", function () {
+  const s = syntheticSnapshot(150000, 200000, [row("a", 30000, 150000), row("b", 60000, 25000), row("c", 60000, 25000)]);
+  const p = M.buildPrimaryInsight(s);
+  assert.equal(p.status, "reported");
+  assert.equal(p.changeKind, "increase");
+  assert.deepEqual(p.mainSourceIds, ["a"]);
+  assert.deepEqual(p.offsetIds.slice().sort(), ["b", "c"]);
+  assert.equal(p.otherNetMinor, 0);
 });
 test("direction: previous included records with zero expense is previousZero, not a percentage", function () {
   const s = syntheticSnapshot(0, 10000, [row("food", 0, 10000)]);

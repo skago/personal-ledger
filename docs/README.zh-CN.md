@@ -1,6 +1,6 @@
 # 文档
 
-> **P0–P3 已关闭，当前为 1.8.8：现有功能全部免费；Pro 暂未开放购买。P4.0.1 个人财务回顾的唯一推荐原型、隐私 / 洞察 / 相关账单修复与可重复数据检查已可审核；P4.1 未获批准。** 详见 [P4.0.1 审核修复](product/P4.0.1-REVIEW-FIX.md)、[P4.1 实施计划](product/P4.1-IMPLEMENTATION-PLAN.md)、[P2 数据安全报告](product/P2-DATA-SAFETY.md)、[P3 本地化与支持报告](product/P3-LOCALIZATION-SUPPORT.md)、[P4.0 决策记录](product/P4.0-DECISIONS.md)、[产品章程](product/PRODUCT.md)与[工程差异审计](product/ENGINEERING-AUDIT.md)。
+> **P0–P3 已关闭，当前为 1.8.8：现有功能全部免费；Pro 暂未开放购买。P4.0 / P4.0.1 已通过独立审核；P4.1 已获批准；P4.1.1 数据与计算模块已完成并等待独立审核。** 详见 [P4.1.1 数据引擎](product/P4.1.1-DATA-ENGINE.md)、[测试报告](product/P4.1.1-TEST-REPORT.md)、[P4.1 实施计划](product/P4.1-IMPLEMENTATION-PLAN.md)、[P4.0.1 审核修复](product/P4.0.1-REVIEW-FIX.md)、[P2 数据安全报告](product/P2-DATA-SAFETY.md)、[P3 本地化与支持报告](product/P3-LOCALIZATION-SUPPORT.md)、[P4.0 决策记录](product/P4.0-DECISIONS.md)、[产品章程](product/PRODUCT.md)与[工程差异审计](product/ENGINEERING-AUDIT.md)。
 
 > [English](README.md) · **简体中文**
 
@@ -8,6 +8,7 @@
 - [P2 数据安全交付报告](product/P2-DATA-SAFETY.md) · [P2.5 审核修复](product/P2.5-REVIEW-FIX.md) · [P2.6 CSV 列数守卫](product/P2.6-CSV-COLUMN-GUARD.md) · [P2 数据界面截图](screenshots/p2-data-safety/)
 - [P3 本地化与支持](product/P3-LOCALIZATION-SUPPORT.md) · [P3.6 无障碍与文案收尾](product/P3.6-UX-REVIEW-FIX.md) · [本地化覆盖与残留](product/P3-LOCALIZATION-COVERAGE.md) · [三语验收矩阵](product/P3-TRILINGUAL-ACCEPTANCE-MATRIX.md) · [P3 截图索引](product/P3-SCREENSHOT-INDEX.md) · [测试结果](product/P3-TEST-RESULTS.md) · [历史数据兼容](product/P3-HISTORICAL-COMPATIBILITY.md)
 - **[P4.0.1 个人财务回顾 — 唯一推荐设计](product/P4.0.1-REVIEW-FIX.md)**：[P4.1 实施计划](product/P4.1-IMPLEMENTATION-PLAN.md) · [决策记录](product/P4.0-DECISIONS.md) · [指标规范](product/P4.0-METRICS-SPEC.md) · [技术方案](product/P4.0-TECHNICAL-PLAN.md) · [可交互原型](prototypes/p4-financial-review/index.html) · [原型使用说明](prototypes/p4-financial-review/README.md) · [当前截图索引](product/P4.0.1-SCREENSHOT-INDEX.md) · [P4.0 A/B 历史截图](product/P4.0-SCREENSHOT-INDEX.md)。[旧 P4 候选预研](product/P4-FEATURE-ASSESSMENT.md) 保留为历史。
+- **P4.1.1 月度财务回顾数据与计算**：[数据引擎契约](product/P4.1.1-DATA-ENGINE.md) · [测试与性能报告](product/P4.1.1-TEST-REPORT.md)。只读 SQLite 查询 + 纯规则；正式 SwiftUI 页面尚未开始。
 - [公开隐私政策](privacy/zh-Hans/index.md) · [公开支持页面](support/zh-Hans/index.md)
 - [App Store 提交材料](app-store/README.zh-CN.md)
 - [当前发布审计（1.8.7 P2 后）](product/RELEASE.md) · [v1.8.5 历史发布清单](release-checklist-v1.8.5.zh-CN.md)

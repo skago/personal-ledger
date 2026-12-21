@@ -1,6 +1,6 @@
 # 账页 / Ledger
 
-> **P0–P3 已关闭，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** P4.0.1 已完成个人财务回顾的唯一推荐设计、隐私 / 洞察 / 相关账单修复与可重复数据检查，等待独立审核；P4.1 未获批。详情：[P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [P4.0.1 审核修复](docs/product/P4.0.1-REVIEW-FIX.md) · [P4.1 实施计划](docs/product/P4.1-IMPLEMENTATION-PLAN.md) · [可交互原型](docs/prototypes/p4-financial-review/index.html)。
+> **P0–P3 已关闭，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** P4.0 / P4.0.1 已通过独立审核；负责人已正式批准 P4.1。**P4.1.1 数据与计算模块已完成并等待独立审核；P4.1.2 正式 SwiftUI 页面尚未开始。** 详情：[P4.1.1 数据引擎](docs/product/P4.1.1-DATA-ENGINE.md) · [测试报告](docs/product/P4.1.1-TEST-REPORT.md) · [P4.1 实施计划](docs/product/P4.1-IMPLEMENTATION-PLAN.md) · [P4.0.1 审核修复](docs/product/P4.0.1-REVIEW-FIX.md) · [P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [可交互原型](docs/prototypes/p4-financial-review/index.html)。
 
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**

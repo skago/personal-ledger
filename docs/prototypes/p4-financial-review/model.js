@@ -19,10 +19,6 @@
   const PERIOD_MAX_MONTH = "2026-12";
   const PERIOD_MIN_YEAR = 2024;
   const PERIOD_MAX_YEAR = 2026;
-  // Editorial product rule, not a statistical-significance test. If neither the
-  // total nor any single category moves by at least ¥10.00, the main insight is
-  // deliberately "no reportable change" instead of a coin-level headline.
-  const REPORTABLE_EPSILON_MINOR = 1000;
   const DEFAULT_SHARE_OPTIONS = Object.freeze({ includeAmounts: false, includeCategories: false, includeBrand: false });
 
   const CATEGORY_TREE = {
@@ -582,27 +578,23 @@
     const c = snapshot.comparison;
     const delta = c.expenseDeltaMinor;
     const changes = c.categoryChanges;
-    const maxAbs = changes.reduce(function (m, row) { return Math.max(m, Math.abs(row.deltaMinor)); }, 0);
-    const structural = maxAbs >= REPORTABLE_EPSILON_MINOR;
-    const totalChange = Math.abs(delta) >= REPORTABLE_EPSILON_MINOR;
-
     if (c.currentExpenseMinor === 0 && c.previousExpenseMinor === 0) {
       return { type: "change", status: "unavailable", reason: "noExpense" };
-    }
-    if (c.previousExpenseMinor === 0 && c.currentExpenseMinor > 0) {
-      return {
-        type: "change", status: "previousZero", direction: "increase", total: {
-          currentMinor: c.currentExpenseMinor, previousMinor: 0, deltaMinor: c.currentExpenseMinor, percent: null
-        }, categoryChanges: changes, mainSourceIds: changes.filter(function (row) { return row.currentMinor > 0; }).slice(0, 1).map(function (row) { return row.categoryId; }), offsetIds: [], otherNetMinor: 0
-      };
     }
     if (c.currentExpenseMinor === 0 && c.previousExpenseMinor > 0) {
       return { type: "change", status: "unavailable", reason: "noExpense" };
     }
-    if (!totalChange && !structural) {
-      return { type: "change", status: "noReportableChange", total: { currentMinor: c.currentExpenseMinor, previousMinor: c.previousExpenseMinor, deltaMinor: delta, percent: c.expensePercent }, categoryChanges: changes };
+    const changedCategory = changes.some(function (row) { return row.deltaMinor !== 0; });
+    // No fixed amount threshold: any non-zero difference is reported, including
+    // a one-minor-unit move. "noChange" means exactly equal in both periods.
+    if (delta === 0 && !changedCategory) {
+      return {
+        type: "change", status: "noChange", changeKind: "noChange", direction: "flat",
+        total: { currentMinor: c.currentExpenseMinor, previousMinor: c.previousExpenseMinor, deltaMinor: 0, percent: c.expensePercent },
+        categoryChanges: changes, mainSourceIds: [], offsetIds: [], otherNetMinor: 0, tiesMain: false
+      };
     }
-    const direction = Math.abs(delta) < REPORTABLE_EPSILON_MINOR ? "flat" : (delta > 0 ? "increase" : "decrease");
+    const direction = delta > 0 ? "increase" : (delta < 0 ? "decrease" : "flat");
     let mainSourceIds;
     if (direction === "increase") {
       const top = Math.max.apply(null, changes.map(function (row) { return row.deltaMinor; }));
@@ -611,24 +603,32 @@
       const low = Math.min.apply(null, changes.map(function (row) { return row.deltaMinor; }));
       mainSourceIds = changes.filter(function (row) { return row.deltaMinor === low && low < 0; }).map(function (row) { return row.categoryId; });
     } else {
+      const maxAbs = changes.reduce(function (m, row) { return Math.max(m, Math.abs(row.deltaMinor)); }, 0);
       mainSourceIds = changes.filter(function (row) { return Math.abs(row.deltaMinor) === maxAbs; }).map(function (row) { return row.categoryId; });
     }
     let offsetIds = [];
     if (direction === "increase") {
       const negative = changes.filter(function (row) { return row.deltaMinor < 0; });
-      if (negative.length) offsetIds = [negative.sort(function (a, b) { return a.deltaMinor - b.deltaMinor; })[0].categoryId];
+      if (negative.length) {
+        const lowest = Math.min.apply(null, negative.map(function (row) { return row.deltaMinor; }));
+        offsetIds = negative.filter(function (row) { return row.deltaMinor === lowest; }).map(function (row) { return row.categoryId; });
+      }
     } else if (direction === "decrease") {
       const positive = changes.filter(function (row) { return row.deltaMinor > 0; });
-      if (positive.length) offsetIds = [positive.sort(function (a, b) { return b.deltaMinor - a.deltaMinor; })[0].categoryId];
+      if (positive.length) {
+        const highest = Math.max.apply(null, positive.map(function (row) { return row.deltaMinor; }));
+        offsetIds = positive.filter(function (row) { return row.deltaMinor === highest; }).map(function (row) { return row.categoryId; });
+      }
     }
     const mainDelta = changes.filter(function (row) { return mainSourceIds.indexOf(row.categoryId) !== -1; }).reduce(function (sum, row) { return sum + row.deltaMinor; }, 0);
     const offsetDelta = changes.filter(function (row) { return offsetIds.indexOf(row.categoryId) !== -1; }).reduce(function (sum, row) { return sum + row.deltaMinor; }, 0);
     const otherNetMinor = delta - mainDelta - offsetDelta;
     return {
       type: "change",
-      status: "reported",
+      status: c.previousExpenseMinor === 0 ? "previousZero" : "reported",
+      changeKind: direction === "flat" ? "structureChange" : direction,
       direction,
-      structural,
+      structural: direction === "flat",
       total: { currentMinor: c.currentExpenseMinor, previousMinor: c.previousExpenseMinor, deltaMinor: delta, percent: c.expensePercent },
       categoryChanges: changes,
       mainSourceIds,
@@ -847,7 +847,7 @@
   global.P4Model = {
     AS_OF, BASE_CURRENCY, SCENARIOS, CATEGORY_ORDER, CATEGORY_META, CATEGORY_TREE, LEAF_TO_ROOT,
     PERIOD_MIN_MONTH, PERIOD_MAX_MONTH, PERIOD_MIN_YEAR, PERIOD_MAX_YEAR,
-    REPORTABLE_EPSILON_MINOR, DEFAULT_SHARE_OPTIONS,
+    DEFAULT_SHARE_OPTIONS,
     makeMonthKey, parseMonthKey, daysInMonth, periodRange, shiftMonthKey, previousPeriodRange,
     getDefaultSelection, isValidMonthKey, validYear,
     allTransactions, aggregate, snapshot, billsFor, findStreak, strictFourMonthStreak,

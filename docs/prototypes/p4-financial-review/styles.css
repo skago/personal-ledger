@@ -2994,16 +2994,6 @@ strong.negative {
   line-height: 1.3;
 }
 
-.evidence-formula-tag {
-  padding: 3px 7px;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 9.5px;
-  font-weight: 650;
-  line-height: 1.2;
-}
-
 .evidence-total-line {
   margin: 9px 0 3px;
   color: var(--ink);

@@ -26,5 +26,17 @@ final class PrivacyManifestTests: XCTestCase {
         }, "UserDefaults is used for preferences, time-range selection and app-lock flags")
         let reasons = try XCTUnwrap(userDefaults["NSPrivacyAccessedAPITypeReasons"] as? [String])
         XCTAssertEqual(reasons, ["CA92.1"])
+
+        // SafetyBackupStore reads creation/modification dates inside the app
+        // container to display and order local safety copies. Apple lists
+        // creationDateKey / contentModificationDateKey as required-reason APIs;
+        // C617.1 covers metadata of files inside the app's own container.
+        let fileTimestamp = try XCTUnwrap(accessed.first {
+            $0["NSPrivacyAccessedAPIType"] as? String == "NSPrivacyAccessedAPICategoryFileTimestamp"
+        }, "SafetyBackupStore uses creationDateKey/contentModificationDateKey")
+        let timestampReasons = try XCTUnwrap(
+            fileTimestamp["NSPrivacyAccessedAPITypeReasons"] as? [String]
+        )
+        XCTAssertEqual(timestampReasons, ["C617.1"])
     }
 }

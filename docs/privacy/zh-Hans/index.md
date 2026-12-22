@@ -7,7 +7,7 @@ lang: zh-Hans
 
 # 隐私政策
 
-**生效日期：2026-12-20 · 适用于 账页 / Ledger 1.8.6 (Build 19) 及本网站**
+**生效日期：2026-12-22 · 适用于 账页 / Ledger 1.8.8 (Build 21) 及本网站**
 
 <p class="small"><a href="{{ '/privacy/' | relative_url }}" lang="en">English</a> · <a href="{{ '/support/zh-Hans/' | relative_url }}">支持</a></p>
 

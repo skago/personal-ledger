@@ -262,7 +262,7 @@ struct ManageHomeView: View {
         case .about:
             AboutView()
         case .financialReview(let entry):
-            FinancialReviewView(entry: entry)
+            FinancialReviewView(entry: entry, clock: app.reviewClock)
         case .reviewBills(let context):
             FinancialReviewBillsView(context: context)
         case .bills(let route):

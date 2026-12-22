@@ -1,5 +1,7 @@
 # 轻量运营与用户反馈
 
+> **后记（2026-12-22）**：第 2 节是 2026-12-20 的 P1 快照，已过时。P3 已落地 App 内帮助与反馈（14 个离线主题）、隐私 / 支持页链接与反馈入口；当前唯一未配置的是 D-10 支持邮箱，且 TestFlight / ASC 仍未建立。当前实际结论以 [P7-RELEASE-READINESS.md](P7-RELEASE-READINESS.md) 与 [P7-OWNER-ACTIONS.md](P7-OWNER-ACTIONS.md) 为准。
+
 > **状态：产品方向已确认的轻量运营方案；P0/P1 没有新开邮箱、社群、TestFlight 或发布。** 2026-12-20；标记沿用 [PRODUCT.md](PRODUCT.md)。
 >
 > 目标：**不建客服后台、不建运营服务器、不加推送 / 行为追踪 SDK**，用现有 App Store Connect、GitHub、独立邮箱和 TestFlight 完成真实反馈闭环。

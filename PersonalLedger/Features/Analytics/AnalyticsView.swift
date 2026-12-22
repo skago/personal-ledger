@@ -200,7 +200,7 @@ struct AnalyticsView: View {
                     Text("月度回顾")
                         .font(.body.weight(.medium))
                         .foregroundStyle(.primary)
-                    Text(L10n.localized("最近完整月份：\(DateDisplay.monthTitle(FinancialReviewPeriod.latestCompleteMonth(asOf: FinancialReviewClock.today)))"))
+                    Text(L10n.localized("最近完整月份：\(DateDisplay.monthTitle(FinancialReviewPeriod.latestCompleteMonth(asOf: app.reviewClock.today())))"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

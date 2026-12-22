@@ -20,9 +20,23 @@ struct FinancialReviewRepository {
     }
 
     func reportAsync(anchor: DateOnly, asOf: DateOnly = .today()) async throws -> FinancialReviewReport {
-        try await manager.read { db in
+#if DEBUG
+        try await FinancialReviewFaultInjection.delayReportIfNeeded()
+        if FinancialReviewFaultInjection.consumeReportFailure() {
+            throw NSError(domain: "P413ReviewFaultInjection", code: 1)
+        }
+        let traceStart = CFAbsoluteTimeGetCurrent()
+#endif
+        let result = try await manager.read { db in
             try Self.loadReport(db, anchor: anchor, asOf: asOf)
         }
+#if DEBUG
+        FinancialReviewTimingRecorder.record(
+            "report-async-total",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - traceStart) * 1000
+        )
+#endif
+        return result
     }
 
     /// Lightweight standalone streak read for a refresh action. It uses the
@@ -60,8 +74,21 @@ struct FinancialReviewRepository {
 
     func relatedBillsAsync(_ query: FinancialReviewBillsQuery,
                            limit: Int = 50, offset: Int = 0) async throws -> FinancialReviewBillPage {
+#if DEBUG
+        try await FinancialReviewFaultInjection.delayRelatedBillsIfNeeded()
+        if FinancialReviewFaultInjection.consumeRelatedBillsFailure(offset: offset) {
+            throw NSError(domain: "P413ReviewFaultInjection", code: 2)
+        }
+        let traceStart = CFAbsoluteTimeGetCurrent()
+#endif
         let page = try await TransactionRepository(manager: manager)
             .searchEligibleAsync(filter: query.searchFilter, limit: limit, offset: offset)
+#if DEBUG
+        FinancialReviewTimingRecorder.record(
+            "related-bills-query",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - traceStart) * 1000
+        )
+#endif
         return FinancialReviewBillPage(
             query: query,
             items: page.items,
@@ -77,6 +104,9 @@ struct FinancialReviewRepository {
     /// Testable single-read entry point. It is internal so database integration
     /// tests (and query-count instrumentation) can wrap it in their own read.
     static func loadReport(_ db: Database, anchor: DateOnly, asOf: DateOnly) throws -> FinancialReviewReport {
+#if DEBUG
+        let queryTraceStart = CFAbsoluteTimeGetCurrent()
+#endif
         let settings = try AppSettingsRecord.fetchOne(db, key: 1)
         let baseCurrency = CurrencyCatalog.normalizedCode(settings?.currency)
         let ledger = try loadLedgerSummary(db: db, baseCurrency: baseCurrency)
@@ -128,6 +158,12 @@ struct FinancialReviewRepository {
             categories: categories,
             largestExpense: largestExpense
         )
+#if DEBUG
+        FinancialReviewTimingRecorder.record(
+            "report-db-query",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - queryTraceStart) * 1000
+        )
+#endif
         return try FinancialReviewCalculator.report(from: source)
     }
 

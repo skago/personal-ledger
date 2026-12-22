@@ -188,11 +188,11 @@ final class P3SupportTests: XCTestCase {
         super.tearDown()
     }
 
-    func testHelpCatalogHasThirteenDistinctOfflineTopics() {
+    func testHelpCatalogHasFourteenDistinctOfflineTopics() {
         let topics = HelpContent.faq + HelpContent.backup + HelpContent.importExport
-        XCTAssertEqual(topics.count, 13)
-        XCTAssertEqual(HelpContent.totalTopics, 13)
-        XCTAssertEqual(Set(topics.map(\.id)).count, 13)
+        XCTAssertEqual(topics.count, 14)
+        XCTAssertEqual(HelpContent.totalTopics, 14)
+        XCTAssertEqual(Set(topics.map(\.id)).count, 14)
         XCTAssertTrue(topics.allSatisfy { !$0.title.trimmed.isEmpty && $0.body.count > 20 })
         XCTAssertFalse(HelpContent.faq.contains { $0.body.contains("http") })
     }

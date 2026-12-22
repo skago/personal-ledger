@@ -1,8 +1,8 @@
 # App Store metadata — English (U.S.)
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.8): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
 
-> [简体中文元数据](metadata.zh-Hans.md) · Version 1.8.6 (Build 19) · 2026-12-20
+> [简体中文元数据](metadata.zh-Hans.md) · Version 1.8.8 (Build 21) · 2026-12-22
 
 Plain UTF-8 text ready to paste into App Store Connect. Counts are Unicode character counts (not bytes). Apple's limits: name 30, subtitle 30, promotional text 170, keywords 100, description 4000, what's new 4000.
 
@@ -42,6 +42,7 @@ See your ledger
 • Search by keyword, type, category, tag and amount range.
 • Income/expense trend; category statistics as a rotatable donut chart or a colored progress-bar ranking. Tap a category to see its transactions.
 • Customize 1–4 headline metrics on Me.
+• Monthly review: open it from Charts or Me to see the latest complete month's income, spending, what changed and a four-month streak; expand the calculation basis or jump to the related bills for this or the previous month.
 
 Your data, your choice
 • The ledger is stored in local SQLite; categories, tags, rate snapshots and category icons stay on-device too.
@@ -59,7 +60,7 @@ Privacy and security
 • Everyday bookkeeping needs no network. StoreKit is used only to check the optional Ledger Pro entitlement; this version does not sell Pro or load a product.
 
 Language
-• Switch between Simplified Chinese and English instantly.
+• Switch between Simplified Chinese, Traditional Chinese and English instantly.
 
 Notes
 • Exchange rates are manual; the app does not fetch them.
@@ -76,7 +77,7 @@ expense tracker,bookkeeping,personal finance,offline,privacy,local first,multi c
 ## What's New in This Version (4000)
 
 ```text
-Per the owner decision, all current features are free: automatic backup, scoped backup and merge, custom category icons and headline metrics no longer need Pro. Ledger Pro keeps the one-time model and StoreKit infrastructure, but there is no approved Pro benefit yet, so Pro is not for sale. No ledger format or business-data changes.
+1.8.8: Monthly Review is here. See the latest complete month's income, spending, what changed and any sustained change, expand the calculation basis and open the related bills. Adds Simplified Chinese, Traditional Chinese and English plus an offline help centre. All current features remain free; your ledger stays on this device. No Pro benefit is for sale.
 ```
 
 ## URLs

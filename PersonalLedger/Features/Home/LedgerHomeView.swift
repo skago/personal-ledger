@@ -503,6 +503,11 @@ struct TransactionRowView: View {
     /// P4.1.2: when true the amount strings (including the VoiceOver label) are
     /// replaced before formatting; opacity/blur is never used to mask data.
     var amountHidden: Bool = false
+    /// P4.1.3: at AccessibilityXL/XXXL the related-bills amount column cannot
+    /// share a line with the category column without truncating `-20,000,0…`.
+    /// The review list opts into stacking the amount below the category.
+    var prefersStackedAccessibilityLayout: Bool = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var subline: String? {
         let merchant = detail.transaction.merchant?.nilIfBlank
@@ -547,52 +552,74 @@ struct TransactionRowView: View {
         return parts.joined(separator: "，")
     }
 
-    var body: some View {
-        HStack(spacing: 12) {
-            CategoryIcon(category: detail.category, size: 40)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(detail.displayCategoryName)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
-                if let subline {
-                    Text(subline)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
+    private var titleColumn: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(detail.displayCategoryName)
+                .font(.body.weight(.medium))
+                .foregroundStyle(.primary)
+            if let subline {
+                Text(subline)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
+        }
+    }
+
+    private var amountColumn: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            if amountHidden {
+                Text(AmountPrivacy.masked)
+                    .font(.body)
+                    .fontWeight(.medium)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .foregroundStyle(detail.transaction.type.tint)
+            } else {
+                MoneyText(minor: detail.transaction.amountMinor,
+                          type: detail.transaction.type,
+                          style: .plain,
+                          font: .body, weight: .medium,
+                          currencyCode: detail.transaction.effectiveOriginalCurrency)
+            }
+            if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
                 if amountHidden {
                     Text(AmountPrivacy.masked)
-                        .font(.body)
-                        .fontWeight(.medium)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .foregroundStyle(detail.transaction.type.tint)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else if let base = detail.transaction.statisticalBaseMinor {
+                    Text(L10n.localized("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("transaction.baseAmount.\(detail.transaction.id)")
                 } else {
-                    MoneyText(minor: detail.transaction.amountMinor,
-                              type: detail.transaction.type,
-                              style: .plain,
-                              font: .body, weight: .medium,
-                              currencyCode: detail.transaction.effectiveOriginalCurrency)
+                    Text(L10n.localized("未换算"))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.orange)
+                        .accessibilityIdentifier("transaction.unconverted.\(detail.transaction.id)")
                 }
-                if detail.transaction.effectiveOriginalCurrency != detail.transaction.effectiveBaseCurrency {
-                    if amountHidden {
-                        Text(AmountPrivacy.masked)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else if let base = detail.transaction.statisticalBaseMinor {
-                        Text(L10n.localized("≈ \(Money.plain(base, currencyCode: detail.transaction.effectiveBaseCurrency))"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .accessibilityIdentifier("transaction.baseAmount.\(detail.transaction.id)")
-                    } else {
-                        Text(L10n.localized("未换算"))
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.orange)
-                            .accessibilityIdentifier("transaction.unconverted.\(detail.transaction.id)")
+            }
+        }
+    }
+
+    var body: some View {
+        Group {
+            if prefersStackedAccessibilityLayout && dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .top, spacing: 12) {
+                        CategoryIcon(category: detail.category, size: 40)
+                        titleColumn
+                        Spacer(minLength: 0)
                     }
+                    amountColumn
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    CategoryIcon(category: detail.category, size: 40)
+                    titleColumn
+                    Spacer(minLength: 8)
+                    amountColumn
                 }
             }
         }

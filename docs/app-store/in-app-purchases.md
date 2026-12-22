@@ -1,13 +1,13 @@
 # Ledger Pro / StoreKit infrastructure and future IAP setup sheet
 
-> **Current state (2026-12-20, after P1 in 1.8.6): Pro is not for sale; do not create or submit an IAP product in App Store Connect.** All current features are free. There is no approved, implemented, accepted Pro-only benefit yet. See the [product charter](../product/PRODUCT.md) and [P1 audit](../product/ENGINEERING-AUDIT.md).
+> **Current state (2026-12-20, after P1 in 1.8.8): Pro is not for sale; do not create or submit an IAP product in App Store Connect.** All current features are free. There is no approved, implemented, accepted Pro-only benefit yet. See the [product charter](../product/PRODUCT.md) and [P1 audit](../product/ENGINEERING-AUDIT.md).
 >
 > [简体中文](in-app-purchases.zh-CN.md) · Retained one-time model: D-02; target price D-05; any new Pro feature needs separate approval and release-quality acceptance (product lifecycle).
 
 ## What to do now / what not to do
 
-- **Do not** create or submit `com.personalledger.ios.pro` in App Store Connect, recreate the four old consumable tips, or add a purchase / Restore Purchases button to 1.8.6.
-- `1.8.6` has **no Pro sales entry**. `ProUpgradeView` is a “Pro plan / not for sale yet” explanation — no purchase, restore, price or product loading.
+- **Do not** create or submit `com.personalledger.ios.pro` in App Store Connect, recreate the four old consumable tips, or add a purchase / Restore Purchases button to 1.8.8.
+- `1.8.8` has **no Pro sales entry**. `ProUpgradeView` is a “Pro plan / not for sale yet” explanation — no purchase, restore, price or product loading.
 - The retained `ProStore` / `LedgerPro.storekit` / `com.personalledger.ios.pro` are for a future approved real Pro benefit only; they are not a basis for revenue or a purchasable product today.
 - No real old tips or Pro product were ever created. The local StoreKit Testing price of 28.00 is a test value, not the App Store price.
 

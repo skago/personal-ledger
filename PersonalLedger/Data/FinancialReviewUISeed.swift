@@ -395,16 +395,16 @@ enum FinancialReviewUISeed {
         "cat-expense-digital", "cat-expense-rent", "cat-expense-utilities"
     ]
 
-    /// Mirrors the P4.1.1 50k data-layer benchmark dataset: 50,000 converted
-    /// rows spread across 2024-01-01 … 2026-11-30. UI performance evidence can
-    /// then measure the real page, not the repository in isolation.
-    private static func makePerformance50k() -> [LedgerTransaction] {
+    /// Mirrors the P4.1.1 benchmark dataset for arbitrary sizes: converted rows
+    /// spread across 2024-01-01 … 2026-11-30. UI performance evidence can then
+    /// measure the real page, not the repository in isolation.
+    private static func makePerformance(count: Int) -> [LedgerTransaction] {
         let start = DateOnly(string: "2024-01-01")!
         let end = DateOnly(string: "2026-11-30")!
         let totalDays = start.days(to: end) + 1
-        return (0..<50_000).map { index in
+        return (0..<count).map { index in
             let isIncome = index % 20 == 0
-            let date = start.adding(days: (index * totalDays) / 50_000).string
+            let date = start.adding(days: (index * totalDays) / count).string
             let amount = isIncome
                 ? Int64(800_000 + (index % 7) * 100_000)
                 : Int64(100 + (index * 37 % 50_000))
@@ -418,6 +418,62 @@ enum FinancialReviewUISeed {
                 baseAmountMinor: amount, conversionStatus: "converted"
             )
         }
+    }
+
+    /// A small deterministic fixture with >50 shopping bills in November so the
+    /// real 50-row pagination path can be exercised quickly by a UI test.
+    private static func makePaginationFixture() -> [LedgerTransaction] {
+        var rows = buildBaseTransactions()
+        for index in 0..<60 {
+            let day = 1 + index % 28
+            let date = "2026-11-" + pad2(day)
+            let amount = Int64(1_000 + (index * 37) % 9_000)
+            rows.append(makeTransaction(
+                id: "p412-pg-" + String(format: "%03d", index),
+                type: .expense, amountMinor: amount, date: date,
+                categoryId: "cat-expense-daily", merchant: "分页测试",
+                currency: "CNY", baseCurrency: "CNY", baseAmountMinor: amount,
+                conversionStatus: "converted"
+            ))
+        }
+        return rows
+    }
+
+    private static func largeAmountCurrency(_ scenario: String) -> String? {
+        switch scenario {
+        case "largeCNY": return "CNY"
+        case "largeUSD": return "USD"
+        case "largeJPY": return "JPY"
+        case "largeKRW": return "KRW"
+        case "largeKWD": return "KWD"
+        default: return nil
+        }
+    }
+
+    /// Large-value boundary fixture. The minor units are chosen to display
+    /// 12,345,678.90 / 123,456,789 / 123,456.789 according to the currency's
+    /// real fraction digits, with an intentionally negative net balance.
+    private static func makeLargeAmounts(currency: String) -> [LedgerTransaction] {
+        let incomeMinor: Int64 = ["JPY", "KRW", "KWD"].contains(currency) ? 123_456_789 : 1_234_567_890
+        let expenseMinor: Int64 = ["JPY", "KRW", "KWD"].contains(currency) ? 200_000_000 : 2_000_000_000
+        return [
+            makeTransaction(id: "p413-large-inc-1", type: .income, amountMinor: incomeMinor,
+                            date: "2026-11-01", categoryId: "cat-income-salary",
+                            merchant: "工资", currency: currency, baseCurrency: currency,
+                            baseAmountMinor: incomeMinor, conversionStatus: "converted"),
+            makeTransaction(id: "p413-large-exp-1", type: .expense, amountMinor: expenseMinor,
+                            date: "2026-11-05", categoryId: "cat-expense-shopping",
+                            merchant: "大额购物", currency: currency, baseCurrency: currency,
+                            baseAmountMinor: expenseMinor, conversionStatus: "converted"),
+            makeTransaction(id: "p413-large-prev-inc", type: .income, amountMinor: 1_000_000,
+                            date: "2026-10-01", categoryId: "cat-income-salary",
+                            merchant: "工资", currency: currency, baseCurrency: currency,
+                            baseAmountMinor: 1_000_000, conversionStatus: "converted"),
+            makeTransaction(id: "p413-large-prev-exp", type: .expense, amountMinor: 500_000,
+                            date: "2026-10-05", categoryId: "cat-expense-shopping",
+                            merchant: "上月购物", currency: currency, baseCurrency: currency,
+                            baseAmountMinor: 500_000, conversionStatus: "converted")
+        ]
     }
 
     private static func transactions(for scenario: String) -> [LedgerTransaction] {
@@ -454,8 +510,16 @@ enum FinancialReviewUISeed {
             }
         case "currencyMismatch":
             return buildBaseTransactions()
+        case "pagination":
+            return makePaginationFixture()
+        case "performance1000":
+            return makePerformance(count: 1_000)
+        case "performance10000":
+            return makePerformance(count: 10_000)
         case "performance50k":
-            return makePerformance50k()
+            return makePerformance(count: 50_000)
+        case "largeCNY", "largeUSD", "largeJPY", "largeKRW", "largeKWD":
+            return makeLargeAmounts(currency: largeAmountCurrency(scenario) ?? "CNY")
         default:
             return buildBaseTransactions()
         }
@@ -465,7 +529,7 @@ enum FinancialReviewUISeed {
         let rows = transactions(for: scenario)
         try manager.write { db in
             if var settings = try AppSettingsRecord.fetchOne(db, key: 1) {
-                settings.currency = "CNY"
+                settings.currency = largeAmountCurrency(scenario) ?? "CNY"
                 try settings.update(db)
             }
             for row in rows { try row.insert(db) }

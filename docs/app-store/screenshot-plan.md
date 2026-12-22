@@ -1,6 +1,8 @@
-# App Store screenshot plan — 账页 / Ledger 1.8.6
+# App Store screenshot plan — 账页 / Ledger 1.8.8
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+> **P4.1.3 (2026-12-22):** use the refreshed [P4.1.3 screenshot index](../product/P4.1.3-SCREENSHOT-INDEX.md) (38+ local images: natural copy, help, large-amount five currencies, AXL/XXXL, small-screen device). The old 1.8.6/1.8.8 files remain historical evidence only.
+
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.8): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
 
 > [简体中文](screenshot-plan.zh-CN.md) · Prepared 2026-12-20
 
@@ -27,7 +29,7 @@ Images are in [`docs/screenshots/app-store/`](../screenshots/app-store/). They a
 | 5 | `05-analytics-trend.png` | 统计分析 income/expense trend | 收支趋势和分类统计一起看 |
 | 6 | `06-data-management.png` | 数据管理, JSON export and backup entry points | 备份由你掌握，不是云同步 |
 
-Good optional additions if a 7th–10th slot helps: search filters, automatic-backup settings, app-lock settings. Automatic backup, scoped export/merge, custom photo icons and headline-metric customization are all free now; capture the current 1.8.6 free build and do not label them Pro. All current features are free.
+Good optional additions if a 7th–10th slot helps: search filters, automatic-backup settings, app-lock settings. Automatic backup, scoped export/merge, custom photo icons and headline-metric customization are all free now; capture the current 1.8.8 free build and do not label them Pro. All current features are free.
 
 ### What these screenshots deliberately do NOT say
 

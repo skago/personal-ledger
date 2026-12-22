@@ -4,14 +4,14 @@
 
 ## Shared fact sheet
 
-- Name: **账页 / Ledger**; iPhone only, iOS 17+; current version **1.8.6 (Build 19)**; schema v7.
+- Name: **账页 / Ledger**; iPhone only, iOS 17+; current version **1.8.8 (Build 21)**; schema v7.
 - Local-first: no account, no ads, no analytics/tracking SDK, no developer server, no CloudKit and no business network request. StoreKit checks the optional Ledger Pro entitlement at launch; this version has no Pro benefit for sale and does not load a product.
 - Real features: one-page entry; favourite/recent categories; ledger ranges and grouping; search; income/expense trend; category statistics with a draggable donut and a tappable bar ranking; manual multi-currency with opt-in transaction-currency input (off by default); full JSON and scoped backups; optional `.plbackup` snapshots to a folder you choose; App Lock; instant Chinese/English interface switch.
 - Not included: cloud sync, accounts, automatic exchange rates, AI, budgeting, subscriptions, an iPad app or a user-facing CSV export. Legacy CSV/XLSX code remains without a UI entry.
 - Limits: automatic backup is a snapshot, not sync; backups are plaintext (compression is not encryption); App Lock is a UI gate, not database encryption; user data and seeded category names do not auto-translate.
 - Pricing: free download; all current features are free. **Ledger Pro** keeps a one-time purchase model (`com.personalledger.ios.pro`; not a subscription), but no Pro benefit is approved/accepted and Pro is not for sale. Real App Store Connect/Sandbox purchases were not verified; do not claim they passed.
 - Status: **not yet on the App Store or TestFlight**. No real App Store ID, review result or China filing number can be quoted.
-- Current simulator baseline: **115 unit + 48 UI tests**. A physical iPhone 15 Pro install/launch/read-only ledger check exists for v1.8.3; a full recent device UI automation pass and real Sandbox purchases do not.
+- Current simulator baseline: **255 unit + 86 UI tests**. A physical iPhone 15 Pro install/launch/read-only ledger check exists for v1.8.3; a full recent device UI automation pass and real Sandbox purchases do not.
 
 ---
 
@@ -102,7 +102,7 @@ Some implementation details that might be interesting:
 • The privacy manifest declares UserDefaults/CA92.1; a category-by-category audit found no file-timestamp, disk-space, boot-time or active-keyboard API use in app code. ZIPFoundation ships its own manifest.
 • Backups validate in a temporary database, write a safety copy then swap atomically. Scoped merge is same-base-currency only and matches duplicates by ID, not fuzzy amounts.
 
-Known limits: no cloud sync, no automatic exchange rates, manual rates only, backups are plaintext, App Lock is not encryption, and user data (including seeded category names) is not machine-translated. The simulator suite is 115 unit + 48 UI tests; real-device UI automation and App Store Sandbox purchases are not fully verified. It is not on the App Store yet.
+Known limits: no cloud sync, no automatic exchange rates, manual rates only, backups are plaintext, App Lock is not encryption, and user data (including seeded category names) is not machine-translated. The simulator suite is 255 unit + 86 UI tests; real-device UI automation and App Store Sandbox purchases are not fully verified. It is not on the App Store yet.
 
 Source and architecture notes: https://github.com/skago/personal-ledger . I’d appreciate technical feedback, especially on the backup model and any failure mode I have missed.
 ```
@@ -141,7 +141,7 @@ What it does today:
 
 What it deliberately does not have: cloud sync, accounts, automatic exchange rates, budgets, AI, subscriptions or an iPad app. Automatic backup is a snapshot, not sync. Backups are plaintext; App Lock is a UI gate, not database encryption. Default category names in demo data stay in Chinese because they are user data; the UI switches language.
 
-It is open source under MIT: https://github.com/skago/personal-ledger . Current version is 1.8.6 (Build 19). Simulator suite: 115 unit + 48 UI tests. A full recent physical-device UI pass and real StoreKit Sandbox purchase tests are still pending, so please treat this as a pre-release post.
+It is open source under MIT: https://github.com/skago/personal-ledger . Current version is 1.8.8 (Build 21). Simulator suite: 255 unit + 86 UI tests. A full recent physical-device UI pass and real StoreKit Sandbox purchase tests are still pending, so please treat this as a pre-release post.
 
 <APP_STORE_LINK or TestFlight link when live>
 

@@ -1,57 +1,40 @@
 # Required-reason API privacy manifest audit
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
-
-> [简体中文](privacy-manifest-audit.zh-CN.md) · Audited 2026-12-20 · Applies to 1.8.6 (Build 19) · Database schema v7
+> [简体中文](privacy-manifest-audit.zh-CN.md) · Audited 2026-12-22 · Applies to 1.8.8 (Build 21) · Database schema v7
+>
+> P4.1.3 pre-submission correction (2026-12-22): the 2026-12-20 audit missed `SafetyBackupStore`'s reads of safety-copy file timestamps. `NSPrivacyAccessedAPICategoryFileTimestamp` / `C617.1` is now declared in `PrivacyInfo.xcprivacy`, and `PrivacyManifestTests` was extended.
 
 ## Conclusion
 
-The app's own code uses only one class of required-reason API: **UserDefaults**. `PrivacyInfo.xcprivacy` now declares:
+The app's own code uses **UserDefaults** and **FileTimestamp** required-reason APIs. `NSPrivacyAccessedAPITypes` now declares:
 
 | API category | Reason | Use |
 | --- | --- | --- |
-| `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | Read/write preferences available only to this app: time-range selection, the quick-entry currency switch, automatic-backup status and bookmarks, app-lock flags/grace period, and the UI-test-only named suite. |
+| `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | App-only preferences: time range, entry currency toggle, automatic-backup state and bookmarks, App Lock flags, UI-test suite, etc. |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | `SafetyBackupStore` reads `creationDateKey` / `contentModificationDateKey` (and `fileSizeKey`) of the app-generated files in its own `SafetyBackups/` container folder to display and sort local safety copies. Only app-container files created by the app are read. |
 
-`NSPrivacyTracking=false`, `NSPrivacyTrackingDomains=[]` and `NSPrivacyCollectedDataTypes=[]` are unchanged. No data collection or tracking was added.
+`NSPrivacyTracking=false`, `NSPrivacyTrackingDomains=[]`, `NSPrivacyCollectedDataTypes=[]` are unchanged. No collection, tracking or network was added.
 
-## How the audit was done
+## Five categories
 
-1. Compared the five API categories and symbol lists in Apple's [TN3183](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest) and [Describing use of required reason API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api).
-2. Searched all Swift sources under `PersonalLedger/` for `UserDefaults`, `@AppStorage`, file-timestamp APIs, disk-space APIs, boot-time APIs and `activeInputModes`.
-3. Checked the source and bundled `PrivacyInfo.xcprivacy` of the SwiftPM dependencies (GRDB 7.12.1, ZIPFoundation 0.9.21).
-4. After building, inspected `PrivacyInfo.xcprivacy` and `Info.plist` inside `PersonalLedger.app`. See “Verification” below.
-
-## Results by category
-
-| Category | App code | Evidence / notes |
+| Category | App code | Evidence |
 | --- | --- | --- |
-| `NSPrivacyAccessedAPICategoryUserDefaults` | **Used, declared with CA92.1** | `AppModel`, `EntryCurrencyPreference`, `TimeRangeSelection`, `AutoBackupController`, `AppLockController`; `@AppStorage` in `CurrencySettingsViews` and `EntryFlowView`. All are the app's own `UserDefaults.standard` or an in-app named suite; there is no App Group, cross-app sharing or MDM configuration read. |
-| `NSPrivacyAccessedAPICategoryFileTimestamp` | Not used | No `creationDate` / `modificationDate` / `contentModificationDateKey` / `getattrlist` / `stat` calls in app code. The one `URL.resourceValues` call asks only for `.isDirectoryKey` (to check a backup folder); it does not read timestamps. |
-| `NSPrivacyAccessedAPICategoryDiskSpace` | Not used | No capacity keys, `statfs` / `statvfs` / `systemFreeSize` calls. Backup failures are reported by the write error; the app does not preflight disk space. |
-| `NSPrivacyAccessedAPICategorySystemBootTime` | Not used | No `systemUptime`, `mach_absolute_time` or similar calls. |
-| `NSPrivacyAccessedAPICategoryActiveKeyboards` | Not used | No `UITextInputMode.activeInputModes` call; standard SwiftUI keyboard types are used. |
+| `NSPrivacyAccessedAPICategoryUserDefaults` | **Used; CA92.1 declared** | `AppModel`, `EntryCurrencyPreference`, `TimeRangeSelection`, `AutoBackupController`, `AppLockController`, `@AppStorage` in settings/entry. App-only standard defaults or an app-local named suite; no App Group or MDM. |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | **Used; C617.1 declared** | `Services/SafetyBackupStore.swift:55-63` uses `.creationDateKey` / `.contentModificationDateKey` / `.fileSizeKey` to list and sort local safety copies in `Application Support/PersonalLedger/SafetyBackups/`. `AutoBackupController` only reads `.isDirectoryKey` (no timestamp). No timestamps outside the app container are read. |
+| `NSPrivacyAccessedAPICategoryDiskSpace` | Not used | No capacity keys / `statfs` / `statvfs`; write errors are reported. |
+| `NSPrivacyAccessedAPICategorySystemBootTime` | Not used | No `systemUptime` / `mach_absolute_time`. |
+| `NSPrivacyAccessedAPICategoryActiveKeyboards` | Not used | No `UITextInputMode.activeInputModes`. |
 
-### Dependency manifests
+### Bundled dependency manifests
 
-- **GRDB 7.12.1**: its source contains none of the above required-reason APIs; its bundled manifest has an empty `NSPrivacyAccessedAPITypes` array.
-- **ZIPFoundation 0.9.21**: its bundled manifest declares `NSPrivacyAccessedAPICategoryFileTimestamp` / `0A2A.1`. That is the SDK's own declaration and stays in its resource bundle; the app manifest does not duplicate a file-timestamp declaration for an API the app does not call directly.
-- There are no analytics, advertising, crash-reporting, attribution or other third-party SDKs. Apple frameworks (SwiftUI, Swift Charts, StoreKit, LocalAuthentication and so on) are not SDKs to declare in the app manifest.
-
-## Scope and boundaries
-
-- UserDefaults holds preferences and state, not the ledger body. The ledger body is in `Library/Application Support/PersonalLedger/ledger.sqlite`.
-- App Lock stores only its enabled flag and grace period in UserDefaults. It stores no biometric data or passcode and does not encrypt the database.
-- When the user explicitly enables “back up to a folder”, the app accesses the folder through a security-scoped bookmark and writes `.plbackup` files. That is user-authorised file access, not disk-space or timestamp collection.
-- If a future change introduces another required-reason API, update this audit, the manifest and `PrivacyManifestTests` together. Audit any new SDK's manifest and data behaviour first.
+- **GRDB 7.12.1**: its privacy manifest has an empty `NSPrivacyAccessedAPITypes` array.
+- **ZIPFoundation 0.9.21**: declares `NSPrivacyAccessedAPICategoryFileTimestamp` / `0A2A.1` for its own archive file-time usage. Its manifest stays in its resource bundle; the app does not duplicate the SDK's own purpose.
+- No analytics, ads, crash reporting, attribution or other third-party SDK. SwiftUI, Swift Charts, StoreKit and LocalAuthentication are system frameworks, not third-party SDKs.
+- No network requests, remote logging or analytics. Business data stays in the app sandbox.
 
 ## Verification
 
 - `plutil -lint PersonalLedger/Resources/PrivacyInfo.xcprivacy` passes.
-- `PrivacyManifestTests.testUserDefaultsIsDeclaredAndNoDataIsCollectedOrTracked` asserts that the app bundle contains the manifest, that it declares only UserDefaults/CA92.1, and that tracking and collected-data arrays are empty.
-- The simulator build's `PersonalLedger.app/PrivacyInfo.xcprivacy` matches the source manifest. Test results are recorded in the v1.8.6 delivery report.
-
-## References
-
-- [TN3183: Adding required reason API entries to your privacy manifest](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest)
-- [Describing use of required reason API (category and reason wording)](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)
-- [App privacy configuration / NSPrivacyAccessedAPITypes](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes)
+- `PrivacyManifestTests` asserts the bundled manifest declares UserDefaults `CA92.1` and FileTimestamp `C617.1`, with no tracking or collected data types; see the [P4.1.3 test report](../product/P4.1.3-TEST-REPORT.md).
+- The built app's `PrivacyInfo.xcprivacy` matches the source manifest (Release build checked separately).
+- Re-audit this file, the manifest and tests if any required-reason API, SDK, server, sync or analytics is added.

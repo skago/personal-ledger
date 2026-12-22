@@ -8,6 +8,7 @@ import SwiftUI
 struct FinancialReviewBillsView: View {
     @Environment(AppModel.self) private var app
     @Environment(AppRouter.self) private var router
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let context: FinancialReviewBillsContext
 
@@ -17,14 +18,26 @@ struct FinancialReviewBillsView: View {
     @State private var totalExpenseMinor: Int64 = 0
     @State private var hasMore = false
     @State private var isLoading = true
-    @State private var isLoadingMore = false
+    @State private var paginationPhase: PaginationPhase = .idle
+    @State private var paginationFailure: FinancialReviewLoadFailure?
     @State private var loadFailure: FinancialReviewLoadFailure?
     @State private var reloadToken = 0
     @State private var liveCategory: CategoryRecord?
     @State private var childNames: [String] = []
     @State private var pendingRevealDetailId: String?
+    @State private var traceRequestStart: CFAbsoluteTime = 0
+    @State private var traceWaitingForContent = false
 
     private let pageSize = 50
+
+    /// The next-page footer is explicit state. On failure it stops the
+    /// automatic onAppear trigger and waits for a user retry; only a period /
+    /// data-version change may clear the failure and restart from page one.
+    private enum PaginationPhase: Equatable {
+        case idle
+        case loading
+        case failed
+    }
 
     init(context: FinancialReviewBillsContext) {
         self.context = context
@@ -71,16 +84,8 @@ struct FinancialReviewBillsView: View {
                     emptyState
                 } else {
                     summary
+                        .onAppear { recordContentReadyIfNeeded() }
                     billList
-                }
-                if isLoadingMore {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
-                    .padding(.vertical, 8)
-                    .accessibilityIdentifier("review.bills.loadingMore")
                 }
                 footer
             }
@@ -99,6 +104,8 @@ struct FinancialReviewBillsView: View {
             totalCount = 0
             totalExpenseMinor = 0
             hasMore = false
+            paginationPhase = .idle
+            paginationFailure = nil
             loadFailure = nil
             isLoading = true
         }
@@ -164,30 +171,48 @@ struct FinancialReviewBillsView: View {
         }
     }
 
+    @ViewBuilder
     private var periodTabs: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+        if dynamicTypeSize.isAccessibilitySize {
+            // A horizontal scroller clips the first enormous pill at its right
+            // viewport edge. At accessibility sizes put the period pills in a
+            // vertical stack so the selected period is fully readable.
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(context.tabs.enumerated()), id: \.element.id) { index, tab in
-                    let selected = tab.id == selectedTabID
-                    Button {
-                        selectedTabID = tab.id
-                    } label: {
-                        Text(tabTitle(tab))
-                            .font(.subheadline.weight(selected ? .semibold : .regular))
-                            .foregroundStyle(selected ? Color.accentColor : Color.primary)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(selected ? Color.accentColor.opacity(0.12)
-                                                 : Color(uiColor: .secondarySystemBackground),
-                                        in: Capsule())
-                            .contentShape(Capsule())
+                    periodTabButton(tab, index: index)
+                }
+            }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(context.tabs.enumerated()), id: \.element.id) { index, tab in
+                        periodTabButton(tab, index: index)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                    .accessibilityIdentifier("review.bills.tab.\(index)")
                 }
             }
         }
+    }
+
+    private func periodTabButton(_ tab: FinancialReviewBillsTab, index: Int) -> some View {
+        let selected = tab.id == selectedTabID
+        return Button {
+            selectedTabID = tab.id
+        } label: {
+            Text(tabTitle(tab))
+                .font(.subheadline.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Color.accentColor : Color.primary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 44)
+                .background(selected ? Color.accentColor.opacity(0.12)
+                                     : Color(uiColor: .secondarySystemBackground),
+                            in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("review.bills.tab.\(index)")
     }
 
     private func tabTitle(_ tab: FinancialReviewBillsTab) -> String {
@@ -206,19 +231,26 @@ struct FinancialReviewBillsView: View {
 
     private var summary: some View {
         let hidden = router.reviewAmountsHidden
+        let amountText = AmountPrivacy.currency(totalExpenseMinor, hidden: hidden)
+        let countText = Text(L10n.localized("\(totalCount) 笔"))
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("review.bills.totalCount")
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(AmountPrivacy.currency(totalExpenseMinor, hidden: hidden))
-                    .font(.largeTitle.weight(.bold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                    .accessibilityIdentifier("review.bills.totalAmount")
-                Text(L10n.localized("\(totalCount) 笔"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("review.bills.totalCount")
-                Spacer(minLength: 4)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(amountText)
+                        .font(.largeTitle.weight(.bold))
+                        .monospacedDigit()
+                        .fixedSize(horizontal: true, vertical: false)
+                        .accessibilityIdentifier("review.bills.totalAmount")
+                    countText
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    ReviewAmountText(amountText, font: .largeTitle, weight: .bold)
+                        .accessibilityIdentifier("review.bills.totalAmount")
+                    countText
+                }
             }
             Text("只显示与回顾一致的已换算支出；未换算账单不进入合计，也不在这个列表里。")
                 .font(.caption)
@@ -239,7 +271,8 @@ struct FinancialReviewBillsView: View {
                     open(detail)
                 } label: {
                     TransactionRowView(detail: detail,
-                                       amountHidden: router.reviewAmountsHidden)
+                                       amountHidden: router.reviewAmountsHidden,
+                                       prefersStackedAccessibilityLayout: true)
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
                 }
@@ -255,21 +288,47 @@ struct FinancialReviewBillsView: View {
         }
     }
 
+    @ViewBuilder
     private var paginationSentinel: some View {
-        HStack {
-            Spacer()
-            if isLoadingMore {
+        switch paginationPhase {
+        case .loading:
+            HStack {
+                Spacer()
                 ProgressView()
-            } else {
+                Spacer()
+            }
+            .padding(.vertical, 14)
+            .accessibilityIdentifier("review.bills.loadingMore")
+        case .failed:
+            VStack(alignment: .leading, spacing: 8) {
+                Text("加载更多失败")
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityIdentifier("review.bills.paginationFailed")
+                Text("已加载的账单已保留。请重试加载下一页。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("重试加载") {
+                    Task { await loadMore() }
+                }
+                .buttonStyle(.bordered)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("review.bills.paginationRetry")
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 10)
+        case .idle:
+            HStack {
+                Spacer()
                 ProgressView()
                     .onAppear {
                         Task { await loadMore() }
                     }
+                Spacer()
             }
-            Spacer()
+            .padding(.vertical, 14)
+            .accessibilityIdentifier("review.bills.pagination")
         }
-        .padding(.vertical, 14)
-        .accessibilityIdentifier("review.bills.pagination")
     }
 
     private var emptyState: some View {
@@ -300,7 +359,11 @@ struct FinancialReviewBillsView: View {
         }
         let key = loadKey
         let query = tab.query
+        traceRequestStart = CFAbsoluteTimeGetCurrent()
+        traceWaitingForContent = true
         isLoading = true
+        paginationPhase = .idle
+        paginationFailure = nil
         do {
             let page = try await FinancialReviewRepository(manager: app.manager)
                 .relatedBillsAsync(query, limit: pageSize, offset: 0)
@@ -311,6 +374,7 @@ struct FinancialReviewBillsView: View {
             hasMore = page.hasMore
             loadFailure = nil
             isLoading = false
+            paginationPhase = .idle
         } catch {
             guard !Task.isCancelled, loadKey == key else { return }
             items = []
@@ -319,40 +383,53 @@ struct FinancialReviewBillsView: View {
             hasMore = false
             loadFailure = FinancialReviewLoadFailure(error: error)
             isLoading = false
+            paginationPhase = .idle
         }
     }
 
     @MainActor
     private func loadMore() async {
-        guard hasMore, !isLoadingMore, !isLoading, let tab = selectedTab else { return }
+        guard hasMore, !isLoading, let tab = selectedTab else { return }
+        guard paginationPhase != .loading else { return }
+        let key = loadKey
         let query = tab.query
         let expectedTotalCount = totalCount
         let expectedExpenseMinor = totalExpenseMinor
         let requestedVersion = app.dataVersion
         let offset = items.count
-        isLoadingMore = true
-        defer { isLoadingMore = false }
+        paginationPhase = .loading
+        paginationFailure = nil
+#if DEBUG
+        let paginationTraceStart = CFAbsoluteTimeGetCurrent()
+#endif
         do {
             let page = try await FinancialReviewRepository(manager: app.manager)
                 .relatedBillsAsync(query, limit: pageSize, offset: offset)
-            guard !Task.isCancelled,
-                  selectedTab?.query == query,
-                  app.dataVersion == requestedVersion else { return }
+            guard !Task.isCancelled, loadKey == key else { return }
             if page.totalCount == expectedTotalCount,
                page.totalExpenseMinor == expectedExpenseMinor {
                 let existing = Set(items.map(\.id))
                 items.append(contentsOf: page.items.filter { !existing.contains($0.id) })
                 hasMore = page.hasMore
+                paginationPhase = .idle
+#if DEBUG
+                FinancialReviewTimingRecorder.record(
+                    "pagination-request-to-append",
+                    milliseconds: (CFAbsoluteTimeGetCurrent() - paginationTraceStart) * 1000
+                )
+#endif
             } else {
                 // Data changed between pages: never mix two snapshots. Start
                 // over from the first page using the same query.
                 items = []
                 hasMore = false
+                paginationPhase = .idle
                 await loadFirstPage()
             }
         } catch {
-            guard !Task.isCancelled, selectedTab?.query == query else { return }
-            app.showToast("加载更多失败，请稍后重试。")
+            guard !Task.isCancelled, loadKey == key else { return }
+            paginationFailure = FinancialReviewLoadFailure(error: error)
+            paginationPhase = .failed
         }
     }
 
@@ -367,6 +444,17 @@ struct FinancialReviewBillsView: View {
             .filter { $0.parentId == context.category.id }
             .map(\.displayName)
             .sorted()
+    }
+
+    private func recordContentReadyIfNeeded() {
+#if DEBUG
+        guard traceWaitingForContent else { return }
+        traceWaitingForContent = false
+        FinancialReviewTimingRecorder.record(
+            "bills-content-ready",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - traceRequestStart) * 1000
+        )
+#endif
     }
 
     private func open(_ detail: TransactionDetails) {

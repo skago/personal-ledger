@@ -1,13 +1,13 @@
 # 账页 Pro / StoreKit 基础设施与未来内购设置表
 
-> **当前状态（2026-12-20，1.8.6 / P1 后）：不售卖 Pro，不在 App Store Connect 创建或提交 IAP 商品。** 现有功能全部免费；当前没有已批准、已实现、已验收的 Pro 专属权益。详见[产品章程](../product/PRODUCT.md)与 [P1 审计](../product/ENGINEERING-AUDIT.md)。
+> **当前状态（2026-12-20，1.8.8 / P4.1.3 预审）：不售卖 Pro，不在 App Store Connect 创建或提交 IAP 商品。** 现有功能全部免费；当前没有已批准、已实现、已验收的 Pro 专属权益。详见[产品章程](../product/PRODUCT.md)与 [P1 审计](../product/ENGINEERING-AUDIT.md)。
 >
 > [English](in-app-purchases.md) · 保留的一次性购买模式：D-02；目标价 D-05；Pro 新功能必须单独审批并完成正式发布质量验收（PRODUCT 的 Pro 生命周期）。
 
 ## 当前该做什么、不该做什么
 
-- **Do not** 在 App Store Connect 创建 / 提交 `com.personalledger.ios.pro`，不要把旧的四档消耗型商品建回来，不要给 1.8.6 增加 Pro 购买按钮或恢复购买按钮。
-- 当前 `1.8.6`：**无 Pro 销售入口**，`ProUpgradeView` 是“Pro 计划 / 暂未开放购买”说明页——没有购买、恢复购买、价格或商品加载。
+- **Do not** 在 App Store Connect 创建 / 提交 `com.personalledger.ios.pro`，不要把旧的四档消耗型商品建回来，不要给 1.8.8 增加 Pro 购买按钮或恢复购买按钮。
+- 当前 `1.8.8`：**无 Pro 销售入口**，`ProUpgradeView` 是“Pro 计划 / 暂未开放购买”说明页——没有购买、恢复购买、价格或商品加载。
 - 保留的 `ProStore` / `LedgerPro.storekit` / `com.personalledger.ios.pro` 仅用于将来经批准的真实 Pro 权益；目前不得作为收入测算或可售商品的依据。
 - 没有创建过任何真实旧打赏或 Pro 商品。本地 StoreKit Testing 的 28.00 只是测试配置，不是正式价格。
 

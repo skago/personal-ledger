@@ -7,7 +7,7 @@ lang: en
 
 # Privacy Policy
 
-**Effective 20 December 2026 · Applies to 账页 / Ledger 1.8.6 (Build 19) and this website**
+**Effective 22 December 2026 · Applies to 账页 / Ledger 1.8.8 (Build 21) and this website**
 
 <p class="small"><a href="{{ '/privacy/zh-Hans/' | relative_url }}" lang="zh-Hans">简体中文</a> · <a href="{{ '/support/' | relative_url }}">Support</a></p>
 

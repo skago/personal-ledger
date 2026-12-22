@@ -1,13 +1,13 @@
 # 账页 / Ledger
 
-> **P0–P3 已关闭，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** P4.0 / P4.0.1 已通过独立审核；负责人已正式批准 P4.1。**P4.1.1 已通过独立审核；P4.1.2 月度回顾正式界面（两个入口、相关账单、金额隐藏）已实现并等待独立审核。** 详情：[P4.1.2 UI 实现](docs/product/P4.1.2-UI-IMPLEMENTATION.md) · [测试报告](docs/product/P4.1.2-TEST-REPORT.md) · [截图索引](docs/product/P4.1.2-SCREENSHOT-INDEX.md) · [P4.1.1 数据引擎](docs/product/P4.1.1-DATA-ENGINE.md) · [P4.1 实施计划](docs/product/P4.1-IMPLEMENTATION-PLAN.md) · [P4.0.1 审核修复](docs/product/P4.0.1-REVIEW-FIX.md) · [P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [可交互原型](docs/prototypes/p4-financial-review/index.html)。
+> **P0–P3 已关闭，当前为 1.8.8：所有现有功能免费；Pro 暂未开放购买。** P4.0 / P4.0.1 已通过独立审核；负责人已正式批准 P4.1。**P4.1.1 已通过独立审核；P4.1.2 月度回顾正式界面（两个入口、相关账单、金额隐藏）已实现并等待独立审核。P4.1.3 质量 / 三语 / 隐私 / 完整回归收口已完成（2026-12-22），等待独立审核。** 详情：[P4.1.3 质量报告](docs/product/P4.1.3-QUALITY-REPORT.md) · [测试报告](docs/product/P4.1.3-TEST-REPORT.md) · [截图索引](docs/product/P4.1.3-SCREENSHOT-INDEX.md) · [P7 发布准备](docs/product/P7-RELEASE-READINESS.md) · [P4.1.2 UI 实现](docs/product/P4.1.2-UI-IMPLEMENTATION.md) · [P4.1.2 测试报告](docs/product/P4.1.2-TEST-REPORT.md) · [P4.1.1 数据引擎](docs/product/P4.1.1-DATA-ENGINE.md) · [P4.1 实施计划](docs/product/P4.1-IMPLEMENTATION-PLAN.md) · [P2 数据安全报告](docs/product/P2-DATA-SAFETY.md) · [P3 本地化与支持报告](docs/product/P3-LOCALIZATION-SUPPORT.md) · [可交互原型](docs/prototypes/p4-financial-review/index.html)。
 
 **本地优先的 iPhone 个人记账 App。没有账号、没有广告、没有追踪。**
 **A local-first personal ledger for iPhone. No account, no ads, no tracking.**
 
-[English](README.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [支持](docs/support/zh-Hans/index.md) · [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布审计](docs/product/RELEASE.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档索引](docs/README.zh-CN.md) · [架构](ARCHITECTURE.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT](LICENSE)
+[English](README.md) · [隐私政策](docs/privacy/zh-Hans/index.md) · [支持](docs/support/zh-Hans/index.md) · [App Store 提交材料](docs/app-store/README.zh-CN.md) · [发布准备](docs/product/P7-RELEASE-READINESS.md) · [更新日志](CHANGELOG.zh-CN.md) · [文档索引](docs/README.zh-CN.md) · [架构](ARCHITECTURE.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md) · [安全策略](SECURITY.zh-CN.md) · [MIT](LICENSE)
 
-> **发布状态（2026-12-21）：尚未上架。** 当前是 **1.8.8 (Build 21)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
+> **发布状态（2026-12-22）：尚未上架。** 当前是 **1.8.8 (Build 21)** 发布候选，数据库 schema v7。还没有公开的 App Store 或 TestFlight 版本，所以下面没有可点击的下载链接。P4.1.3 本地模拟器验收通过；P7 仍为 **NO-GO for submission**，须先完成 [P7-OWNER-ACTIONS.md](docs/product/P7-OWNER-ACTIONS.md) 的负责人行动。仓库名、Xcode 工程名和目标名仍是 `Personal Ledger`；用户看到的 App 名是「账页 / Ledger」。
 
 <p align="center">
   <a href="docs/screenshots/app-store/"><img src="docs/screenshots/app-store/01-ledger-home.png" width="250" alt="账页 1.8.6 明细首页"></a>
@@ -77,7 +77,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-2026-12-21 的模拟器基准：**186 个单元测试 + 60 个 UI 测试**全部通过（P3.6 日志：`.build/verify-p36-unit.log`、`.build/verify-p36-ui.log`）。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。P4.0 / P4.0.1 仅文档 + HTML 原型，未重跑这些测试。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布审计](docs/product/RELEASE.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
+2026-12-22 的模拟器基准：**255 个单元测试 + 86 个 UI 测试方法**全部通过（主回归与分条件矩阵 / 设备批次合并统计；见 [P4.1.3 测试报告](docs/product/P4.1.3-TEST-REPORT.md)）。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。P4.0 / P4.0.1 仅文档 + HTML 原型，未重跑这些测试。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布准备](docs/product/P7-RELEASE-READINESS.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
 
 ```bash
 # 单元测试（iPhone 17，iOS 26.2）

@@ -180,6 +180,7 @@ private struct BillsTabView: View {
 
 /// Single destination mapping for both 明细 and 图表 NavigationStacks.
 struct BillsRouteDestinationView: View {
+    @Environment(AppModel.self) private var app
     let route: BillsRoute
 
     @ViewBuilder
@@ -197,7 +198,7 @@ struct BillsRouteDestinationView: View {
             EntryEditorView(mode: .edit(id))
                 .id("edit-\(id)")
         case .financialReview(let entry):
-            FinancialReviewView(entry: entry)
+            FinancialReviewView(entry: entry, clock: app.reviewClock)
         case .reviewBills(let context):
             FinancialReviewBillsView(context: context)
         }

@@ -26,12 +26,11 @@ struct UnconvertedCurrencySummary: View {
                             .foregroundStyle(bucket.type.tint)
                         Text(bucket.currencyCode)
                             .font(.caption2.monospaced())
-                        Text(amountHidden
-                             ? AmountPrivacy.masked
-                             : CurrencyDisplay.number(minor: bucket.amountMinor,
-                                                      currencyCode: bucket.currencyCode))
-                            .font(.caption.weight(.medium))
-                            .monospacedDigit()
+                        ReviewAmountSentence(amountHidden
+                              ? AmountPrivacy.masked
+                              : CurrencyDisplay.number(minor: bucket.amountMinor,
+                                                       currencyCode: bucket.currencyCode),
+                              font: .caption, weight: .medium)
                         Spacer(minLength: 4)
                         Text(L10n.localized("\(bucket.count) 笔"))
                             .font(.caption2)

@@ -19,6 +19,9 @@ final class AppModel {
     let backupReminder: BackupReminderController
     let appLock: AppLockController
     let pro: ProStore
+    /// The calendar clock for the monthly review. Injectable for date boundary
+    /// tests; production uses the live device calendar.
+    let reviewClock: FinancialReviewClock
     /// DEBUG UI-test only: when non-nil, Data Management opens this table in
     /// the import review sheet once so duplicate per-row controls can be tested
     /// without automating the system Files picker. Production builds pass nil.
@@ -42,9 +45,14 @@ final class AppModel {
          autoBackupLocalDirectory: URL? = nil,
          appLockAuthenticator: DeviceAuthenticating = LocalDeviceAuthenticator(),
          proStore: ProStore? = nil,
-         uiTestImportReviewTable: TabularFile? = nil) {
+         uiTestImportReviewTable: TabularFile? = nil,
+         reviewClock: FinancialReviewClock = .live) {
         self.manager = manager
         self.uiTestImportReviewTable = uiTestImportReviewTable
+        self.reviewClock = reviewClock
+#if DEBUG
+        FinancialReviewTimingRecorder.handleLaunchArguments()
+#endif
         let proStore = proStore ?? ProStore()
         self.pro = proStore
         let reminder = BackupReminderController(defaults: preferencesDefaults)

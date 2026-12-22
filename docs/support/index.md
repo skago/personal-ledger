@@ -62,7 +62,7 @@ The app is free to download, and **all current features are free**: one-page ent
 
 ### Is the app on the App Store or TestFlight?
 
-As of 20 December 2026 there is **no public App Store or TestFlight listing yet**. Any build shared before a listing is a pre-release test. This page will be updated when a store listing exists. The source code and development docs live in the [GitHub repository](https://github.com/skago/personal-ledger).
+As of 22 December 2026 there is **no public App Store or TestFlight listing yet**. Any build shared before a listing is a pre-release test. This page will be updated when a store listing exists. The source code and development docs live in the [GitHub repository](https://github.com/skago/personal-ledger).
 
 ### What are the known limitations?
 

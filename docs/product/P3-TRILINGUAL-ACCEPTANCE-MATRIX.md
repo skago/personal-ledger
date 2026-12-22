@@ -18,7 +18,7 @@
 | 09 | 数据管理（概览、提醒、导入 / 导出） | [09](../screenshots/v1.8.8/zh-Hans/09-data-management.png) | [09](../screenshots/v1.8.8/zh-Hant/09-data-management.png) | [09](../screenshots/v1.8.8/en/09-data-management.png) |
 | 10 | 安全副本列表 | [10](../screenshots/v1.8.8/zh-Hans/10-safety-copies.png) | [10](../screenshots/v1.8.8/zh-Hant/10-safety-copies.png) | [10](../screenshots/v1.8.8/en/10-safety-copies.png) |
 | 11 | 安全副本详情 | [11](../screenshots/v1.8.8/zh-Hans/11-safety-copy-detail.png) | [11](../screenshots/v1.8.8/zh-Hant/11-safety-copy-detail.png) | [11](../screenshots/v1.8.8/en/11-safety-copy-detail.png) |
-| 12 | 帮助与反馈（13 个离线主题入口） | [12](../screenshots/v1.8.8/zh-Hans/12-help.png) | [12](../screenshots/v1.8.8/zh-Hant/12-help.png) | [12](../screenshots/v1.8.8/en/12-help.png) |
+| 12 | 帮助与反馈（14 个离线主题（P4.1.3 新增第 14 个：月度回顾怎样统计）入口） | [12](../screenshots/v1.8.8/zh-Hans/12-help.png) | [12](../screenshots/v1.8.8/zh-Hant/12-help.png) | [12](../screenshots/v1.8.8/en/12-help.png) |
 | 13 | 反馈表单（类型、内容、可选复现信息） | [13](../screenshots/v1.8.8/zh-Hans/13-feedback-form.png) | [13](../screenshots/v1.8.8/zh-Hant/13-feedback-form.png) | [13](../screenshots/v1.8.8/en/13-feedback-form.png) |
 | 14 | 关于账页（版本 / 隐私 / 开源许可入口） | [14](../screenshots/v1.8.8/zh-Hans/14-about.png) | [14](../screenshots/v1.8.8/zh-Hant/14-about.png) | [14](../screenshots/v1.8.8/en/14-about.png) |
 | 15 | CSV 导入字段映射 | [15](../screenshots/v1.8.8/zh-Hans/15-import-mapping.png) | [15](../screenshots/v1.8.8/zh-Hant/15-import-mapping.png) | [15](../screenshots/v1.8.8/en/15-import-mapping.png) |
@@ -35,7 +35,7 @@
 | 日期 / 数值 / 货币格式随地区 | ✅（地区独立） | ✅ | ✅（US/GB/DE/…） | `testLanguageAndRegionComposeIndependentlyAcrossLocaleMatrix` |
 | 搜索按本地化预置名命中 | ✅ | ✅ | ✅ | 04 截图（Lunch / 午餐）；`testKeywordSearchFindsLocalizedPresetCategoryWithoutChangingStoredName` |
 | 分类关键词不会逃出日期 / 类型过滤 | ✅ | ✅ | ✅ | 全量 `TransactionSearchTests` |
-| 帮助 13 个离线主题 | ✅ | ✅ | ✅ | 12 截图；`testHelpCatalogHasThirteenDistinctOfflineTopics` |
+| 帮助 14 个离线主题（P4.1.3 新增第 14 个：月度回顾怎样统计） | ✅ | ✅ | ✅ | 12 截图；`testHelpCatalogHasFourteenDistinctOfflineTopics` |
 | 反馈无邮箱时显示回退、无死按钮 | ✅ | ✅ | ✅（同一实现） | `testHelpFeedbackAndAboutExposeRealSupportPathsWithoutDeadEmail` |
 | 关于页隐私 / 开源 / 第三方许可入口 | ✅ | ✅ | ✅ | 14 截图；同一 UI 测试；`SupportConfiguration` URL 测试 |
 | CSV 规范名跨语言稳定 | ✅ | ✅ | ✅ | 全量测试 `testLanguageSwitchDoesNotRewriteStoredCategoryNamesAndCSVKeepsCanonicalNames` |

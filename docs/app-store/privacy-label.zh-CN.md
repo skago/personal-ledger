@@ -1,6 +1,6 @@
 # App 隐私标签 — 建议答案
 
-> **P0/P1 已按负责人 2026-12-20 决定实施（1.8.6）：现有功能全部免费；Pro 暂未开放购买。** 详见[产品章程](../product/PRODUCT.md)与[工程差异审计](../product/ENGINEERING-AUDIT.md)。
+> **P0/P1 已按负责人 2026-12-20 决定实施（1.8.8）：现有功能全部免费；Pro 暂未开放购买。** 详见[产品章程](../product/PRODUCT.md)与[工程差异审计](../product/ENGINEERING-AUDIT.md)。
 
 > [English](privacy-label.md) · 截至 2026-12-20 的建议 · 录入 App Store Connect 前再核对
 

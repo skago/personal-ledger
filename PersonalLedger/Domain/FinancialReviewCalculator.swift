@@ -90,12 +90,21 @@ enum FinancialReviewCalculator {
                                  previousUnconverted: source.previousUnconverted)
             : nil
 
+#if DEBUG
+        let aggregationStart = CFAbsoluteTimeGetCurrent()
+#endif
         let categoryOutput = try buildCategories(
             source: source,
             comparisonAvailable: comparison != nil,
             previousTotals: source.previousTotals
         )
-
+#if DEBUG
+        FinancialReviewTimingRecorder.record(
+            "report-aggregation",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - aggregationStart) * 1000
+        )
+        let changeInsightStart = CFAbsoluteTimeGetCurrent()
+#endif
         let changeInsight = try buildChangeInsight(
             period: period,
             currentTotals: source.currentTotals,
@@ -103,7 +112,13 @@ enum FinancialReviewCalculator {
             comparisonReason: reason,
             categories: categoryOutput.summaries
         )
-
+#if DEBUG
+        FinancialReviewTimingRecorder.record(
+            "report-insight",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - changeInsightStart) * 1000
+        )
+        let streakStart = CFAbsoluteTimeGetCurrent()
+#endif
         let streakInsight = try buildStreak(
             period: period,
             ledgerRange: source.ledgerRange,
@@ -111,6 +126,12 @@ enum FinancialReviewCalculator {
                                       uniquingKeysWith: { first, _ in first }),
             rootMonthly: categoryOutput.rootMonthly
         )
+#if DEBUG
+        FinancialReviewTimingRecorder.record(
+            "report-streak",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - streakStart) * 1000
+        )
+#endif
 
         let state = reportState(
             ledgerRange: source.ledgerRange,

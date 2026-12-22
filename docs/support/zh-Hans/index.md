@@ -62,7 +62,7 @@ App 免费下载，**现有功能全部免费**：单页记一笔、明细、搜
 
 ### App Store 或 TestFlight 能下载吗？
 
-截至 2026-12-20，**还没有公开的 App Store 或 TestFlight 版本**。在上架前分享的构建都属于预发布测试。有商店页面后会更新这里。源码和开发文档在 [GitHub 仓库](https://github.com/skago/personal-ledger)。
+截至 2026-12-22，**还没有公开的 App Store 或 TestFlight 版本**。在上架前分享的构建都属于预发布测试。有商店页面后会更新这里。源码和开发文档在 [GitHub 仓库](https://github.com/skago/personal-ledger)。
 
 ### 有哪些已知限制？
 

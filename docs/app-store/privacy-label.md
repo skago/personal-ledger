@@ -1,6 +1,6 @@
 # App Privacy label — recommended answers
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.8): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
 
 > [简体中文](privacy-label.zh-CN.md) · Recommendation as of 2026-12-20 · Review before the App Store Connect questionnaire
 

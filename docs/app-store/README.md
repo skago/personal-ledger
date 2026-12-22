@@ -1,8 +1,8 @@
-# App Store submission pack — 账页 / Ledger 1.8.6 (Build 19)
+# App Store submission pack — 账页 / Ledger 1.8.8 (Build 21)
 
-> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.6): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
+> **P0/P1 were implemented per the owner decision of 2026-12-20 (1.8.8): all current features are free; Pro is not for sale yet.** See the [product charter](../product/PRODUCT.md) and [engineering audit](../product/ENGINEERING-AUDIT.md).
 
-> **English** · [简体中文](README.zh-CN.md) · Prepared 2026-12-20
+> **English** · [简体中文](README.zh-CN.md) · Prepared 2026-12-22
 
 This directory holds the copy-paste material for the **first** App Store submission. Nothing here has been entered into App Store Connect, uploaded, or submitted by this repository change. The app is not yet on the App Store or TestFlight.
 
@@ -17,7 +17,7 @@ This directory holds the copy-paste material for the **first** App Store submiss
 | [screenshot-plan.md](screenshot-plan.md) · [screenshot-plan.zh-CN.md](screenshot-plan.zh-CN.md) | Current screenshot requirement, shot list, captions and capture rules. |
 | [privacy-manifest-audit.md](privacy-manifest-audit.md) · [privacy-manifest-audit.zh-CN.md](privacy-manifest-audit.zh-CN.md) | Required-reason API audit behind the manifest change. |
 
-The public policy and support pages are live: [privacy policy](https://skago.github.io/personal-ledger/privacy/) and [support](https://skago.github.io/personal-ledger/support/), with `/zh-Hans/` variants. All four returned HTTP 200 on 2026-12-20. The local sources are in [`docs/privacy/`](../privacy/) and [`docs/support/`](../support/).
+**The current public status is not submission evidence.** On 2026-12-22, `/privacy/`, `/support/` and the `/zh-Hans/` variants returned HTTP 200 but still showed **1.8.5 (Build 18)**; both `/zh-Hant/` pages returned **404**. Local sources in [`docs/privacy/`](../privacy/) and [`docs/support/`](../support/) are updated to 1.8.8 (21) but not yet pushed / redeployed. See [P7 release readiness](../product/P7-RELEASE-READINESS.md).
 
 ## URLs for App Store Connect
 
@@ -27,7 +27,7 @@ The public policy and support pages are live: [privacy policy](https://skago.git
 | Support URL | `https://skago.github.io/personal-ledger/support/` | `https://skago.github.io/personal-ledger/support/zh-Hans/` |
 | Marketing URL (optional) | `https://skago.github.io/personal-ledger/` | `https://skago.github.io/personal-ledger/` |
 
-GitHub Pages is live and all five URLs returned 200 on 2026-12-20. Re-check them before entering; a 404 is a blocker for submission.
+Measured 2026-12-22: English / Simplified URLs are 200 with old 1.8.5 content; both zh-Hant URLs are 404. **Finish #P7-01 before entering URLs.**
 
 ## Values that come from App Store Connect
 
@@ -35,14 +35,14 @@ GitHub Pages is live and all five URLs returned 200 on 2026-12-20. Re-check them
 - **Bundle ID**: `com.personalledger.ios` (must match the uploaded build).
 - **SKU**: choose an internal, non-personal SKU (for example `ledger-ios-185`) when creating the record. It is not shown to users.
 - **Primary language**: Simplified Chinese.
-- **App name availability**: English “Ledger” is a generic word and several similar names are already public. If App Store Connect rejects “Ledger” (or a reviewer objects under Guideline 2.3.7), use “Ledger: Local-first ledger”. The in-app Home-screen name stays Ledger. A public iTunes Search API check on 2026-12-20 found no exact-name hit in the U.S. or China stores, but only App Store Connect's per-localization uniqueness check is authoritative.
+- **App name availability**: English “Ledger” is a generic word and several similar names are already public. If App Store Connect rejects “Ledger” (or a reviewer objects under Guideline 2.3.7), use “Ledger: Local-first ledger”. The in-app Home-screen name stays Ledger. A public iTunes Search API check on 2026-12-22 found no exact-name hit in the U.S. or China stores, but only App Store Connect's per-localization uniqueness check is authoritative.
 - **Review contact**: the developer must enter a real name, phone and email in App Store Connect. None is stored in this repository.
 - **In-App Purchase product**: Pro is not for sale now and there is no approved, accepted Pro-only benefit. Keep the planned ID `com.personalledger.ios.pro`; **do not create/submit an IAP in App Store Connect this round** (D-02/D-03).
 
 ## Order of work
 
 1. Read the [product release audit](../product/RELEASE.md): P2/P3 items remain after P1, so this is not ready for submission.
-2. Create the App Store Connect record; **do not create a Pro product**. Upload the signed 1.8.6 (19) build.
+2. Create the App Store Connect record; **do not create a Pro product**. Upload the signed 1.8.8 (21) build.
 3. Update this directory’s copy, screenshots, privacy and review notes to the approved product decisions; the 1.8.5 materials must not be submitted as-is.
 4. After TestFlight / P6 quality checks, the owner decides whether and when to submit.
 5. Only after approval, publish and start community promotion using the [marketing kit](../marketing/README.md).

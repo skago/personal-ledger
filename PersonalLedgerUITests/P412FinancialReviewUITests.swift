@@ -153,10 +153,10 @@ final class P412FinancialReviewUITests: XCTestCase {
 
         waitForLabelContains(app.buttons["review.monthTitle"], "2026年11月")
         XCTAssertEqual(any("review.insight.headline", in: app).label,
-                       "本月支出比上月增加 ¥230.00")
+                       "与10月相比，11月支出增加 ¥230.00")
         let summaryText = any("review.insight.summary", in: app).label
         XCTAssertTrue(summaryText.contains("增长主要来自：购物 +¥540.00"), summaryText)
-        XCTAssertTrue(summaryText.contains("反向变化：餐饮 −¥320.00"), summaryText)
+        XCTAssertTrue(summaryText.contains("部分变化被抵消：餐饮 −¥320.00"), summaryText)
         XCTAssertTrue(summaryText.contains("其余分类合计 +¥10.00"), summaryText)
         let incomeCell = any("review.summary.income", in: app)
         scrollToHittable(incomeCell, app: app)
@@ -165,10 +165,7 @@ final class P412FinancialReviewUITests: XCTestCase {
         XCTAssertEqual(any("review.summary.net", in: app).label, "账面结余，¥12,100.00")
         let countsCell = any("review.summary.counts", in: app)
         scrollToHittable(countsCell, app: app)
-        XCTAssertTrue(countsCell.label.contains("51 笔计入支出 · 20 天有账单"))
-        let scopeCell = any("review.summary.scope", in: app)
-        scrollToHittable(scopeCell, app: app)
-        XCTAssertTrue(scopeCell.label.contains("CNY"))
+        XCTAssertTrue(countsCell.label.contains("共 51 笔支出 · 记录覆盖 20 天"))
 
         // Expand the calculation basis and check the exact previous/current facts.
         let evidenceToggle = app.buttons["review.main.evidenceToggle"]
@@ -187,6 +184,9 @@ final class P412FinancialReviewUITests: XCTestCase {
         XCTAssertTrue(includedCount.label.contains("52"))
         XCTAssertTrue(any("review.basis.expenseCount", in: app).label.contains("51"))
         XCTAssertTrue(any("review.basis.allCount", in: app).label.contains("52"))
+        let helpButton = app.buttons["review.help.statistics"]
+        scrollToHittable(helpButton, app: app)
+        XCTAssertTrue(helpButton.exists)
 
         // Category change rows and their current billing facts.
         let shoppingSource = app.buttons["review.source.bills.cat-expense-shopping"]
@@ -197,7 +197,7 @@ final class P412FinancialReviewUITests: XCTestCase {
         scrollToTop(app)
         app.buttons["review.previousMonth"].tap()
         waitForLabelContains(app.buttons["review.monthTitle"], "2026年10月")
-        waitForLabelContains(any("review.summary.counts", in: app), "49 笔计入支出 · 21 天有账单")
+        waitForLabelContains(any("review.summary.counts", in: app), "共 49 笔支出 · 记录覆盖 21 天")
         scrollToTop(app)
         app.buttons["review.nextMonth"].tap()
         waitForLabelContains(app.buttons["review.monthTitle"], "2026年11月")
@@ -217,7 +217,7 @@ final class P412FinancialReviewUITests: XCTestCase {
         XCTAssertTrue(any("review.incompleteNotice", in: app).waitForExistence(timeout: 10))
         XCTAssertTrue(any("review.insight.unavailable", in: app).label.contains("本月尚未结束"))
         XCTAssertFalse(app.buttons["review.nextMonth"].isEnabled)
-        waitForLabelContains(any("review.summary.counts", in: app), "28 笔计入支出 · 14 天有账单")
+        waitForLabelContains(any("review.summary.counts", in: app), "共 28 笔支出 · 记录覆盖 14 天")
 
         // Returning from review must land on the statistics page that opened it.
         goBack(app)
@@ -449,7 +449,7 @@ final class P412FinancialReviewUITests: XCTestCase {
         waitForLabelContains(any("review.insight.headline", in: app), "¥140.00")
         let expenseLabel = any("review.summary.expense", in: app).label
         XCTAssertTrue(expenseLabel.contains("8,310.00"), "expense should reflect the mutations: \(expenseLabel)")
-        XCTAssertTrue(any("review.summary.counts", in: app).label.contains("50 笔计入支出"))
+        XCTAssertTrue(any("review.summary.counts", in: app).label.contains("共 50 笔支出"))
     }
 
     // MARK: - 9.5 boundary states
@@ -468,13 +468,13 @@ final class P412FinancialReviewUITests: XCTestCase {
         app.buttons["review.noRecords.viewCurrentMonth"].tap()
         waitForLabelContains(app.buttons["review.monthTitle"], "2026年12月")
         XCTAssertTrue(any("review.incompleteNotice", in: app).waitForExistence(timeout: 10))
-        waitForLabelContains(any("review.summary.counts", in: app), "1 笔计入支出 · 1 天有账单")
+        waitForLabelContains(any("review.summary.counts", in: app), "共 1 笔支出 · 记录覆盖 1 天")
         XCTAssertTrue(any("review.summary.expense", in: app).label.contains("68.00"))
         app.terminate()
 
         app = launch(scenario: "unconvertedOnly")
         openReviewFromStats(app)
-        XCTAssertTrue(app.staticTexts["本月账单均未完成货币换算"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["账单均未完成货币换算"].waitForExistence(timeout: 15))
         XCTAssertTrue(app.staticTexts["USD"].exists)
         XCTAssertFalse(any("review.summary", in: app).exists,
                        "all-unconverted month must not pretend to have zero eligible totals")
@@ -483,15 +483,15 @@ final class P412FinancialReviewUITests: XCTestCase {
         app = launch(scenario: "unconverted")
         openReviewFromStats(app)
         waitForLabelContains(any("review.summary.expense", in: app), "−¥8,400.00")
-        XCTAssertTrue(app.staticTexts["本月未换算账单"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["未换算账单"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["USD"].exists)
         app.terminate()
 
         app = launch(scenario: "previousUnconvertedOnly")
         openReviewFromStats(app)
         XCTAssertTrue(any("review.insight.unavailable", in: app).waitForExistence(timeout: 15))
-        XCTAssertTrue(any("review.insight.unavailable", in: app).label.contains("上月账单均未完成货币换算"))
-        XCTAssertTrue(app.staticTexts["上月的未换算账单"].waitForExistence(timeout: 10))
+        XCTAssertTrue(any("review.insight.unavailable", in: app).label.contains("上个月账单均未完成货币换算"))
+        XCTAssertTrue(app.staticTexts["上个月的未换算账单"].waitForExistence(timeout: 10))
         app.terminate()
 
         app = launch(scenario: "currencyMismatch")

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The formal monthly financial review (P4.1.2-B). It renders only the
 /// structured `FinancialReviewReport` produced by the data engine: all insight
@@ -11,20 +12,30 @@ struct FinancialReviewView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let entry: FinancialReviewEntry
+    let clock: FinancialReviewClock
 
-    @State private var anchor: DateOnly = FinancialReviewPeriod.latestCompleteMonth(
-        asOf: FinancialReviewClock.today
-    )
-    @State private var asOf: DateOnly = FinancialReviewClock.today
+    @State private var anchor: DateOnly
+    @State private var asOf: DateOnly
     @State private var report: FinancialReviewReport?
     @State private var isLoading = true
     @State private var loadFailure: FinancialReviewLoadFailure?
     @State private var mainEvidenceExpanded = false
     @State private var streakEvidenceExpanded = false
     @State private var showMonthPicker = false
+    @State private var showHelp = false
     @State private var reloadToken = 0
     @State private var hasAppeared = false
+    @State private var traceRequestStart: CFAbsoluteTime = 0
+    @State private var traceWaitingForContent = false
     @AccessibilityFocusState private var focusedControl: String?
+
+    init(entry: FinancialReviewEntry, clock: FinancialReviewClock = .live) {
+        self.entry = entry
+        self.clock = clock
+        let today = clock.today()
+        _anchor = State(initialValue: FinancialReviewPeriod.latestCompleteMonth(asOf: today))
+        _asOf = State(initialValue: today)
+    }
 
     private struct LoadKey: Hashable {
         let reviewKey: FinancialReviewRefreshKey
@@ -57,6 +68,7 @@ struct FinancialReviewView: View {
                 failureView(loadFailure)
             } else if let report {
                 reviewContent(report)
+                    .onAppear { recordContentReadyIfNeeded() }
             } else {
                 LoadingStateView(label: "正在计算月度回顾…")
             }
@@ -71,6 +83,17 @@ struct FinancialReviewView: View {
                 anchor = selected
             }
         }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack {
+                HelpCenterView()
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button("完成") { showHelp = false }
+                                .accessibilityIdentifier("review.help.close")
+                        }
+                    }
+            }
+        }
         .task(id: loadKey) { await load() }
         .onChange(of: anchor) { _, _ in
             mainEvidenceExpanded = false
@@ -78,6 +101,19 @@ struct FinancialReviewView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
+            refreshAsOf()
+        }
+        // No polling: these system notifications cover midnight, timezone/DST
+        // changes and significant clock adjustments while the app stays in the
+        // foreground. `refreshAsOf` only changes the cutoff, never the month
+        // the user selected.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            refreshAsOf()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
+            refreshAsOf()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
             refreshAsOf()
         }
         .onAppear {
@@ -109,7 +145,7 @@ struct FinancialReviewView: View {
     // MARK: - Load
 
     private func refreshAsOf() {
-        let today = FinancialReviewClock.today
+        let today = clock.today()
         if asOf != today { asOf = today }
     }
 
@@ -118,21 +154,44 @@ struct FinancialReviewView: View {
         let requestedAnchor = anchor
         let requestedAsOf = asOf
         let key = loadKey
+        traceRequestStart = CFAbsoluteTimeGetCurrent()
+        traceWaitingForContent = true
         if report?.period.anchor != requestedAnchor { report = nil }
         isLoading = report == nil
         do {
             let loaded = try await FinancialReviewRepository(manager: app.manager)
                 .reportAsync(anchor: requestedAnchor, asOf: requestedAsOf)
             guard !Task.isCancelled, loadKey == key else { return }
+#if DEBUG
+            let stateStart = CFAbsoluteTimeGetCurrent()
+#endif
             report = loaded
             loadFailure = nil
             isLoading = false
+#if DEBUG
+            FinancialReviewTimingRecorder.record(
+                "main-state-update",
+                milliseconds: (CFAbsoluteTimeGetCurrent() - stateStart) * 1000
+            )
+#endif
         } catch {
             guard !Task.isCancelled, loadKey == key else { return }
+            traceWaitingForContent = false
             report = nil
             loadFailure = FinancialReviewLoadFailure(error: error)
             isLoading = false
         }
+    }
+
+    private func recordContentReadyIfNeeded() {
+#if DEBUG
+        guard traceWaitingForContent else { return }
+        traceWaitingForContent = false
+        FinancialReviewTimingRecorder.record(
+            "content-ready",
+            milliseconds: (CFAbsoluteTimeGetCurrent() - traceRequestStart) * 1000
+        )
+#endif
     }
 
     private func retry() {
@@ -192,25 +251,26 @@ struct FinancialReviewView: View {
                     anchor = anchor.adding(months: 1)
                 }
             }
-            HStack(spacing: 8) {
-                Text(report.period.isComplete
-                     ? L10n.localized("完整月份")
-                     : L10n.localized("截至 \(DateDisplay.shortDay(asOf))"))
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(report.period.isComplete ? Color.secondary : Color.orange)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background((report.period.isComplete ? Color.secondary : Color.orange).opacity(0.12),
-                                in: Capsule())
-                    .accessibilityIdentifier("review.periodStatus")
-                Spacer(minLength: 4)
-                if !isViewingCurrentMonth {
-                    Button("回到本月") {
-                        anchor = currentMonth
+            if !report.period.isComplete || !isViewingCurrentMonth {
+                HStack(spacing: 8) {
+                    if !report.period.isComplete {
+                        Text(L10n.localized("截至 \(DateDisplay.shortDay(asOf))"))
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(Color.orange)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(Color.orange.opacity(0.12), in: Capsule())
+                            .accessibilityIdentifier("review.periodStatus")
                     }
-                    .font(.caption.weight(.semibold))
-                    .frame(minHeight: 44)
-                    .accessibilityIdentifier("review.currentMonth")
+                    Spacer(minLength: 4)
+                    if !isViewingCurrentMonth {
+                        Button("回到本月") {
+                            anchor = currentMonth
+                        }
+                        .font(.caption.weight(.semibold))
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("review.currentMonth")
+                    }
                 }
             }
             if report.period.isComplete == false {
@@ -292,7 +352,7 @@ struct FinancialReviewView: View {
     private func unconvertedOnlyState(_ report: FinancialReviewReport) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("本月账单均未完成货币换算")
+                Text("账单均未完成货币换算")
                     .font(.headline)
                     .accessibilityIdentifier("review.state.unconvertedOnly")
                 Text("这些账单暂未计入统计。补充汇率或编辑账单后，金额才会进入月度回顾。")
@@ -315,7 +375,7 @@ struct FinancialReviewView: View {
         streakSection(report)
         if !report.unconverted.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("本月未换算账单")
+                Text("未换算账单")
                     .font(.subheadline.weight(.semibold))
                 UnconvertedCurrencySummary(buckets: report.unconverted,
                                            amountHidden: router.reviewAmountsHidden)
@@ -326,10 +386,6 @@ struct FinancialReviewView: View {
     private func calculationFooter(_ report: FinancialReviewReport) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if report.state == .ready || report.state == .singleRecord || report.state == .unconvertedOnly {
-                Text(L10n.localized("统计范围：按已换算为 \(report.baseCurrency) 的账单统计；未换算账单单独列示，不计入合计。"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 Text("账面结余 = 收入 − 支出，不代表资产、存款或可支配余额。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -346,20 +402,18 @@ struct FinancialReviewView: View {
 
     private func insightSection(_ report: FinancialReviewReport) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("本月变化")
+            Text("支出变化")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
             switch report.changeInsight {
             case .analysis(let analysis):
-                Text(headlineText(analysis))
-                    .font(.title3.weight(.bold))
-                    .fixedSize(horizontal: false, vertical: true)
+                let headline = headlineText(analysis)
+                ReviewAmountSentence(headline, font: .title3.weight(.bold), weight: .bold)
                     .accessibilityIdentifier("review.insight.headline")
                 let fragments = insightFragments(analysis)
                 if !fragments.isEmpty {
-                    Text(fragments.joined(separator: " "))
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
+                    let summaryText = fragments.joined(separator: " ")
+                    ReviewAmountSentence(summaryText)
                         .accessibilityIdentifier("review.insight.summary")
                 }
                 insightActions(analysis)
@@ -375,7 +429,7 @@ struct FinancialReviewView: View {
                 if reason == .comparisonUnavailable(.previousPeriodUnconvertedOnly),
                    !report.previousUnconverted.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("上月的未换算账单")
+                        Text("上个月的未换算账单")
                             .font(.subheadline.weight(.semibold))
                         UnconvertedCurrencySummary(buckets: report.previousUnconverted,
                                                    amountHidden: router.reviewAmountsHidden)
@@ -387,15 +441,23 @@ struct FinancialReviewView: View {
 
     private func headlineText(_ analysis: FinancialReviewChangeAnalysis) -> String {
         let hidden = router.reviewAmountsHidden
+        let previous = anchor.adding(months: -1)
+        let currentTitle = DateDisplay.monthTitle(anchor)
+        let previousTitle = DateDisplay.monthTitle(previous)
+        let chinese = L10n.locale.identifier.lowercased().hasPrefix("zh")
+        let currentLabel = chinese && anchor.year == previous.year
+            ? DateDisplay.monthLabel(anchor.month) : currentTitle
+        let previousLabel = chinese && anchor.year == previous.year
+            ? DateDisplay.monthLabel(previous.month) : previousTitle
         switch analysis.kind {
         case .increase:
-            return L10n.localized("本月支出比上月增加 \(AmountPrivacy.currency(analysis.deltaMinor, hidden: hidden))")
+            return L10n.localized("与\(previousLabel)相比，\(currentLabel)支出增加 \(AmountPrivacy.currency(analysis.deltaMinor, hidden: hidden))")
         case .decrease:
-            return L10n.localized("本月支出比上月减少 \(AmountPrivacy.currency(-analysis.deltaMinor, hidden: hidden))")
+            return L10n.localized("与\(previousLabel)相比，\(currentLabel)支出减少 \(AmountPrivacy.currency(-analysis.deltaMinor, hidden: hidden))")
         case .structureChange:
-            return L10n.localized("本月支出与上月持平，但支出构成有变化")
+            return L10n.localized("与\(previousLabel)相比，\(currentLabel)支出持平，但构成有变化")
         case .noChange:
-            return L10n.localized("本月支出与上月持平")
+            return L10n.localized("与\(previousLabel)相比，\(currentLabel)支出持平")
         }
     }
 
@@ -403,7 +465,7 @@ struct FinancialReviewView: View {
         let hidden = router.reviewAmountsHidden
         var fragments: [String] = []
         if !analysis.leadingChanges.isEmpty {
-            let list = changeList(analysis.leadingChanges, hidden: hidden)
+            let list = changeList(analysis.leadingChanges, hidden: hidden, limit: 2)
             switch analysis.kind {
             case .increase:
                 fragments.append(L10n.localized("增长主要来自：\(list)。"))
@@ -416,39 +478,43 @@ struct FinancialReviewView: View {
             }
         }
         if !analysis.offsettingChanges.isEmpty {
-            fragments.append(L10n.localized("反向变化：\(changeList(analysis.offsettingChanges, hidden: hidden))。"))
+            fragments.append(L10n.localized("部分变化被抵消：\(changeList(analysis.offsettingChanges, hidden: hidden, limit: 2))。"))
         }
         if analysis.otherNetDeltaMinor != 0 {
             fragments.append(L10n.localized("其余分类合计 \(AmountPrivacy.delta(analysis.otherNetDeltaMinor, hidden: hidden))。"))
         }
         if analysis.kind == .noChange {
-            fragments.append(L10n.localized("各分类支出与上月相同。"))
+            fragments.append(L10n.localized("各分类支出与上个月相同。"))
         }
         return fragments
     }
 
-    private func changeList(_ changes: [FinancialReviewCategoryChange], hidden: Bool) -> String {
-        changes.map { change in
+    private func changeList(_ changes: [FinancialReviewCategoryChange], hidden: Bool,
+                            limit: Int? = nil) -> String {
+        let shownCount = limit.map { min($0, changes.count) } ?? changes.count
+        let shown = changes.prefix(shownCount).map { change in
             "\(change.category.displayName) \(AmountPrivacy.delta(change.deltaMinor, hidden: hidden))"
         }.joined(separator: L10n.localized("、"))
+        guard changes.count > shownCount else { return shown }
+        return shown + " " + L10n.localized("等 \(changes.count) 个分类")
     }
 
     private func unavailableText(_ reason: FinancialReviewChangeUnavailableReason) -> String {
         switch reason {
         case .noCurrentEligibleExpenseRecords:
-            return L10n.localized("本月没有可计入的支出，暂时无法查看支出变化。")
+            return L10n.localized("没有可计入的支出，暂时无法查看支出变化。")
         case .comparisonUnavailable(let comparisonReason):
             switch comparisonReason {
             case .currentPeriodIncomplete:
                 return L10n.localized("本月尚未结束，暂不比较。")
             case .noCurrentEligibleRecords:
-                return L10n.localized("本月没有可计入的支出，暂时无法查看支出变化。")
+                return L10n.localized("没有可计入的支出，暂时无法查看支出变化。")
             case .noPreviousEligibleRecords:
-                return L10n.localized("上月暂无账单，暂时无法比较。")
+                return L10n.localized("上个月暂无账单，暂时无法比较。")
             case .previousPeriodUnconvertedOnly:
-                return L10n.localized("上月账单均未完成货币换算，暂时无法比较。")
+                return L10n.localized("上个月账单均未完成货币换算，暂时无法比较。")
             case .insufficientLedgerHistory:
-                return L10n.localized("账本记录还不够早，暂时无法与上月比较。")
+                return L10n.localized("账本记录还不够早，暂时无法比较。")
             }
         }
     }
@@ -519,31 +585,31 @@ struct FinancialReviewView: View {
     private func evidenceView(_ report: FinancialReviewReport,
                               analysis: FinancialReviewChangeAnalysis) -> some View {
         let hidden = router.reviewAmountsHidden
+        let basisTotal = basisTotalText(analysis, hidden: hidden)
+        let otherNet = L10n.localized("其他分类净变化 \(AmountPrivacy.delta(analysis.otherNetDeltaMinor, hidden: hidden))")
         return VStack(alignment: .leading, spacing: 12) {
             Text("计算依据")
                 .font(.headline)
                 .accessibilityIdentifier("review.basis.title")
-            Text(basisTotalText(analysis, hidden: hidden))
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
+            ReviewAmountSentence(basisTotal, font: .subheadline, weight: .semibold)
                 .accessibilityIdentifier("review.basis.total")
             Text("变化 = 本期 − 上期；变化率 = 变化 ÷ 上期 × 100（仅两期计入金额都大于 0 时显示）。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if !analysis.leadingChanges.isEmpty {
-                Text(L10n.localized("主要变化分类：\(changeList(analysis.leadingChanges, hidden: hidden))"))
-                    .font(.caption)
+                let text = L10n.localized("主要变化分类：\(changeList(analysis.leadingChanges, hidden: hidden))")
+                ReviewAmountSentence(text, font: .caption)
                     .foregroundStyle(.secondary)
             }
             if !analysis.offsettingChanges.isEmpty {
-                Text(L10n.localized("抵消分类：\(changeList(analysis.offsettingChanges, hidden: hidden))"))
-                    .font(.caption)
+                let text = L10n.localized("抵消分类：\(changeList(analysis.offsettingChanges, hidden: hidden))")
+                ReviewAmountSentence(text, font: .caption)
                     .foregroundStyle(.secondary)
             }
             Divider()
             if analysis.changedCategories.isEmpty {
-                Text("各分类支出与上月相同。")
+                Text("各分类支出与上个月相同。")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -556,15 +622,18 @@ struct FinancialReviewView: View {
                     }
                 }
             }
-            Text(L10n.localized("其他分类净变化 \(AmountPrivacy.delta(analysis.otherNetDeltaMinor, hidden: hidden))"))
-                .font(.footnote.weight(.semibold))
+            ReviewAmountSentence(otherNet, font: .footnote, weight: .semibold)
                 .accessibilityIdentifier("review.basis.otherNet")
             Divider()
-            Text("笔数口径")
+            Text("笔数说明")
                 .font(.subheadline.weight(.semibold))
-            LazyVGrid(columns: countColumns, alignment: .leading, spacing: 10) {
-                countCell("全部账单", report.totals.allRecordCount, id: "review.basis.allCount")
-                countCell("计入统计", report.totals.includedRecordCount, id: "review.basis.includedCount")
+            Text(L10n.localized("计入范围：按已换算为 \(report.baseCurrency) 的账单统计；未换算账单单独列示，不计入合计。"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ReviewAdaptiveGridLayout(maxColumns: 4, columnSpacing: 8, rowSpacing: 10) {
+                countCell("全部记录", report.totals.allRecordCount, id: "review.basis.allCount")
+                countCell("已计入", report.totals.includedRecordCount, id: "review.basis.includedCount")
                 countCell("支出", report.totals.expenseCount, id: "review.basis.expenseCount")
                 countCell("收入", report.totals.incomeCount, id: "review.basis.incomeCount")
             }
@@ -573,12 +642,12 @@ struct FinancialReviewView: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
-            Text("不设最低金额；按两期实际金额直接比较，即使只差 1 个最小货币单位也会显示。")
+            Text("变化按两期实际金额直接比较。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let comparison = report.comparison, !comparison.previousUnconverted.isEmpty {
-                Text(L10n.localized("上期另有 \(comparison.previousTotals.unconvertedCount) 笔未换算账单，未计入比较。"))
+                Text(L10n.localized("上个月另有 \(comparison.previousTotals.unconvertedCount) 笔未换算账单，未计入比较。"))
                     .font(.caption)
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -586,11 +655,15 @@ struct FinancialReviewView: View {
                                            amountHidden: hidden)
             }
             if !report.unconverted.isEmpty {
-                Text("本期未换算账单只按原币种列示，不计入收入、支出、变化或占比。")
+                Text("未换算账单按原币种单独列出，不计入收入、支出、变化或占比。")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            Button("查看完整统计说明") { showHelp = true }
+                .font(.caption.weight(.semibold))
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("review.help.statistics")
         }
         .padding(14)
         .background(Color(uiColor: .secondarySystemBackground),
@@ -602,42 +675,67 @@ struct FinancialReviewView: View {
                                      hidden: Bool) -> some View {
         let isLeading = analysis.leadingChanges.contains { $0.id == change.id }
         let isOffsetting = analysis.offsettingChanges.contains { $0.id == change.id }
+        let delta = AmountPrivacy.delta(change.deltaMinor, hidden: hidden)
+        let range = amountRangeText(change, hidden: hidden)
+        let counts = L10n.localized("本期 \(change.currentCount) 笔 · 上期 \(change.previousCount) 笔")
         return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(change.category.displayName)
-                    .font(.subheadline.weight(.medium))
-                if isLeading {
-                    tagText("主要变化")
-                } else if isOffsetting {
-                    tagText("抵消因素")
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(change.category.displayName)
+                            .font(.subheadline.weight(.medium))
+                        if isLeading { tagText("主要变化") }
+                        else if isOffsetting { tagText("抵消因素") }
+                    }
+                    ReviewAmountSentence(delta, font: .subheadline, weight: .semibold)
                 }
-                Spacer(minLength: 6)
-                Text(AmountPrivacy.delta(change.deltaMinor, hidden: hidden))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(change.category.displayName)
+                        .font(.subheadline.weight(.medium))
+                    if isLeading {
+                        tagText("主要变化")
+                    } else if isOffsetting {
+                        tagText("抵消因素")
+                    }
+                    Spacer(minLength: 6)
+                    ReviewAmountSentence(delta, font: .subheadline, weight: .semibold)
+                }
             }
-            Text(amountRangeText(change, hidden: hidden))
-                .font(.caption)
+            ReviewAmountSentence(range, font: .caption)
                 .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                Text(L10n.localized("本期 \(change.currentCount) 笔 · 上期 \(change.previousCount) 笔"))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 4)
-                Button("查看账单") {
-                    openBills(
-                        context: .comparison(category: change.category,
-                                             current: change.currentBillsQuery,
-                                             previous: change.previousBillsQuery),
-                        focusKey: "review.basis.bills.\(change.id)"
-                    )
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(counts)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    evidenceBillsButton(change)
                 }
-                .font(.caption.weight(.semibold))
-                .frame(minHeight: 32)
-                .accessibilityIdentifier("review.basis.bills.\(change.id)")
+            } else {
+                HStack(spacing: 8) {
+                    Text(counts)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 4)
+                    evidenceBillsButton(change)
+                }
             }
         }
         .padding(.vertical, 8)
+    }
+
+    private func evidenceBillsButton(_ change: FinancialReviewCategoryChange) -> some View {
+        Button("查看账单") {
+            openBills(
+                context: .comparison(category: change.category,
+                                     current: change.currentBillsQuery,
+                                     previous: change.previousBillsQuery),
+                focusKey: "review.basis.bills.\(change.id)"
+            )
+        }
+        .font(.caption.weight(.semibold))
+        .frame(minHeight: 32)
+        .accessibilityIdentifier("review.basis.bills.\(change.id)")
     }
 
     private func tagText(_ key: String) -> some View {
@@ -654,22 +752,13 @@ struct FinancialReviewView: View {
             Text(L10n.localized(key))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: "\(value)")
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(id)
-    }
-
-    private var countColumns: [GridItem] {
-        if dynamicTypeSize.isAccessibilitySize {
-            return [GridItem(.flexible()), GridItem(.flexible())]
-        }
-        return Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
     }
 
     // MARK: - Summary
@@ -677,40 +766,21 @@ struct FinancialReviewView: View {
     private func summarySection(_ report: FinancialReviewReport) -> some View {
         let hidden = router.reviewAmountsHidden
         return VStack(alignment: .leading, spacing: 10) {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 12) {
-                    summaryCell(title: "收入",
-                                value: AmountPrivacy.currency(report.totals.incomeMinor, hidden: hidden),
-                                hidden: hidden, identifier: "review.summary.income")
-                    summaryCell(title: "支出",
-                                value: AmountPrivacy.expense(report.totals.expenseMinor, hidden: hidden),
-                                hidden: hidden, identifier: "review.summary.expense")
-                    summaryCell(title: "账面结余",
-                                value: AmountPrivacy.currency(report.totals.netMinor, hidden: hidden),
-                                hidden: hidden, identifier: "review.summary.net")
-                }
-            } else {
-                HStack(alignment: .top, spacing: 8) {
-                    summaryCell(title: "收入",
-                                value: AmountPrivacy.currency(report.totals.incomeMinor, hidden: hidden),
-                                hidden: hidden, identifier: "review.summary.income")
-                    summaryCell(title: "支出",
-                                value: AmountPrivacy.expense(report.totals.expenseMinor, hidden: hidden),
-                                hidden: hidden, identifier: "review.summary.expense")
-                    summaryCell(title: "账面结余",
-                                value: AmountPrivacy.currency(report.totals.netMinor, hidden: hidden),
-                                hidden: hidden, identifier: "review.summary.net")
-                }
+            ReviewAdaptiveGridLayout(maxColumns: 3, columnSpacing: 8, rowSpacing: 12) {
+                summaryCell(title: "收入",
+                            value: AmountPrivacy.currency(report.totals.incomeMinor, hidden: hidden),
+                            hidden: hidden, identifier: "review.summary.income")
+                summaryCell(title: "支出",
+                            value: AmountPrivacy.expense(report.totals.expenseMinor, hidden: hidden),
+                            hidden: hidden, identifier: "review.summary.expense")
+                summaryCell(title: "账面结余",
+                            value: AmountPrivacy.currency(report.totals.netMinor, hidden: hidden),
+                            hidden: hidden, identifier: "review.summary.net")
             }
             Divider()
-            Text(L10n.localized("\(report.totals.expenseCount) 笔计入支出 · \(report.totals.includedRecordDayCount) 天有账单"))
+            Text(L10n.localized("共 \(report.totals.expenseCount) 笔支出 · 记录覆盖 \(report.totals.includedRecordDayCount) 天"))
                 .font(.subheadline)
                 .accessibilityIdentifier("review.summary.counts")
-            Text(L10n.localized("统计范围：按已换算为 \(report.baseCurrency) 的账单统计；未换算账单单独列示，不计入合计。"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("review.summary.scope")
         }
     }
 
@@ -720,13 +790,9 @@ struct FinancialReviewView: View {
             Text(L10n.localized(title))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Text(value)
-                .font(.headline.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.45 : 0.55)
+            ReviewAmountText(value, font: .headline, weight: .semibold)
+                .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(hidden
                             ? L10n.localized("\(title)，金额已隐藏")
@@ -746,7 +812,7 @@ struct FinancialReviewView: View {
                 Text("变化来源")
                     .font(.headline)
                 if changed.isEmpty {
-                    Text("各分类支出与上月相同。")
+                    Text("各分类支出与上个月相同。")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 } else {
@@ -773,40 +839,61 @@ struct FinancialReviewView: View {
     }
 
     private func sourceRow(_ change: FinancialReviewCategoryChange, hidden: Bool) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            CategoryIcon(category: change.category, size: 38)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(change.category.displayName)
-                    .font(.body.weight(.medium))
-                Text(amountRangeText(change, hidden: hidden))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(L10n.localized("本期 \(change.currentCount) 笔 · 上期 \(change.previousCount) 笔"))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 6)
-            VStack(alignment: .trailing, spacing: 4) {
-                Text(AmountPrivacy.delta(change.deltaMinor, hidden: hidden))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                Button("查看账单") {
-                    openBills(
-                        context: .comparison(category: change.category,
-                                             current: change.currentBillsQuery,
-                                             previous: change.previousBillsQuery),
-                        focusKey: "review.source.bills.\(change.id)"
-                    )
+        let range = amountRangeText(change, hidden: hidden)
+        let counts = L10n.localized("本期 \(change.currentCount) 笔 · 上期 \(change.previousCount) 笔")
+        let delta = AmountPrivacy.delta(change.deltaMinor, hidden: hidden)
+        return Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .top, spacing: 10) {
+                        CategoryIcon(category: change.category, size: 38)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(change.category.displayName)
+                                .font(.body.weight(.medium))
+                            ReviewAmountSentence(range, font: .caption)
+                                .foregroundStyle(.secondary)
+                            Text(counts).font(.caption2).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    ReviewAmountSentence(delta, font: .subheadline, weight: .semibold)
+                    sourceBillsButton(change)
                 }
-                .font(.caption.weight(.semibold))
-                .frame(minHeight: 32)
-                .accessibilityIdentifier("review.source.bills.\(change.id)")
-                .accessibilityFocused($focusedControl, equals: "review.source.bills.\(change.id)")
+            } else {
+                HStack(alignment: .top, spacing: 10) {
+                    CategoryIcon(category: change.category, size: 38)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(change.category.displayName)
+                            .font(.body.weight(.medium))
+                        ReviewAmountSentence(range, font: .caption)
+                            .foregroundStyle(.secondary)
+                        Text(counts).font(.caption2).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 6)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        ReviewAmountSentence(delta, font: .subheadline, weight: .semibold)
+                        sourceBillsButton(change)
+                    }
+                }
             }
         }
         .padding(.vertical, 9)
         .accessibilityElement(children: .contain)
+    }
+
+    private func sourceBillsButton(_ change: FinancialReviewCategoryChange) -> some View {
+        Button("查看账单") {
+            openBills(
+                context: .comparison(category: change.category,
+                                     current: change.currentBillsQuery,
+                                     previous: change.previousBillsQuery),
+                focusKey: "review.source.bills.\(change.id)"
+            )
+        }
+        .font(.caption.weight(.semibold))
+        .frame(minHeight: 32)
+        .accessibilityIdentifier("review.source.bills.\(change.id)")
+        .accessibilityFocused($focusedControl, equals: "review.source.bills.\(change.id)")
     }
 
     // MARK: - Streak
@@ -828,9 +915,8 @@ struct FinancialReviewView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("review.streak.headline")
                 if let first, let last {
-                    Text(streakRangeText(analysis: analysis, first: first, last: last, hidden: hidden))
-                        .font(.subheadline)
-                        .fixedSize(horizontal: false, vertical: true)
+                    let range = streakRangeText(analysis: analysis, first: first, last: last, hidden: hidden)
+                    ReviewAmountSentence(range)
                 }
                 Text(L10n.localized("\(analysis.consecutiveMonthCount) 个完整月 · \(analysis.changeCount) 次环比变化"))
                     .font(.caption)
@@ -901,25 +987,47 @@ struct FinancialReviewView: View {
                 focusKey: focusKey
             )
         } label: {
-            HStack(spacing: 10) {
-                Text(DateDisplay.monthTitle(month.month))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(AmountPrivacy.currency(month.amountMinor, hidden: hidden))
-                    .font(.subheadline.weight(.semibold))
-                    .monospacedDigit()
-                Spacer(minLength: 4)
-                Text(L10n.localized("\(month.count) 笔"))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Text("查看账单")
-                    .font(.caption.weight(.semibold))
-                Image(systemName: "chevron.right")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(DateDisplay.monthTitle(month.month))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    ReviewAmountText(AmountPrivacy.currency(month.amountMinor, hidden: hidden),
+                                     font: .subheadline, weight: .semibold)
+                    HStack(spacing: 6) {
+                        Text(L10n.localized("\(month.count) 笔"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 4)
+                        Text("查看账单")
+                            .font(.caption.weight(.semibold))
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            } else {
+                HStack(spacing: 10) {
+                    Text(DateDisplay.monthTitle(month.month))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    ReviewAmountText(AmountPrivacy.currency(month.amountMinor, hidden: hidden),
+                                     font: .subheadline, weight: .semibold)
+                    Spacer(minLength: 4)
+                    Text(L10n.localized("\(month.count) 笔"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text("查看账单")
+                        .font(.caption.weight(.semibold))
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(

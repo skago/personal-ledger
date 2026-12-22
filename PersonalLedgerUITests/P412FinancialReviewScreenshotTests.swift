@@ -202,14 +202,14 @@ final class P412FinancialReviewScreenshotTests: XCTestCase {
 
         app = launch(scenario: "unconverted")
         openFromStats(app)
-        XCTAssertTrue(app.staticTexts["本月未换算账单"].waitForExistence(timeout: 10))
-        scrollToHittable(app.staticTexts["本月未换算账单"], app: app)
+        XCTAssertTrue(app.staticTexts["未换算账单"].waitForExistence(timeout: 10))
+        scrollToHittable(app.staticTexts["未换算账单"], app: app)
         shot("p412-13-partial-unconverted")
         app.terminate()
 
         app = launch(scenario: "unconvertedOnly")
         openFromStats(app)
-        XCTAssertTrue(app.staticTexts["本月账单均未完成货币换算"].waitForExistence(timeout: 15))
+        XCTAssertTrue(app.staticTexts["账单均未完成货币换算"].waitForExistence(timeout: 15))
         shot("p412-14-all-unconverted")
         app.terminate()
 

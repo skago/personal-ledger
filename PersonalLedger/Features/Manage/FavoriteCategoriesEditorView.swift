@@ -240,7 +240,7 @@ struct FavoriteCategoriesEditorView: View {
                 )
             }
             app.dataDidChange()
-            app.showToast("已更新常用分类")
+            app.showSuccessToast("已更新常用分类", once: .updatedFavorites)
             dismiss()
         } catch {
             saveError = error.localizedDescription

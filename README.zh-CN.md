@@ -77,7 +77,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## 测试
 
-2026-12-22 的模拟器基准：**255 个单元测试 + 86 个 UI 测试方法**全部通过（主回归与分条件矩阵 / 设备批次合并统计；见 [P4.1.3 测试报告](docs/product/P4.1.3-TEST-REPORT.md)）。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。P4.0 / P4.0.1 仅文档 + HTML 原型，未重跑这些测试。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布准备](docs/product/P7-RELEASE-READINESS.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
+2026-12-23 审核修复后的模拟器基准：**263 个单元测试 + 88 个 UI 测试方法**全部通过（主回归与焦点 / 矩阵 / 设备批次合并统计；见 [P4.1.3 测试报告](docs/product/P4.1.3-TEST-REPORT.md) 与 [审核修复报告](docs/product/P4.1.3-REVIEW-FIX.md)）。UI 测试用 `-uiTesting` 的独立临时数据库与测试偏好，不碰真实账本；自动备份和应用锁偏好使用独立 suite。P4.0 / P4.0.1 仅文档 + HTML 原型，未重跑这些测试。当前测试基线、真机待办与已知差异见[开发 / 测试公共规范](docs/development-testing-conventions.zh-CN.md)和[发布准备](docs/product/P7-RELEASE-READINESS.md)。`PrivacyManifestTests` 会检查 App bundle 内的隐私清单。
 
 ```bash
 # 单元测试（iPhone 17，iOS 26.2）

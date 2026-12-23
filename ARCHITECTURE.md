@@ -86,7 +86,7 @@ PersonalLedgerApp
 1. The Repository writes to the database (GRDB `manager.write` completes the related writes in one transaction).
 2. The caller calls `app.dataDidChange()`.
 3. `AppModel` re-reads settings/language/currency; each screen's `.task(id:)` reloads the current query.
-4. Use `app.showToast("…")` for toasts (it applies `L10n.localized` automatically).
+4. Use `app.showToast("…")` for repeatable feedback (errors, warnings, clipboard confirmations; it applies `L10n.localized` automatically). Use `app.showSuccessToast("…", once: .someAction)` for successful mutations: each action type shows only its first confirmation. Keys are persisted in device-local UserDefaults (`ledger.toast.once.v1`), never in ledger backups, and do not depend on localized text.
 
 Do not split a write transaction across multiple `manager.write` calls; operations that need atomicity (save + tag, restore, base-currency switching) must happen in one write transaction.
 
@@ -140,10 +140,10 @@ Migrations are registered in `Data/Migrations.swift`; the order (must be append-
 ### 4.2 Dates / Categories / Search
 
 - Dates are `DateOnly` `YYYY-MM-DD` strings; weeks start on Monday; see `Domain/TimeRangeSelection.swift` and `Domain/DateOnly.swift` for time ranges/parsing.
-- A transaction must be attached to a **selectable leaf category**; `CategoryRepository` validates the parent-child relationship and disabled state. The system's “Uncategorized” (“待分类”) is not a selectable bookkeeping leaf category; compatibility for template/legacy category data must be preserved.
+- A transaction must be attached to a **selectable leaf category**; `CategoryRepository` validates the parent-child relationship and disabled state. The system's “Uncategorized” (“待分类”) is not offered in the selectable category grid, but `TransactionRepository.save` normalizes a missing `categoryId` to the system category matching the transaction type instead of rejecting the save. Compatibility for template/legacy category data must be preserved.
 - The search criteria `SearchFilter` is a Hashable value with immutable semantics (dates, type, categories, tags, amounts, sorting). Amount lower/upper bounds are inclusive; conditions within a dimension use OR, and conditions across dimensions use AND. Search summaries and sorting by amount use the **base amount**; unconverted transactions do not participate in amount filtering.
 - Ledger and chart time ranges are limited to year/quarter/month/week/custom; search keeps the wider V1.1 range. Do not mix `HomeTimeRangePreference` with search ranges.
-- Analytics category statistics are a secondary sheet opened from the always-visible direct pie-chart button at top right (not a More menu); the main analytics scroll holds only the summary, trend and details. The sheet always shows a chart with a Bar / Pie switch: drag the pie to select, or tap a bar row to open its transactions directly. Category drill-down dismisses the sheet and pushes Search, preserving range/bucket/sort/category state. `TimeRangeBar` lays out quick spans with `ViewThatFits`: visible chips use `timeRange.quick.<kind>` and the overflow menu keeps the same identifiers for hidden kinds.
+- Analytics category statistics are a secondary sheet opened from the always-visible direct pie-chart button at top right (not a More menu); the main analytics scroll holds only the summary, trend and details. The sheet always shows a chart with a Bar / Pie switch: drag the pie to select, or tap a bar row to open its transactions directly. Category drill-down dismisses the sheet and pushes Search, preserving range/bucket/sort/category state. `TimeRangeBar` lays out quick spans with `ViewThatFits`: visible chips use `timeRange.quick.<kind>` and the overflow menu keeps the same identifiers for hidden kinds. The scrollable trend must keep tap-to-select and horizontal scrolling working together: use `.chartGesture` (not a `chartOverlay` hit-testing layer) and reset its `chartScrollPosition` when range/granularity changes.
 
 ## 5. Where the Main Features Live
 

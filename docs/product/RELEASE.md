@@ -9,7 +9,7 @@
 
 | 阶段 | 状态 |
 | --- | --- |
-| 本地模拟器 / 开发自用 | **GO（工程侧）** —— 255 单元 + 86 个 UI 测试方法，P4.1.3 主回归 + 矩阵 / 设备条件批次通过 |
+| 本地模拟器 / 开发自用 | **GO（工程侧）** —— 审核修复后 263 单元 + 88 个 UI 测试方法，P4.1.3 主回归 + 焦点 / 矩阵 / 设备条件批次通过 |
 | 负责人真机自用 | **CONDITIONAL** —— 需要 Team / 签名；无真机证据，未动真实账本 |
 | TestFlight 内测 | **NO-GO** —— 无签名 Archive / ASC / 上传 |
 | App Store Connect 上传 | **NO-GO** —— 无 ASC 记录、协议、隐私问卷、年龄分级或出口合规答复 |
@@ -20,7 +20,7 @@
 
 - 版本 `1.8.8 (21)`、schema v7、bundle ID、iOS 17 目标、权限文案、StoreKit 商品 ID、依赖版本、签名设置均未变。
 - `P4.1.3` 已完成：A1 分页失败状态机 / 手动重试 / 旧期间隔离；A2 可注入 clock + 系统日期通知 + 历史月不重置；A3 大金额 / 长标题 / 小屏 / AXL/XXXL 响应式（3/2/1 列、金额 token 不拆行、相关账单行重排）；B 文案 / 帮助 / 导航回归；C 3 语言 × 3 字号 × 2 主题矩阵、3 设备、故障注入、数据变化与 1k/10k/50k 性能。
-- 单元 **255 / 255 通过**；UI **85 个测试方法**分主回归和条件批次通过（原 60 + P4.1.2 14 + P4.1.3 11）。测试报告：[P4.1.3-TEST-REPORT.md](P4.1.3-TEST-REPORT.md)，质量报告：[P4.1.3-QUALITY-REPORT.md](P4.1.3-QUALITY-REPORT.md)，性能：[P4.1.3-PERFORMANCE-REPORT.md](P4.1.3-PERFORMANCE-REPORT.md)。
+- 单元 **263 / 263 通过**；UI **88 个测试方法**分主回归和条件批次通过（原 60 + P4.1.2 14 + P4.1.3 14；审核修复后重跑）。测试报告：[P4.1.3-TEST-REPORT.md](P4.1.3-TEST-REPORT.md)，质量报告：[P4.1.3-QUALITY-REPORT.md](P4.1.3-QUALITY-REPORT.md)，性能：[P4.1.3-PERFORMANCE-REPORT.md](P4.1.3-PERFORMANCE-REPORT.md)。
 - 本轮修复一项真实隐私清单漏报：`SafetyBackupStore` 的 `creationDateKey` / `contentModificationDateKey` 需要在 `PrivacyInfo.xcprivacy` 声明 `NSPrivacyAccessedAPICategoryFileTimestamp` / `C617.1`。已补并加测试；其他声明 / “不收集数据” 结论未变。
 - 公开站点实测：`privacy/`、`support/` 与 zh-Hans 返回 200 但仍是 **1.8.5 (Build 18)**；**zh-Hant 隐私 / 支持 URL 404**（本地有文件但没 push / 没重新部署 GitHub Pages）。见 P7-01。
 - `DEVELOPMENT_TEAM` 为空、`CODE_SIGN_STYLE=Automatic`、无 entitlements 文件；没有签名 Archive，没有上传，没有 TestFlight，没有 ASC 登录，没有 App Store 条目（iTunes lookup 2026-12-22 返回 0）。

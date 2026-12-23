@@ -78,7 +78,7 @@ xcodebuild build -project PersonalLedger.xcodeproj -scheme PersonalLedger \
 
 ## Tests
 
-The 2026-12-22 simulator baseline is **255 unit tests + 86 UI test methods**, all passing across the main run and separately conditioned matrix / device runs (see the [P4.1.3 test report](docs/product/P4.1.3-TEST-REPORT.md)). UI tests use an isolated temporary database and test preferences via `-uiTesting` and do not touch a real ledger; automatic-backup and App Lock preferences also use a separate suite. P4.0 / P4.0.1 are documentation + HTML prototype only and did not re-run these tests. See the [development/testing conventions](docs/development-testing-conventions.md) and [product release audit](docs/product/RELEASE.md) for the baseline and device work still pending. `PrivacyManifestTests` checks the privacy manifest bundled in the app.
+The 2026-12-23 post-review simulator baseline is **263 unit tests + 88 UI test methods**, all passing across the main run and the focused / matrix / device runs (see the [P4.1.3 test report](docs/product/P4.1.3-TEST-REPORT.md) and [review-fix report](docs/product/P4.1.3-REVIEW-FIX.md)). UI tests use an isolated temporary database and test preferences via `-uiTesting` and do not touch a real ledger; automatic-backup and App Lock preferences also use a separate suite. P4.0 / P4.0.1 are documentation + HTML prototype only and did not re-run these tests. See the [development/testing conventions](docs/development-testing-conventions.md) and [product release audit](docs/product/RELEASE.md) for the baseline and device work still pending. `PrivacyManifestTests` checks the privacy manifest bundled in the app.
 
 ```bash
 # Unit tests (iPhone 17, iOS 26.2)

@@ -87,9 +87,23 @@ struct TransactionRepository {
             guard let date = DateOnly(string: draft.transactionDate) else {
                 throw LedgerError.validation("请选择有效的账单日期。")
             }
-            guard let categoryId = draft.categoryId,
-                  let category = try CategoryRecord.fetchOne(db, key: categoryId) else {
-                throw LedgerError.validation("请选择分类。")
+            let category: CategoryRecord
+            if let categoryId = draft.categoryId {
+                guard let existingCategory = try CategoryRecord.fetchOne(db, key: categoryId) else {
+                    throw LedgerError.validation("选择的分类已不存在，请重新选择。")
+                }
+                category = existingCategory
+            } else {
+                // A transaction without a selected category is recorded into
+                // the matching system 「待分类」 instead of being rejected.
+                let fallbackId = draft.type == .income
+                    ? SeedData.systemIncomeCategoryId
+                    : SeedData.systemExpenseCategoryId
+                guard let fallback = try CategoryRecord.fetchOne(db, key: fallbackId),
+                      fallback.isSystem, fallback.type == draft.type else {
+                    throw LedgerError.validation("系统「待分类」不可用，请到分类管理中检查。")
+                }
+                category = fallback
             }
             guard category.type == draft.type else {
                 throw LedgerError.validation("分类与收支类型不匹配，请重新选择。")

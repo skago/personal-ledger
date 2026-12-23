@@ -1665,5 +1665,8 @@
   "月度回顾按本机已保存的基准货币快照汇总，已换算的收入与支出进入合计；没有汇率的未换算账单单列，不计入合计。完整自然月才会与上个月比较，当前月只显示截至今天的累计。持续变化要求该分类连续四个完整自然月都有账单且逐月严格上升或下降，缺月不会补零。相关账单只列出与报告相同的已换算支出，并与报告使用同一期间。": "The monthly review summarizes the ledger with the saved base-currency snapshot: converted income and spending are included, while bills without an exchange rate are unconverted, listed separately and excluded from totals. Only a complete calendar month is compared with the previous month; the current month shows the running totals through today. A sustained change requires the category to have bills in four consecutive complete calendar months and to rise or fall strictly each month; a missing month is never filled with zero. Related bills list only the same converted spending and use the same period as the report.",
   "加载更多失败": "Could not load more",
   "已加载的账单已保留。请重试加载下一页。": "The bills already loaded are kept. Try loading the next page again.",
-  "重试加载": "Try again"
+  "重试加载": "Try again",
+  "未选择时自动记入「待分类」": "If none is selected, it is recorded as “Uncategorized”.",
+  "选择分类；未选择时自动记入「待分类」": "Choose a category; if none is selected, it is recorded as “Uncategorized”.",
+  "输入金额即可保存；未选择分类会自动记入「待分类」": "Enter an amount to save. Without a category, it is recorded as “Uncategorized”."
 }

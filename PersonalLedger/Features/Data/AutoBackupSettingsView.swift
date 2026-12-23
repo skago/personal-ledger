@@ -95,7 +95,11 @@ struct AutoBackupSettingsView: View {
                 Button {
                     Task {
                         let success = await controller.backupNow(reason: .manual)
-                        app.showToast(success ? "自动备份已完成" : "自动备份失败")
+                        if success {
+                            app.showSuccessToast("自动备份已完成", once: .autoBackupCompleted)
+                        } else {
+                            app.showToast("自动备份失败", style: .failure)
+                        }
                     }
                 } label: {
                     Label(controller.isEnabled ? "立即备份" : "请先启用自动备份", systemImage: "arrow.clockwise")

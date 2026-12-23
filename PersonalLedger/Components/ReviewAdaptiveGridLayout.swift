@@ -149,24 +149,55 @@ struct ReviewAmountSentence: View {
     let text: String
     var font: Font = .subheadline
     var weight: Font.Weight = .regular
-    private let tokens: [AmountSentenceToken]
+    private let tokens: [ReviewAmountSentenceToken]
 
     init(_ text: String, font: Font = .subheadline, weight: Font.Weight = .regular) {
         self.text = text
         self.font = font
         self.weight = weight
-        var result: [AmountSentenceToken] = []
+        self.tokens = Self.tokens(for: text)
+    }
+
+    /// Tokenization is internal so the P4.1.3 regression tests can verify that
+    /// amounts stay atomic and that the whitespace after an amount is a
+    /// removable-only-at-line-start token. `text` (and therefore the
+    /// accessibility label) is never modified.
+    static func tokens(for text: String) -> [ReviewAmountSentenceToken] {
+        var result: [ReviewAmountSentenceToken] = []
         let nsText = text as NSString
         let range = NSRange(location: 0, length: nsText.length)
         let matches = AmountTokenRegex.regex.matches(in: text, range: range)
         var cursor = 0
+
+        func appendText(_ textRange: NSRange) {
+            guard textRange.length > 0 else { return }
+            let piece = nsText.substring(with: textRange)
+            let leading = piece.prefix { $0.isWhitespace }
+            if !leading.isEmpty {
+                result.append(ReviewAmountSentenceToken(
+                    id: result.count, text: String(leading), isAmount: false,
+                    isCollapsibleSpace: true
+                ))
+                let rest = piece.dropFirst(leading.count)
+                if !rest.isEmpty {
+                    result.append(ReviewAmountSentenceToken(
+                        id: result.count, text: String(rest), isAmount: false,
+                        isCollapsibleSpace: false
+                    ))
+                }
+            } else {
+                result.append(ReviewAmountSentenceToken(
+                    id: result.count, text: piece, isAmount: false,
+                    isCollapsibleSpace: false
+                ))
+            }
+        }
+
         for match in matches {
             if match.range.location < cursor { continue }
             if match.range.location > cursor {
-                result.append(AmountSentenceToken(id: result.count,
-                    text: nsText.substring(with: NSRange(location: cursor,
-                                                         length: match.range.location - cursor)),
-                    isAmount: false))
+                appendText(NSRange(location: cursor,
+                                   length: match.range.location - cursor))
             }
             // Keep Chinese sentence punctuation attached to the amount token so
             // a bare `。` can never be orphaned on the next line at AXXXL.
@@ -176,20 +207,23 @@ struct ReviewAmountSentence: View {
                 guard "。，；：".contains(next) else { break }
                 end += 1
             }
-            result.append(AmountSentenceToken(id: result.count,
+            result.append(ReviewAmountSentenceToken(
+                id: result.count,
                 text: nsText.substring(with: NSRange(location: match.range.location,
                                                      length: end - match.range.location)),
-                isAmount: true))
+                isAmount: true,
+                isCollapsibleSpace: false
+            ))
             cursor = end
         }
         if cursor < nsText.length {
-            result.append(AmountSentenceToken(id: result.count,
-                text: nsText.substring(from: cursor), isAmount: false))
+            appendText(NSRange(location: cursor, length: nsText.length - cursor))
         }
         if result.isEmpty {
-            result = [AmountSentenceToken(id: 0, text: text, isAmount: false)]
+            result = [ReviewAmountSentenceToken(id: 0, text: text, isAmount: false,
+                                                isCollapsibleSpace: false)]
         }
-        tokens = result
+        return result
     }
 
     var body: some View {
@@ -207,6 +241,8 @@ struct ReviewAmountSentence: View {
                         .font(font)
                         .fontWeight(weight)
                         .fixedSize(horizontal: false, vertical: true)
+                        .layoutValue(key: ReviewCollapsibleSpaceKey.self,
+                                     value: token.isCollapsibleSpace)
                 }
             }
         }
@@ -215,10 +251,11 @@ struct ReviewAmountSentence: View {
     }
 }
 
-private struct AmountSentenceToken: Identifiable {
+struct ReviewAmountSentenceToken: Identifiable, Equatable {
     let id: Int
     let text: String
     let isAmount: Bool
+    let isCollapsibleSpace: Bool
 }
 
 private enum AmountTokenRegex {
@@ -231,9 +268,13 @@ private enum AmountTokenRegex {
     }()
 }
 
+private struct ReviewCollapsibleSpaceKey: LayoutValueKey {
+    static let defaultValue = false
+}
+
 /// Standard wrapping flow in which a subview that is wider than the column is
 /// proposed the full width (so its own Text / minimumScaleFactor logic applies).
-private struct ReviewTokenFlowLayout: Layout {
+struct ReviewTokenFlowLayout: Layout {
     var spacing: CGFloat
     var rowSpacing: CGFloat
 
@@ -269,6 +310,11 @@ private struct ReviewTokenFlowLayout: Layout {
         }
     }
 
+    static func shouldCollapseLeadingSpace(isCollapsibleSpace: Bool,
+                                           lineHasItems: Bool) -> Bool {
+        isCollapsibleSpace && !lineHasItems
+    }
+
     private func plan(maxWidth: CGFloat, subviews: Subviews) -> Plan {
         var placements: [Placement] = []
         var x: CGFloat = 0
@@ -279,7 +325,14 @@ private struct ReviewTokenFlowLayout: Layout {
 
         for index in subviews.indices {
             let subview = subviews[index]
+            let isCollapsibleSpace = subview[ReviewCollapsibleSpaceKey.self]
             let natural = subview.sizeThatFits(.unspecified)
+
+            // The whitespace after an amount belongs only between inline
+            // runs. At a wrapped line start it would be visible indentation,
+            // so drop it; inside a line it still separates words normally.
+            if Self.shouldCollapseLeadingSpace(isCollapsibleSpace: isCollapsibleSpace,
+                                              lineHasItems: lineHasItems) { continue }
 
             // A run that is wider than the whole column cannot share a line.
             // Give it the full width so text can wrap internally and an amount
@@ -310,6 +363,8 @@ private struct ReviewTokenFlowLayout: Layout {
                 lineHeight = 0
                 lineHasItems = false
             }
+            if Self.shouldCollapseLeadingSpace(isCollapsibleSpace: isCollapsibleSpace,
+                                              lineHasItems: lineHasItems) { continue }
 
             let measured = subview.sizeThatFits(
                 ProposedViewSize(width: natural.width, height: nil)

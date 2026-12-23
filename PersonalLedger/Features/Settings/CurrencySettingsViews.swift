@@ -153,7 +153,7 @@ struct CurrencySettingsView: View {
         do {
             rates = try app.exchangeRates.fetchAll(baseCurrency: baseCurrency)
         } catch {
-            app.showToast("读取汇率失败：\(error.localizedDescription)")
+            app.showToast("读取汇率失败：\(error.localizedDescription)", style: .failure)
         }
     }
 }

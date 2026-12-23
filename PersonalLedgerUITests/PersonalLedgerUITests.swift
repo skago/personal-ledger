@@ -214,7 +214,7 @@ final class PersonalLedgerUITests: XCTestCase {
         openEntry(app)
         let categorySelector = app.buttons["quickEntry.category"]
         XCTAssertTrue(categorySelector.waitForExistence(timeout: 10))
-        XCTAssertEqual(categorySelector.label, "选择分类")
+        XCTAssertEqual(categorySelector.label, "选择分类；未选择时自动记入「待分类」")
         attach("04a-entry-workspace")
         openCategoryPicker(app)
         XCTAssertTrue(app.buttons["quickEntry.category.cat-expense-dining"].waitForExistence(timeout: 10))
@@ -975,10 +975,26 @@ final class PersonalLedgerUITests: XCTestCase {
         let showAll = app.buttons["analytics.trend.showAll"]
         XCTAssertTrue(showAll.waitForExistence(timeout: 5))
         XCTAssertEqual(showAll.label, "查看全部")
+        scrollToHittable(chart, app: app)
+        let firstVisibleRange = chart.value as? String
+        XCTAssertTrue(firstVisibleRange?.hasPrefix("1–7 / ") == true,
+                      "the default trend window shows the first seven buckets: \(firstVisibleRange ?? "nil")")
+        chart.swipeLeft()
+        let scrolledVisibleRange = chart.value as? String
+        XCTAssertNotEqual(scrolledVisibleRange, firstVisibleRange,
+                          "a horizontal swipe must move the chart's visible bucket window")
+        chart.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.descendants(matching: .any)["analytics.trend.selection"]
+            .waitForExistence(timeout: 5),
+                      "tap-to-select must still work at the scrolled position")
+        app.buttons["analytics.trend.clearSelection"].tap()
+        chart.swipeRight()
+        XCTAssertNotEqual(chart.value as? String, scrolledVisibleRange)
         scrollToHittable(showAll, app: app)
         showAll.tap()
         waitForLabel(showAll, "收起全部")
         XCTAssertTrue(chart.exists)
+        XCTAssertTrue((chart.value as? String)?.hasPrefix("1–") == true)
         chart.swipeLeft()
         chart.swipeRight()
         XCTAssertTrue(chart.exists)
@@ -1884,5 +1900,92 @@ extension PersonalLedgerUITests {
         XCTAssertFalse(app.buttons["pro.purchase"].exists)
         XCTAssertFalse(app.buttons["pro.restore"].exists)
         XCTAssertFalse(app.buttons["购买 Pro"].exists)
+    }
+}
+
+extension PersonalLedgerUITests {
+    func testQuickEntryWithoutCategoryRecordsIntoSystemUncategorized() {
+        let app = launch(seedDemo: false)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+        openEntry(app)
+
+        let categorySelector = app.buttons["quickEntry.category"]
+        XCTAssertTrue(categorySelector.waitForExistence(timeout: 10))
+        XCTAssertEqual(categorySelector.label, "选择分类；未选择时自动记入「待分类」")
+
+        tapAmount("18.50", app: app)
+        app.buttons["quickEntry.key.done"].tap()
+
+        XCTAssertTrue(app.staticTexts["共 1 笔"].waitForExistence(timeout: 10))
+        let row = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
+                        "transaction.row.", "待分类", "18.50")
+        ).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10),
+                      "an amount saved without a category must appear under the system Uncategorized category")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["账单详情"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["待分类"].waitForExistence(timeout: 5))
+    }
+
+    func testSuccessConfirmationsOnlyShowOnFirstCompletion() {
+        let app = launch(seedDemo: false)
+        XCTAssertTrue(app.buttons["home.monthPicker"].waitForExistence(timeout: 20))
+
+        // First save: the restyled confirmation is visible.
+        openEntry(app)
+        chooseBreakfast(app)
+        tapAmount("11", app: app)
+        app.buttons["quickEntry.key.done"].tap()
+        XCTAssertTrue(app.staticTexts["共 1 笔"].waitForExistence(timeout: 10))
+        let toast = app.staticTexts["root.toast"]
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertTrue(toast.label.contains("已记录"))
+        attach("rendered-toast-style")
+        XCTAssertTrue(toast.waitForNonExistence(timeout: 8))
+
+        // Second save of the same action type: no toast.
+        openEntry(app)
+        chooseBreakfast(app)
+        tapAmount("12", app: app)
+        app.buttons["quickEntry.key.done"].tap()
+        XCTAssertTrue(app.staticTexts["共 2 笔"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertFalse(toast.exists, "a later successful save must stay silent")
+
+        // First delete: toast again, because save and delete are separate keyed actions.
+        let twelveRow = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+                        "transaction.row.", "12.00")
+        ).firstMatch
+        XCTAssertTrue(twelveRow.waitForExistence(timeout: 5))
+        twelveRow.tap()
+        XCTAssertTrue(app.navigationBars["账单详情"].waitForExistence(timeout: 10))
+        let delete = app.buttons["detail.delete"]
+        scrollToHittable(delete, app: app)
+        delete.tap()
+        XCTAssertTrue(app.alerts["删除这笔账单？"].waitForExistence(timeout: 5))
+        app.alerts.buttons["删除"].tap()
+        XCTAssertTrue(app.staticTexts["共 1 笔"].waitForExistence(timeout: 10))
+        XCTAssertTrue(toast.waitForExistence(timeout: 5))
+        XCTAssertEqual(toast.label, "已删除账单")
+        XCTAssertTrue(toast.waitForNonExistence(timeout: 8))
+
+        // Second delete: silent.
+        let elevenRow = app.descendants(matching: .any).matching(
+            NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@",
+                        "transaction.row.", "11.00")
+        ).firstMatch
+        XCTAssertTrue(elevenRow.waitForExistence(timeout: 5))
+        elevenRow.tap()
+        XCTAssertTrue(app.navigationBars["账单详情"].waitForExistence(timeout: 10))
+        let deleteAgain = app.buttons["detail.delete"]
+        scrollToHittable(deleteAgain, app: app)
+        deleteAgain.tap()
+        XCTAssertTrue(app.alerts["删除这笔账单？"].waitForExistence(timeout: 5))
+        app.alerts.buttons["删除"].tap()
+        XCTAssertTrue(app.staticTexts["共 0 笔"].waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertFalse(toast.exists, "a later successful delete must stay silent")
     }
 }

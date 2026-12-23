@@ -1,6 +1,47 @@
 import Foundation
 import Observation
 
+/// Visual tone of the transient bottom confirmation. The view maps this to a
+/// symbol and tint; the model only records intent.
+enum ToastStyle: Equatable {
+    case success
+    case info
+    case warning
+    case failure
+}
+
+/// Stable keys for success confirmations that should only be shown once.
+///
+/// These are deliberately separate from error, warning and clipboard feedback,
+/// which must remain visible every time. Persisting the key by action type
+/// (rather than by localized message) keeps the behaviour stable across
+/// languages and dynamic amounts such as “已记录 25.50”.
+enum ToastOnceKey: String, CaseIterable {
+    case savedTransaction
+    case updatedTransaction
+    case deletedTransaction
+    case createdCategory
+    case updatedCategory
+    case deletedCategory
+    case enabledCategory
+    case disabledCategory
+    case createdTag
+    case updatedTag
+    case deletedTag
+    case updatedFavorites
+    case enabledAppLock
+    case disabledAppLock
+    case resetDisplayPreferences
+    case exportedFullBackup
+    case exportedScopedBackup
+    case exportedCSV
+    case exportedSafetyCopy
+    case restoredBackup
+    case mergedBackup
+    case deletedSafetyCopy
+    case autoBackupCompleted
+}
+
 @MainActor
 @Observable
 final class AppModel {
@@ -33,6 +74,7 @@ final class AppModel {
     private(set) var appSettings: AppSettingsRecord
     var bootError: String?
     var toastMessage: String?
+    var toastStyle: ToastStyle = .info
     var toastToken = UUID()
     /// Set after a successful entry save so 明细 can explain when its current
     /// filter/range intentionally hides the new bill. Never changes filters.
@@ -40,6 +82,12 @@ final class AppModel {
     /// Incremented only by explicit display-preference reset. Tells 明细 to
     /// reload its otherwise-independent grouping/range presentation state.
     private(set) var preferencesResetVersion = 0
+
+    /// One-time toast bookkeeping is device-local UI state, like the time
+    /// range preference. It is intentionally absent from backups.
+    @ObservationIgnored private static let toastOnceStorageKey = "ledger.toast.once.v1"
+    @ObservationIgnored private let preferencesDefaults: UserDefaults
+    @ObservationIgnored private var shownToastKeys: Set<String>
 
     init(manager: DatabaseManager, preferencesDefaults: UserDefaults = .standard,
          autoBackupLocalDirectory: URL? = nil,
@@ -50,6 +98,8 @@ final class AppModel {
         self.manager = manager
         self.uiTestImportReviewTable = uiTestImportReviewTable
         self.reviewClock = reviewClock
+        self.preferencesDefaults = preferencesDefaults
+        self.shownToastKeys = Set(preferencesDefaults.stringArray(forKey: Self.toastOnceStorageKey) ?? [])
 #if DEBUG
         FinancialReviewTimingRecorder.handleLaunchArguments()
 #endif
@@ -143,9 +193,21 @@ final class AppModel {
         dataDidChange()
     }
 
-    func showToast(_ message: String) {
+    /// Shows a transient message. Errors, warnings, filter explanations and
+    /// clipboard confirmations use this entry point so they stay repeatable.
+    func showToast(_ message: String, style: ToastStyle = .info) {
         toastMessage = L10n.localized(message)
+        toastStyle = style
         toastToken = UUID()
+    }
+
+    /// Shows a success confirmation only the first time this action type
+    /// completes on this device. Later successes still update the ledger and
+    /// all visible state, just without a toast.
+    func showSuccessToast(_ message: String, once key: ToastOnceKey) {
+        guard shownToastKeys.insert(key.rawValue).inserted else { return }
+        preferencesDefaults.set(shownToastKeys.sorted(), forKey: Self.toastOnceStorageKey)
+        showToast(message, style: .success)
     }
 
     enum LaunchMode {

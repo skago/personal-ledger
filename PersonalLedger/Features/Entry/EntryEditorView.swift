@@ -325,7 +325,7 @@ struct EntryEditorView: View {
     }
 
     private var amountHint: String {
-        if amountText.isEmpty { return "输入金额后选择分类，两项完成后即可保存" }
+        if amountText.isEmpty { return "输入金额即可保存；未选择分类会自动记入「待分类」" }
         return "金额将精确保存到分"
     }
 
@@ -359,11 +359,16 @@ struct EntryEditorView: View {
                     }
                 }
             }
-            if let message = categoryValidationMessage(showEmpty: attemptedSave) {
+            if let message = categoryValidationMessage() {
                 Label(L10n.localized(message), systemImage: "exclamationmark.circle")
                     .font(.caption)
                     .foregroundStyle(.red)
                     .accessibilityIdentifier("entry.categoryError")
+            } else if draft.categoryId == nil {
+                Text("未选择时自动记入「待分类」")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("entry.categoryFallbackHint")
             }
         }
     }
@@ -584,7 +589,7 @@ struct EntryEditorView: View {
                 draft.categoryId = nil
             }
         } catch {
-            app.showToast("刷新选项失败：\(error.localizedDescription)")
+            app.showToast("刷新选项失败：\(error.localizedDescription)", style: .failure)
         }
     }
 
@@ -649,9 +654,11 @@ struct EntryEditorView: View {
         return nil
     }
 
-    private func categoryValidationMessage(showEmpty: Bool) -> String? {
+    private func categoryValidationMessage() -> String? {
         guard let id = draft.categoryId, let category = categories.first(where: { $0.id == id }) else {
-            return showEmpty ? "请选择分类。" : nil
+            // No selection is valid: save() lets the repository use the
+            // matching system 「待分类」.
+            return nil
         }
         if category.type != draft.type {
             return "分类与收支类型不匹配，请重新选择。"
@@ -684,7 +691,7 @@ struct EntryEditorView: View {
             saveErrorMessage = message
             return
         }
-        if let message = categoryValidationMessage(showEmpty: true) {
+        if let message = categoryValidationMessage() {
             saveErrorMessage = message
             return
         }
@@ -729,7 +736,7 @@ struct EntryEditorView: View {
                                                        currency: activeCurrency, rateText: rate)
                 }
                 app.dataDidChange()
-                app.showToast("已更新账单")
+                app.showSuccessToast("已更新账单", once: .updatedTransaction)
                 dismiss()
             } else {
                 try app.transactions.save(draft: normalized)
@@ -738,7 +745,7 @@ struct EntryEditorView: View {
                                                        currency: activeCurrency, rateText: rate)
                 }
                 app.dataDidChange()
-                app.showToast("已保存账单")
+                app.showSuccessToast("已保存账单", once: .savedTransaction)
                 router.completeNewEntry()
             }
         } catch {

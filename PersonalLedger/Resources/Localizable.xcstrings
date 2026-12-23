@@ -26702,6 +26702,54 @@
           }
         }
       }
+    },
+    "未选择时自动记入「待分类」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If none is selected, it is recorded as “Uncategorized”."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未選擇時自動記入「待分類」"
+          }
+        }
+      }
+    },
+    "选择分类；未选择时自动记入「待分类」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a category; if none is selected, it is recorded as “Uncategorized”."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選擇分類；未選擇時自動記入「待分類」"
+          }
+        }
+      }
+    },
+    "输入金额即可保存；未选择分类会自动记入「待分类」": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an amount to save. Without a category, it is recorded as “Uncategorized”."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸入金額即可儲存；未選擇分類會自動記入「待分類」"
+          }
+        }
+      }
     }
   },
   "version": "1.3"

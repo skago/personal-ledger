@@ -14,8 +14,7 @@ struct FinancialReviewView: View {
     let entry: FinancialReviewEntry
     let clock: FinancialReviewClock
 
-    @State private var anchor: DateOnly
-    @State private var asOf: DateOnly
+    @State private var dateState: FinancialReviewDateState
     @State private var report: FinancialReviewReport?
     @State private var isLoading = true
     @State private var loadFailure: FinancialReviewLoadFailure?
@@ -33,8 +32,10 @@ struct FinancialReviewView: View {
         self.entry = entry
         self.clock = clock
         let today = clock.today()
-        _anchor = State(initialValue: FinancialReviewPeriod.latestCompleteMonth(asOf: today))
-        _asOf = State(initialValue: today)
+        _dateState = State(initialValue: FinancialReviewDateState(
+            anchor: FinancialReviewPeriod.latestCompleteMonth(asOf: today),
+            asOf: today
+        ))
     }
 
     private struct LoadKey: Hashable {
@@ -45,7 +46,7 @@ struct FinancialReviewView: View {
     private var loadKey: LoadKey {
         LoadKey(
             reviewKey: FinancialReviewRefreshKey(
-                anchor: anchor, asOf: asOf,
+                anchor: dateState.anchor, asOf: dateState.asOf,
                 baseCurrency: CurrencyCatalog.normalizedCode(app.appSettings.currency),
                 dataVersion: app.dataVersion
             ),
@@ -53,12 +54,7 @@ struct FinancialReviewView: View {
         )
     }
 
-    private var currentMonth: DateOnly {
-        FinancialReviewPeriod.monthStart(containing: asOf)
-    }
-
-    private var canGoNextMonth: Bool { anchor < currentMonth }
-    private var isViewingCurrentMonth: Bool { anchor == currentMonth }
+    private var canGoNextMonth: Bool { dateState.anchor < dateState.currentMonth }
 
     var body: some View {
         Group {
@@ -79,8 +75,8 @@ struct FinancialReviewView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
         .sheet(isPresented: $showMonthPicker) {
-            FinancialReviewMonthPickerSheet(current: anchor, today: asOf) { selected in
-                anchor = selected
+            FinancialReviewMonthPickerSheet(current: dateState.anchor, today: dateState.asOf) { selected in
+                dateState.anchor = selected
             }
         }
         .sheet(isPresented: $showHelp) {
@@ -95,7 +91,7 @@ struct FinancialReviewView: View {
             }
         }
         .task(id: loadKey) { await load() }
-        .onChange(of: anchor) { _, _ in
+        .onChange(of: dateState.anchor) { _, _ in
             mainEvidenceExpanded = false
             streakEvidenceExpanded = false
         }
@@ -145,14 +141,13 @@ struct FinancialReviewView: View {
     // MARK: - Load
 
     private func refreshAsOf() {
-        let today = clock.today()
-        if asOf != today { asOf = today }
+        _ = dateState.refresh(asOf: clock.today())
     }
 
     @MainActor
     private func load() async {
-        let requestedAnchor = anchor
-        let requestedAsOf = asOf
+        let requestedAnchor = dateState.anchor
+        let requestedAsOf = dateState.asOf
         let key = loadKey
         traceRequestStart = CFAbsoluteTimeGetCurrent()
         traceWaitingForContent = true
@@ -229,12 +224,12 @@ struct FinancialReviewView: View {
             HStack(spacing: 8) {
                 monthButton(systemName: "chevron.left", label: "上一个月",
                             identifier: "review.previousMonth", disabled: false) {
-                    anchor = anchor.adding(months: -1)
+                    dateState.anchor = dateState.anchor.adding(months: -1)
                 }
                 Button {
                     showMonthPicker = true
                 } label: {
-                    Text(DateDisplay.monthTitle(anchor))
+                    Text(DateDisplay.monthTitle(dateState.anchor))
                         .font(.title2.weight(.bold))
                         .monospacedDigit()
                         .lineLimit(1)
@@ -243,18 +238,18 @@ struct FinancialReviewView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L10n.localized("选择月份：\(DateDisplay.monthTitle(anchor))"))
+                .accessibilityLabel(L10n.localized("选择月份：\(DateDisplay.monthTitle(dateState.anchor))"))
                 .accessibilityIdentifier("review.monthTitle")
                 monthButton(systemName: "chevron.right", label: "下一个月",
                             identifier: "review.nextMonth", disabled: !canGoNextMonth) {
                     guard canGoNextMonth else { return }
-                    anchor = anchor.adding(months: 1)
+                    dateState.anchor = dateState.anchor.adding(months: 1)
                 }
             }
-            if !report.period.isComplete || !isViewingCurrentMonth {
+            if !report.period.isComplete || !dateState.isViewingCurrentMonth {
                 HStack(spacing: 8) {
                     if !report.period.isComplete {
-                        Text(L10n.localized("截至 \(DateDisplay.shortDay(asOf))"))
+                        Text(L10n.localized("截至 \(DateDisplay.shortDay(dateState.asOf))"))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Color.orange)
                             .padding(.horizontal, 10)
@@ -263,9 +258,9 @@ struct FinancialReviewView: View {
                             .accessibilityIdentifier("review.periodStatus")
                     }
                     Spacer(minLength: 4)
-                    if !isViewingCurrentMonth {
+                    if !dateState.isViewingCurrentMonth {
                         Button("回到本月") {
-                            anchor = currentMonth
+                            dateState.anchor = dateState.currentMonth
                         }
                         .font(.caption.weight(.semibold))
                         .frame(minHeight: 44)
@@ -304,7 +299,7 @@ struct FinancialReviewView: View {
     private var incompleteNotice: some View {
         VStack(alignment: .leading, spacing: 4) {
             InlineNotice(icon: "calendar.badge.clock",
-                         text: "截至 \(DateDisplay.shortDay(asOf))，本月尚未结束", tint: .orange)
+                         text: "截至 \(DateDisplay.shortDay(dateState.asOf))，本月尚未结束", tint: .orange)
             Text("这里只展示至今的累计，不与完整月份比较。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -322,8 +317,8 @@ struct FinancialReviewView: View {
                 actionTitle: "记一笔",
                 action: { router.openNewEntry() }
             )
-            if !isViewingCurrentMonth {
-                Button("查看本月") { anchor = currentMonth }
+            if !dateState.isViewingCurrentMonth {
+                Button("查看本月") { dateState.anchor = dateState.currentMonth }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("review.empty.viewCurrentMonth")
@@ -335,13 +330,13 @@ struct FinancialReviewView: View {
         VStack(alignment: .leading, spacing: 8) {
             EmptyStateView(
                 icon: "calendar",
-                title: "\(DateDisplay.monthTitle(anchor)) 还没有账单",
+                title: "\(DateDisplay.monthTitle(dateState.anchor)) 还没有账单",
                 message: "可以切换到其他月份，或记一笔后再回来查看。",
                 actionTitle: "记一笔",
                 action: { router.openNewEntry() }
             )
-            if !isViewingCurrentMonth {
-                Button("查看本月") { anchor = currentMonth }
+            if !dateState.isViewingCurrentMonth {
+                Button("查看本月") { dateState.anchor = dateState.currentMonth }
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("review.noRecords.viewCurrentMonth")
@@ -441,13 +436,13 @@ struct FinancialReviewView: View {
 
     private func headlineText(_ analysis: FinancialReviewChangeAnalysis) -> String {
         let hidden = router.reviewAmountsHidden
-        let previous = anchor.adding(months: -1)
-        let currentTitle = DateDisplay.monthTitle(anchor)
+        let previous = dateState.anchor.adding(months: -1)
+        let currentTitle = DateDisplay.monthTitle(dateState.anchor)
         let previousTitle = DateDisplay.monthTitle(previous)
         let chinese = L10n.locale.identifier.lowercased().hasPrefix("zh")
-        let currentLabel = chinese && anchor.year == previous.year
-            ? DateDisplay.monthLabel(anchor.month) : currentTitle
-        let previousLabel = chinese && anchor.year == previous.year
+        let currentLabel = chinese && dateState.anchor.year == previous.year
+            ? DateDisplay.monthLabel(dateState.anchor.month) : currentTitle
+        let previousLabel = chinese && dateState.anchor.year == previous.year
             ? DateDisplay.monthLabel(previous.month) : previousTitle
         switch analysis.kind {
         case .increase:

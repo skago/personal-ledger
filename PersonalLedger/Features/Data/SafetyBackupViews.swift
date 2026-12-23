@@ -161,7 +161,7 @@ struct SafetyBackupListView: View {
                 try await Task.detached(priority: .utility) {
                     try SafetyBackupStore.delete(item, manager: manager)
                 }.value
-                app.showToast("安全副本已删除")
+                app.showSuccessToast("安全副本已删除", once: .deletedSafetyCopy)
                 await load()
             } catch {
                 deleteError = error.localizedDescription
@@ -273,7 +273,7 @@ struct SafetyBackupDetailView: View {
                 if readableSummary != nil {
                     app.backupReminder.recordIndependentBackup(.safetyBackupExport)
                 }
-                app.showToast("安全副本已导出")
+                app.showSuccessToast("安全副本已导出", once: .exportedSafetyCopy)
             case .failure(let error):
                 exportError = error.localizedDescription
             }
@@ -347,7 +347,7 @@ struct SafetyBackupDetailView: View {
                 try await Task.detached(priority: .utility) {
                     try SafetyBackupStore.delete(item, manager: manager)
                 }.value
-                app.showToast("安全副本已删除")
+                app.showSuccessToast("安全副本已删除", once: .deletedSafetyCopy)
                 onChanged()
                 dismiss()
             } catch {

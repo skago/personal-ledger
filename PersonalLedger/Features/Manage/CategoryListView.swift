@@ -225,9 +225,10 @@ struct CategoryListView: View {
         do {
             try app.categories.setActive(id: category.id, isActive: !category.isActive)
             app.dataDidChange()
-            app.showToast(category.isActive ? "已停用分类" : "已启用分类")
+            app.showSuccessToast(category.isActive ? "已停用分类" : "已启用分类",
+                                 once: category.isActive ? .disabledCategory : .enabledCategory)
         } catch {
-            app.showToast("操作失败：\(error.localizedDescription)")
+            app.showToast("操作失败：\(error.localizedDescription)", style: .failure)
         }
     }
 

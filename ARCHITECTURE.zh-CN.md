@@ -84,7 +84,7 @@ PersonalLedgerApp
 1. Repository 写库（GRDB `manager.write` 在一个事务里完成相关写入）。
 2. 调用处 `app.dataDidChange()`。
 3. `AppModel` 重读设置/语言/币种；各页面 `.task(id:)` 重新加载当前查询。
-4. 提示用 `app.showToast("…")`（会自动 `L10n.localized`）。
+4. 可重复提示（错误、警告、剪贴板确认等）用 `app.showToast("…")`（会自动 `L10n.localized`）。数据变更成功确认用 `app.showSuccessToast("…", once: .someAction)`：同一种操作类型只首次显示。标记保存在设备本地 UserDefaults（`ledger.toast.once.v1`），不进入账本备份，也不依赖已本地化的文本。
 
 不要把写事务拆到多个 `manager.write` 调用里；需要原子性的操作（保存 + tag、恢复、基准切换）必须在一个写事务内。
 
@@ -138,10 +138,10 @@ PersonalLedgerApp
 ### 4.2 日期 / 分类 / 搜索
 
 - 日期是 `DateOnly` 的 `YYYY-MM-DD` 字符串；周从周一开始；时间范围/解析见 `Domain/TimeRangeSelection.swift`、`Domain/DateOnly.swift`。
-- 交易必须挂**可选的叶子分类**；`CategoryRepository` 校验父子级与停用状态。系统的「待分类」不是可选的记账叶子分类；模板/旧分类数据兼容要保留。
+- 交易必须挂**可选的叶子分类**；`CategoryRepository` 校验父子级与停用状态。系统的「待分类」不出现在可选分类网格里，但 `TransactionRepository.save` 会把缺失的 `categoryId` 规范化为与收支类型匹配的系统分类，而不是拒绝保存。模板/旧分类数据兼容要保留。
 - 搜索条件 `SearchFilter` 是不可变语义的 Hashable 值（日期、类型、分类、标签、金额、排序）。金额上下限包含边界；同维度 OR、不同维度 AND。搜索汇总/按金额排序按**基准金额**，未换算不参与金额过滤。
 - 明细与图表时间范围限制为年/季/月/周/自定义；搜索保留更宽的 V1.1 范围。不要把 `HomeTimeRangePreference` 和搜索范围混在一起。
-- 图表分类统计由右上角常驻的直接饼图按钮打开一个二级 sheet（不是“更多”菜单）；主图表滚动区只放汇总、趋势和明细。分类统计始终显示图表，可在条形图 / 饼图间切换；饼图拖动选分类，条形图点分类行直接进明细。分类下钻会关闭 sheet 并 push 搜索页，同时保留范围/趋势选中/排序/分类状态。`TimeRangeBar` 用 `ViewThatFits` 横排快捷跨度：可见的胶囊用 `timeRange.quick.<kind>`，溢出菜单中的隐藏项复用同样标识。
+- 图表分类统计由右上角常驻的直接饼图按钮打开一个二级 sheet（不是“更多”菜单）；主图表滚动区只放汇总、趋势和明细。分类统计始终显示图表，可在条形图 / 饼图间切换；饼图拖动选分类，条形图点分类行直接进明细。分类下钻会关闭 sheet 并 push 搜索页，同时保留范围/趋势选中/排序/分类状态。`TimeRangeBar` 用 `ViewThatFits` 横排快捷跨度：可见的胶囊用 `timeRange.quick.<kind>`，溢出菜单中的隐藏项复用同样标识。可滚动趋势必须同时支持点选与横向拖动：使用 `.chartGesture`（不要放会拦截触摸的 `chartOverlay` 点击层），并在范围/粒度变化时重置 `chartScrollPosition`。
 
 ## 5. 主要功能实现位置
 

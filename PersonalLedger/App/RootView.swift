@@ -38,19 +38,31 @@ struct RootView: View {
             }
 
             if let toast = app.toastMessage {
-                Text(L10n.localized(toast))
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 11)
-                    .background(Color(red: 0.10, green: 0.14, blue: 0.13).opacity(0.94),
-                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .shadow(color: .black.opacity(0.18), radius: 16, y: 6)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 78)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .accessibilityIdentifier("root.toast")
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: app.toastStyle.symbolName)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(app.toastStyle.tint)
+                        .accessibilityHidden(true)
+                    Text(verbatim: toast)
+                        .font(.footnote.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("root.toast")
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .background(Color.ledgerCard,
+                            in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(Color.ledgerHeroBorder, lineWidth: 1)
+                }
+                .shadow(color: .black.opacity(0.10), radius: 14, y: 5)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 78)
+                .allowsHitTesting(false)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
 
             if app.appLock.isLocked, app.bootError == nil {
@@ -161,6 +173,26 @@ struct RootView: View {
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(uiColor: .systemBackground))
+    }
+}
+
+private extension ToastStyle {
+    var symbolName: String {
+        switch self {
+        case .success: "checkmark.circle.fill"
+        case .info: "info.circle.fill"
+        case .warning: "exclamationmark.triangle.fill"
+        case .failure: "xmark.circle.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .success: .accentColor
+        case .info: .secondary
+        case .warning: .orange
+        case .failure: .red
+        }
     }
 }
 

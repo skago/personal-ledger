@@ -44,7 +44,7 @@ struct LanguageSettingsView: View {
             _ = try app.settings.update(updated)
             app.dataDidChange()
         } catch {
-            app.showToast("保存语言失败：\(error.localizedDescription)")
+            app.showToast("保存语言失败：\(error.localizedDescription)", style: .failure)
         }
     }
 }
@@ -135,9 +135,10 @@ struct AppearanceSettingsView: View {
             Button("恢复默认", role: .destructive) {
                 do {
                     try app.resetDisplayPreferences()
-                    app.showToast("已恢复默认显示设置，账单和业务数据未变")
+                    app.showSuccessToast("已恢复默认显示设置，账单和业务数据未变",
+                                         once: .resetDisplayPreferences)
                 } catch {
-                    app.showToast("恢复默认设置失败：\(error.localizedDescription)")
+                    app.showToast("恢复默认设置失败：\(error.localizedDescription)", style: .failure)
                 }
             }
             Button("取消", role: .cancel) {}
@@ -161,7 +162,7 @@ struct AppearanceSettingsView: View {
             try app.settings.update(updated)
             app.dataDidChange()
         } catch {
-            app.showToast("保存外观失败：\(error.localizedDescription)")
+            app.showToast("保存外观失败：\(error.localizedDescription)", style: .failure)
         }
     }
 
@@ -172,7 +173,7 @@ struct AppearanceSettingsView: View {
             try app.settings.update(updated)
             app.dataDidChange()
         } catch {
-            app.showToast("保存偏好失败：\(error.localizedDescription)")
+            app.showToast("保存偏好失败：\(error.localizedDescription)", style: .failure)
         }
     }
 }

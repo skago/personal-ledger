@@ -12,7 +12,7 @@ struct AppLockSettingsView: View {
                     Button("关闭应用锁") {
                         Task {
                             let ok = await app.appLock.disable()
-                            if ok { app.showToast("已关闭应用锁") }
+                            if ok { app.showSuccessToast("已关闭应用锁", once: .disabledAppLock) }
                         }
                     }
                     .disabled(app.appLock.isAuthenticating)
@@ -23,7 +23,7 @@ struct AppLockSettingsView: View {
                     Button("启用系统验证") {
                         Task {
                             let ok = await app.appLock.enable()
-                            if ok { app.showToast("已启用应用锁") }
+                            if ok { app.showSuccessToast("已启用应用锁", once: .enabledAppLock) }
                         }
                     }
                     .disabled(app.appLock.isAuthenticating)

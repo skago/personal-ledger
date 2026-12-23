@@ -278,10 +278,10 @@ struct RestoreConfirmSheet: View {
                 }.value
                 app.dataDidChange()
                 result = restored
-                app.showToast("恢复完成")
+                app.showSuccessToast("恢复完成", once: .restoredBackup)
             } catch {
                 errorMessage = error.localizedDescription
-                app.showToast("恢复失败，原数据未改变")
+                app.showToast("恢复失败，原数据未改变", style: .failure)
             }
             isRestoring = false
         }
@@ -303,10 +303,10 @@ struct RestoreConfirmSheet: View {
                 }.value
                 app.dataDidChange()
                 result = merged
-                app.showToast("合并恢复完成")
+                app.showSuccessToast("合并恢复完成", once: .mergedBackup)
             } catch {
                 errorMessage = error.localizedDescription
-                app.showToast("合并恢复失败，原数据未改变")
+                app.showToast("合并恢复失败，原数据未改变", style: .failure)
             }
             isRestoring = false
         }

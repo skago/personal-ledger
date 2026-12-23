@@ -25,6 +25,7 @@ struct AnalyticsView: View {
     @State private var categoryLevel: CategoryDisplayLevel = .primary
     @State private var categoryChartStyle: CategoryChartStyle = .pie
     @State private var trendShowsFullRange = false
+    @State private var trendScrollPosition = 0
     @State private var reopenCategoryStatsOnReturn = false
     @State private var pieRotationOffsetDegrees = 0.0
     @State private var pieDragLastAngleRadians: Double?
@@ -114,10 +115,12 @@ struct AnalyticsView: View {
         .task(id: refreshKey) { await load() }
         .onChange(of: range) { _, _ in
             trendShowsFullRange = false
+            resetTrendScroll()
             clearTrendSelection()
         }
         .onChange(of: trendGranularity) { _, _ in
             trendShowsFullRange = false
+            resetTrendScroll()
             clearTrendSelection()
         }
         .onChange(of: router.analyticsPath) { _, path in
@@ -286,6 +289,7 @@ struct AnalyticsView: View {
                         Spacer(minLength: 4)
                         Button(trendShowsFullRange ? "收起全部" : "查看全部") {
                             trendShowsFullRange.toggle()
+                            resetTrendScroll()
                         }
                         .font(.caption.weight(.semibold))
                         .accessibilityIdentifier("analytics.trend.showAll")
@@ -332,7 +336,8 @@ struct AnalyticsView: View {
         let incomeLabel = L10n.localized("收入")
         let expenseLabel = L10n.localized("支出")
         let typeLabel = L10n.localized("类型")
-        let visibleCount = trendShowsFullRange ? max(1, buckets.count) : min(max(1, buckets.count), 7)
+        let visibleCount = trendVisibleCount
+        let visibleRange = trendVisibleRange
         let minorUnitScale = pow(10, Double(
             CurrencyCatalog.fractionDigits(for: CurrencyDisplay.baseCurrency)
         ))
@@ -400,35 +405,56 @@ struct AnalyticsView: View {
         // more than one screenful of buckets to reveal.
         .chartScrollableAxes(buckets.count > visibleCount ? .horizontal : Axis.Set())
         .chartXVisibleDomain(length: visibleCount)
-        .chartOverlay { proxy in
-            GeometryReader { geometry in
-                Rectangle()
-                    .fill(.clear)
-                    .contentShape(Rectangle())
-                    .gesture(
-                        SpatialTapGesture().onEnded { value in
-                            guard let plotFrame = proxy.plotFrame else { return }
-                            let frame = geometry[plotFrame]
-                            let x = value.location.x - frame.origin.x
-                            if let index: Int = proxy.value(atX: x),
-                               buckets.indices.contains(index) {
-                                let bucket = buckets[index]
-                                if selectedBucket?.startDate == bucket.startDate,
-                                   selectedBucket?.endDate == bucket.endDate {
-                                    selectedBucket = nil
-                                } else {
-                                    selectedBucket = bucket
-                                }
-                            }
+        .chartScrollPosition(x: $trendScrollPosition)
+        // Do not put a tap-catching Rectangle in chartOverlay: since iOS 18
+        // such an overlay takes the horizontal drag away from Swift Charts'
+        // own scroll view. chartGesture keeps tap-to-select and the native
+        // scroll gesture working together.
+        .chartGesture { proxy in
+            SpatialTapGesture().onEnded { value in
+                if let raw: Double = proxy.value(atX: value.location.x) {
+                    let index = Int(raw.rounded())
+                    if buckets.indices.contains(index) {
+                        let bucket = buckets[index]
+                        if selectedBucket?.startDate == bucket.startDate,
+                           selectedBucket?.endDate == bucket.endDate {
+                            selectedBucket = nil
+                        } else {
+                            selectedBucket = bucket
                         }
-                    )
+                    }
+                }
             }
         }
         .frame(height: 236)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("收支趋势折线图，\(trendGranularity.title)，共 \(buckets.count) 个时间段。收入合计 \(Money.plain(baseSnapshot.incomeMinor))，支出合计 \(Money.plain(baseSnapshot.expenseMinor, type: .expense))。")
         .accessibilityHint("点按数据点筛选下方明细；图表可左右滑动。")
+        .accessibilityValue(Text(verbatim: "\(visibleRange.lowerBound + 1)–\(visibleRange.upperBound + 1) / \(buckets.count)"))
         .accessibilityIdentifier("analytics.trend.chart")
+    }
+
+    /// Number of buckets rendered in the visible plot domain. Seven is the
+    /// default window; `查看全部` expands it to every bucket in the range.
+    private var trendVisibleCount: Int {
+        let count = baseSnapshot.trend.count
+        return trendShowsFullRange ? max(1, count) : min(max(1, count), 7)
+    }
+
+    /// Zero-based indices currently inside the scroll viewport. The binding
+    /// reports the leading edge, so the last visible index is the lead plus
+    /// one window minus one.
+    private var trendVisibleRange: ClosedRange<Int> {
+        let count = baseSnapshot.trend.count
+        guard count > 0 else { return 0...0 }
+        let visible = min(trendVisibleCount, count)
+        let start = min(max(trendScrollPosition, 0), max(0, count - visible))
+        let end = min(start + visible - 1, count - 1)
+        return start...max(start, end)
+    }
+
+    private func resetTrendScroll() {
+        trendScrollPosition = 0
     }
 
     // MARK: - Trend-linked transaction details
@@ -1045,7 +1071,7 @@ struct AnalyticsView: View {
             if snapshot == .empty && baseSnapshot == .empty {
                 loadError = error.localizedDescription
             } else {
-                app.showToast("统计加载失败：\(error.localizedDescription)")
+                app.showToast("统计加载失败：\(error.localizedDescription)", style: .failure)
             }
             loading = false
         }

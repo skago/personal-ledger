@@ -188,9 +188,9 @@ struct DataManagementView: View {
             switch result {
             case .success:
                 app.backupReminder.recordIndependentBackup(.manualFullJSONExport)
-                app.showToast("完整备份已导出")
+                app.showSuccessToast("完整备份已导出", once: .exportedFullBackup)
             case .failure(let error):
-                app.showToast("备份导出失败：\(error.localizedDescription)")
+                app.showToast("备份导出失败：\(error.localizedDescription)", style: .failure)
             }
             backupDocument = nil
         }
@@ -198,9 +198,9 @@ struct DataManagementView: View {
                       contentType: .commaSeparatedText, defaultFilename: csvExportFileName) { result in
             switch result {
             case .success:
-                app.showToast("CSV 已导出")
+                app.showSuccessToast("CSV 已导出", once: .exportedCSV)
             case .failure(let error):
-                app.showToast("CSV 导出失败：\(error.localizedDescription)")
+                app.showToast("CSV 导出失败：\(error.localizedDescription)", style: .failure)
             }
             csvExportDocument = nil
         }

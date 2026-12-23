@@ -464,7 +464,7 @@ struct SearchView: View {
             if results.isEmpty {
                 errorMessage = error.localizedDescription
             } else {
-                app.showToast("搜索失败：\(error.localizedDescription)")
+                app.showToast("搜索失败：\(error.localizedDescription)", style: .failure)
             }
         }
     }
@@ -492,7 +492,7 @@ struct SearchView: View {
             }
         } catch {
             guard !Task.isCancelled else { return }
-            app.showToast("加载更多失败：\(error.localizedDescription)")
+            app.showToast("加载更多失败：\(error.localizedDescription)", style: .failure)
         }
     }
 
@@ -515,9 +515,9 @@ struct SearchView: View {
         do {
             try app.transactions.delete(id: detail.transaction.id)
             app.dataDidChange()
-            app.showToast("已删除账单")
+            app.showSuccessToast("已删除账单", once: .deletedTransaction)
         } catch {
-            app.showToast("删除失败：\(error.localizedDescription)")
+            app.showToast("删除失败：\(error.localizedDescription)", style: .failure)
         }
     }
 

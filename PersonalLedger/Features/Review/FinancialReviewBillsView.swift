@@ -27,6 +27,10 @@ struct FinancialReviewBillsView: View {
     @State private var pendingRevealDetailId: String?
     @State private var traceRequestStart: CFAbsoluteTime = 0
     @State private var traceWaitingForContent = false
+    /// Bumped for every first-page load and period switch. An in-flight
+    /// `loadMore()` captures this value and is discarded even when a quick
+    /// tab-away / tab-back returns the same `loadKey` (same tab, same query).
+    @State private var loadGeneration = 0
 
     private let pageSize = 50
 
@@ -100,6 +104,7 @@ struct FinancialReviewBillsView: View {
         .task(id: loadKey) { await loadFirstPage() }
         .task(id: app.dataVersion) { await loadCategoryMetadata() }
         .onChange(of: selectedTabID) { _, _ in
+            loadGeneration &+= 1
             items = []
             totalCount = 0
             totalExpenseMinor = 0
@@ -352,6 +357,8 @@ struct FinancialReviewBillsView: View {
 
     @MainActor
     private func loadFirstPage() async {
+        loadGeneration &+= 1
+        let generation = loadGeneration
         guard let tab = selectedTab else {
             isLoading = false
             loadFailure = .generic
@@ -367,7 +374,7 @@ struct FinancialReviewBillsView: View {
         do {
             let page = try await FinancialReviewRepository(manager: app.manager)
                 .relatedBillsAsync(query, limit: pageSize, offset: 0)
-            guard !Task.isCancelled, loadKey == key else { return }
+            guard !Task.isCancelled, loadKey == key, loadGeneration == generation else { return }
             items = page.items
             totalCount = page.totalCount
             totalExpenseMinor = page.totalExpenseMinor
@@ -376,7 +383,7 @@ struct FinancialReviewBillsView: View {
             isLoading = false
             paginationPhase = .idle
         } catch {
-            guard !Task.isCancelled, loadKey == key else { return }
+            guard !Task.isCancelled, loadKey == key, loadGeneration == generation else { return }
             items = []
             totalCount = 0
             totalExpenseMinor = 0
@@ -392,10 +399,10 @@ struct FinancialReviewBillsView: View {
         guard hasMore, !isLoading, let tab = selectedTab else { return }
         guard paginationPhase != .loading else { return }
         let key = loadKey
+        let generation = loadGeneration
         let query = tab.query
         let expectedTotalCount = totalCount
         let expectedExpenseMinor = totalExpenseMinor
-        let requestedVersion = app.dataVersion
         let offset = items.count
         paginationPhase = .loading
         paginationFailure = nil
@@ -405,7 +412,8 @@ struct FinancialReviewBillsView: View {
         do {
             let page = try await FinancialReviewRepository(manager: app.manager)
                 .relatedBillsAsync(query, limit: pageSize, offset: offset)
-            guard !Task.isCancelled, loadKey == key else { return }
+            guard !Task.isCancelled, loadKey == key,
+                  loadGeneration == generation else { return }
             if page.totalCount == expectedTotalCount,
                page.totalExpenseMinor == expectedExpenseMinor {
                 let existing = Set(items.map(\.id))
@@ -427,7 +435,8 @@ struct FinancialReviewBillsView: View {
                 await loadFirstPage()
             }
         } catch {
-            guard !Task.isCancelled, loadKey == key else { return }
+            guard !Task.isCancelled, loadKey == key,
+                  loadGeneration == generation else { return }
             paginationFailure = FinancialReviewLoadFailure(error: error)
             paginationPhase = .failed
         }

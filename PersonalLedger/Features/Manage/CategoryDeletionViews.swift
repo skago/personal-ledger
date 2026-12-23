@@ -159,7 +159,7 @@ struct CategoryDeletionSheet: View {
         do {
             try app.categories.delete(id: category.id)
             app.dataDidChange()
-            app.showToast("已删除分类")
+            app.showSuccessToast("已删除分类", once: .deletedCategory)
             dismiss()
         } catch {
             actionError = error.localizedDescription
@@ -173,7 +173,7 @@ struct CategoryDeletionSheet: View {
         do {
             try app.categories.setActive(id: category.id, isActive: false)
             app.dataDidChange()
-            app.showToast("已停用分类")
+            app.showSuccessToast("已停用分类", once: .disabledCategory)
             dismiss()
         } catch {
             actionError = error.localizedDescription
@@ -320,7 +320,8 @@ struct CategoryMigrationView: View {
         do {
             try app.categories.migrateAndDelete(sourceId: source.id, targetId: selectedId)
             app.dataDidChange()
-            app.showToast("已迁移引用并删除「\(source.displayName)」")
+            app.showSuccessToast("已迁移引用并删除「\(source.displayName)」",
+                                 once: .deletedCategory)
             onFinished()
         } catch {
             actionError = error.localizedDescription

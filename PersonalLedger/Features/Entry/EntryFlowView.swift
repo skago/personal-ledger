@@ -551,7 +551,9 @@ struct EntryFlowView: View {
                     Text(L10n.localized(selectedCategory == nil ? "选择分类" : categoryPath))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text(selectedCategory == nil ? "点按选择分类" : "点按更换分类")
+                    Text(L10n.localized(selectedCategory == nil
+                                        ? "未选择时自动记入「待分类」"
+                                        : "点按更换分类"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -564,7 +566,7 @@ struct EntryFlowView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(selectedCategory == nil
-                            ? L10n.localized("选择分类")
+                            ? L10n.localized("选择分类；未选择时自动记入「待分类」")
                             : L10n.localized("当前分类 \(categoryPath)，点按更换分类"))
         .accessibilityIdentifier("quickEntry.category")
     }
@@ -907,11 +909,10 @@ struct EntryFlowView: View {
             justEvaluated = true
             return
         }
-        guard let category = selectedCategory, category.type == type else {
-            errorMessage = "请先选择当前收支类型下的具体分类。"
-            showCategoryPicker = true
-            return
-        }
+        // Category is optional in the quick-entry flow. The repository maps a
+        // nil category to the matching system 「待分类」 so an amount can be
+        // recorded without first hunting for a category.
+        let categoryId = selectedCategory?.type == type ? selectedCategory?.id : nil
         let digits = CurrencyCatalog.fractionDigits(for: activeCurrency)
         guard let amount = Money.parse(amountText, fractionDigits: digits), amount > 0 else {
             errorMessage = amountText.trimmed.isEmpty ? "请输入金额。" : "请输入有效金额。"
@@ -937,7 +938,7 @@ struct EntryFlowView: View {
         }
         let draft = TransactionDraft(
             type: type, amountMinor: amount, transactionDate: dateString,
-            categoryId: category.id, tagIds: tagIds,
+            categoryId: categoryId, tagIds: tagIds,
             merchant: merchant.trimmed, note: note.trimmed,
             originalCurrency: activeCurrency,
             exchangeRate: normalizedRate
@@ -953,15 +954,22 @@ struct EntryFlowView: View {
                 app.pendingCreatedTransactionId = saved.id
             }
             var savedMessage = "已记录 \(Money.plain(amount, currencyCode: activeCurrency))，可在账单详情中继续修改"
+            var rateWarning: String?
             if activeCurrency != baseCurrency, let normalizedRate {
                 do {
                     _ = try app.exchangeRates.upsert(baseCurrency: baseCurrency,
                                                      currency: activeCurrency, rateText: normalizedRate)
                 } catch {
-                    savedMessage = "已记录账单，但常用汇率未保存：\(error.localizedDescription)"
+                    rateWarning = "已记录账单，但常用汇率未保存：\(error.localizedDescription)"
                 }
             }
-            app.showToast(savedMessage)
+            if let rateWarning {
+                // A partial success needs to stay visible every time; only the
+                // ordinary completion confirmation is one-time.
+                app.showToast(rateWarning, style: .warning)
+            } else {
+                app.showSuccessToast(savedMessage, once: .savedTransaction)
+            }
             app.dataDidChange()
             router.completeNewEntry()
         } catch {
@@ -989,6 +997,8 @@ struct EntryFlowView: View {
             if let selected = selectedCategory,
                let live = categories.first(where: { $0.id == selected.id }) {
                 selectedCategory = live
+            } else if selectedCategory != nil {
+                selectedCategory = nil
             }
             if let root = selectedRoot {
                 selectedRoot = categories.first(where: { $0.id == root.id })

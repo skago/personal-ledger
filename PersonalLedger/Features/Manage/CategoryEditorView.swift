@@ -335,11 +335,11 @@ struct CategoryEditorView: View {
             if case .edit(let category) = mode {
                 try app.categories.update(id: category.id, draft: draft)
                 app.dataDidChange()
-                app.showToast("已更新分类")
+                app.showSuccessToast("已更新分类", once: .updatedCategory)
             } else {
                 try app.categories.create(draft)
                 app.dataDidChange()
-                app.showToast("已新建分类")
+                app.showSuccessToast("已新建分类", once: .createdCategory)
             }
             dismiss()
         } catch {

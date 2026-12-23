@@ -147,7 +147,7 @@ struct TagListView: View {
             app.dataDidChange()
             load()
         } catch {
-            app.showToast("排序失败：\(error.localizedDescription)")
+            app.showToast("排序失败：\(error.localizedDescription)", style: .failure)
             load()
         }
     }
@@ -157,9 +157,9 @@ struct TagListView: View {
         do {
             try app.tags.delete(id: usage.tag.id)
             app.dataDidChange()
-            app.showToast("已删除标签，账单保留")
+            app.showSuccessToast("已删除标签，账单保留", once: .deletedTag)
         } catch {
-            app.showToast("删除失败：\(error.localizedDescription)")
+            app.showToast("删除失败：\(error.localizedDescription)", style: .failure)
         }
     }
 
@@ -265,10 +265,10 @@ struct TagEditorView: View {
         do {
             if let tag {
                 try app.tags.update(id: tag.id, name: trimmed, color: color)
-                app.showToast("已更新标签")
+                app.showSuccessToast("已更新标签", once: .updatedTag)
             } else {
                 _ = try app.tags.create(name: trimmed, color: color)
-                app.showToast("已新建标签")
+                app.showSuccessToast("已新建标签", once: .createdTag)
             }
             app.dataDidChange()
             dismiss()

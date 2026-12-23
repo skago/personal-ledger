@@ -329,7 +329,8 @@ struct LedgerHomeView: View {
             if let pendingId = app.pendingCreatedTransactionId {
                 app.pendingCreatedTransactionId = nil
                 if !visibleDetails.contains(where: { $0.id == pendingId }) {
-                    app.showToast("已记录，但当前收支类型或时间范围不包含这笔账单；筛选条件未改变。")
+                    app.showToast("已记录，但当前收支类型或时间范围不包含这笔账单；筛选条件未改变。",
+                                  style: .warning)
                 }
             }
             errorMessage = nil
@@ -339,7 +340,7 @@ struct LedgerHomeView: View {
             if details.isEmpty {
                 errorMessage = error.localizedDescription
             } else {
-                app.showToast("加载失败：\(error.localizedDescription)")
+                app.showToast("加载失败：\(error.localizedDescription)", style: .failure)
             }
             loading = false
         }
@@ -350,9 +351,9 @@ struct LedgerHomeView: View {
         do {
             try app.transactions.delete(id: detail.transaction.id)
             app.dataDidChange()
-            app.showToast("已删除账单")
+            app.showSuccessToast("已删除账单", once: .deletedTransaction)
         } catch {
-            app.showToast("删除失败：\(error.localizedDescription)")
+            app.showToast("删除失败：\(error.localizedDescription)", style: .failure)
         }
     }
 }

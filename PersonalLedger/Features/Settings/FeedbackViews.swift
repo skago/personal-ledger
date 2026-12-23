@@ -140,7 +140,7 @@ struct FeedbackPreviewView: View {
                     .accessibilityIdentifier("feedback.email")
                     Button {
                         UIPasteboard.general.string = email
-                        app.showToast("已复制支持邮箱")
+                        app.showToast("已复制支持邮箱", style: .success)
                     } label: {
                         Label("复制支持邮箱", systemImage: "at")
                     }
@@ -181,7 +181,7 @@ struct FeedbackPreviewView: View {
             if let email = configuredEmail {
                 Button("复制支持邮箱") {
                     UIPasteboard.general.string = email
-                    app.showToast("已复制支持邮箱")
+                    app.showToast("已复制支持邮箱", style: .success)
                 }
             }
             Button("复制反馈内容") { copyFeedback() }
@@ -202,7 +202,7 @@ struct FeedbackPreviewView: View {
 
     private func copyFeedback() {
         UIPasteboard.general.string = text
-        app.showToast("已复制反馈内容")
+        app.showToast("已复制反馈内容", style: .success)
     }
 
     private func openMail(to email: String) {

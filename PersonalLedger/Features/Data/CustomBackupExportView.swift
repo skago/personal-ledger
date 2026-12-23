@@ -81,9 +81,9 @@ struct CustomBackupExportView: View {
                       contentType: .json, defaultFilename: exportFileName) { result in
             switch result {
             case .success:
-                app.showToast("自定义备份已导出")
+                app.showSuccessToast("自定义备份已导出", once: .exportedScopedBackup)
             case .failure(let error):
-                app.showToast("备份导出失败：\(error.localizedDescription)")
+                app.showToast("备份导出失败：\(error.localizedDescription)", style: .failure)
             }
             exportDocument = nil
         }

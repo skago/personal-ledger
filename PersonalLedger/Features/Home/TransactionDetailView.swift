@@ -239,10 +239,10 @@ struct TransactionDetailView: View {
         do {
             try app.transactions.delete(id: transactionId)
             app.dataDidChange()
-            app.showToast("已删除账单")
+            app.showSuccessToast("已删除账单", once: .deletedTransaction)
             dismiss()
         } catch {
-            app.showToast("删除失败：\(error.localizedDescription)")
+            app.showToast("删除失败：\(error.localizedDescription)", style: .failure)
         }
     }
 }

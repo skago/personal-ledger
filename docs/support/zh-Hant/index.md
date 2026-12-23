@@ -11,6 +11,8 @@ lang: zh-Hant
 
 帳頁 / Ledger 是由一個人利用業餘時間維護的項目。歡迎中文或英文回饋。下面先給出最快的聯絡方式，以及大家最常問的問題。
 
+目前版本：**帳頁 / Ledger 1.8.8 (Build 21)** · 更新於 **2026-12-23**。
+
 ## 聯絡
 
 - **報告問題或提需求：**[開 Issue](https://github.com/skago/personal-ledger/issues/new/choose)。模板會詢問 App 版本和復現步驟。
@@ -42,7 +44,7 @@ lang: zh-Hant
 
 ### 怎樣刪除全部資料？
 
-要刪除 App 存在這台 iPhone 上的所有資料，請刪除 App。這會移除本地帳本資料庫、設置、本機自動備份和儲存的分類圖標。JSON 匯出檔案以及 iCloud Drive、Mac 或其他檔案夾中的備份不會隨之刪除，需要你在“檔案”App 或相應服務中自行刪除。邊界說明見[隱私政策]({{ '/privacy/zh-Hans/' | relative_url }})。
+要刪除 App 存在這台 iPhone 上的所有資料，請刪除 App。這會移除本地帳本資料庫、設置、本機自動備份和儲存的分類圖標。JSON 匯出檔案以及 iCloud Drive、Mac 或其他檔案夾中的備份不會隨之刪除，需要你在“檔案”App 或相應服務中自行刪除。邊界說明見[隱私政策]({{ '/privacy/zh-Hant/' | relative_url }})。
 
 ### 帳本有加密嗎？
 
@@ -58,12 +60,12 @@ App 依賴 iOS 的 App 沙盒和設備資料保護，沒有額外實現資料庫
 
 ### App 免費嗎？帳頁 Pro 是什麼？
 
-App 免費下載，**現有功能全部免費**：單頁記一筆、明細、搜尋、收支趨勢與分類統計、手動多幣種、完整 JSON 備份與還原、範圍備份與選擇性合併、自動備份、自定義分類圖標和頂部指標、應用鎖、語言與外觀。**帳頁 Pro** 保留一次買斷、非訂閱的商業模式；當前沒有已批准並完成驗收的 Pro 專屬權益，因此**暫未開放購買**，不展示可購買商品。未來若推出付費 Pro，購買與還原由 Apple 處理，可查看 [Apple 的“報告問題”頁面](https://reportaproblem.apple.com/)。
+App 免費下載，**現有功能全部免費**：單頁記一筆、明細、搜尋、收支趨勢與分類統計、月度回顧、手動多幣種、完整 JSON 備份與還原、範圍備份與選擇性合併、自動備份、CSV 匯入與匯出、自定義分類圖標和頂部指標、應用鎖、語言與外觀。**帳頁 Pro** 保留一次買斷、非訂閱的商業模式；當前沒有已批准並完成驗收的 Pro 專屬權益，因此**暫未開放購買**，不展示可購買商品。未來若推出付費 Pro，購買與還原由 Apple 處理，可查看 [Apple 的“報告問題”頁面](https://reportaproblem.apple.com/)。
 
 ### App Store 或 TestFlight 能下載嗎？
 
-截至 2026-12-22，**還沒有公開的 App Store 或 TestFlight 版本**。在上架前分享的構建都屬於預發布測試。有商店頁面後會更新這裡。源碼和開發文檔在 [GitHub 倉庫](https://github.com/skago/personal-ledger)。
+截至 2026-12-23，**還沒有公開的 App Store 或 TestFlight 版本**。在上架前分享的構建都屬於預發布測試。有商店頁面後會更新這裡。源碼和開發文檔在 [GitHub 倉庫](https://github.com/skago/personal-ledger)。
 
 ### 有哪些已知限制？
 
-沒有雲同步或帳號，匯率手動維護，不會自動下載匯率；自動備份是快照，不是同步引擎。舊 CSV/XLSX 匯入代碼為兼容保留，當前沒有用戶入口。完整列表見項目的 [README](https://github.com/skago/personal-ledger/blob/main/README.zh-CN.md)。
+沒有雲同步或帳號，匯率手動維護，不會自動下載匯率；自動備份是快照，不是同步引擎。**我的 → 資料管理支援匯出全部帳單為 CSV 和匯入 CSV 帳單。** CSV 適合閱讀、整理和遷移，**不是完整應用備份**，不包含所有設定、常用配置等；完整備份與還原請使用 JSON / `.plbackup`。同一個匯入入口也接受 TSV 和舊版 XLSX 表格（讀取第一個工作表）用於遷移，XLSX 沒有單獨的使用者入口。完整列表見項目的 [README](https://github.com/skago/personal-ledger/blob/main/README.zh-CN.md)。

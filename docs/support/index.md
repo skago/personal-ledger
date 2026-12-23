@@ -7,9 +7,11 @@ lang: en
 
 # Support
 
-<p class="small"><a href="{{ '/support/zh-Hans/' | relative_url }}" lang="zh-Hans">简体中文</a> · <a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a></p>
+<p class="small"><a href="{{ '/support/zh-Hans/' | relative_url }}" lang="zh-Hans">简体中文</a> · <a href="{{ '/support/zh-Hant/' | relative_url }}" lang="zh-Hant">繁體中文</a> · <a href="{{ '/privacy/' | relative_url }}">Privacy Policy</a></p>
 
 账页 / Ledger is a spare-time project developed by one person. Chinese and English reports are welcome. This page covers the fastest ways to get an answer and the questions people ask most.
+
+Current version: **账页 / Ledger 1.8.8 (Build 21)** · Last updated **23 December 2026**.
 
 ## Contact
 
@@ -58,12 +60,12 @@ Me → App Lock lets you require Face ID, Touch ID or the device passcode after 
 
 ### Is the app free? What is Ledger Pro?
 
-The app is free to download, and **all current features are free**: one-page entry, ledger, search, income/expense and category charts, manual multi-currency, full JSON backup and restore, scoped backup and selective merge, automatic backup, custom category icons and headline metrics, App Lock, language and appearance. **Ledger Pro** keeps the one-time, non-subscription model. This version has no approved, accepted Pro-only benefit, so **Pro is not for sale yet** and no purchasable product is shown. If a paid Pro is offered in the future, Apple processes purchases and restores; see [Apple's report a problem page](https://reportaproblem.apple.com/).
+The app is free to download, and **all current features are free**: one-page entry, ledger, search, income/expense and category charts, monthly review, manual multi-currency, full JSON backup and restore, scoped backup and selective merge, automatic backup, CSV export and import, custom category icons and headline metrics, App Lock, language and appearance. **Ledger Pro** keeps the one-time, non-subscription model. This version has no approved, accepted Pro-only benefit, so **Pro is not for sale yet** and no purchasable product is shown. If a paid Pro is offered in the future, Apple processes purchases and restores; see [Apple's report a problem page](https://reportaproblem.apple.com/).
 
 ### Is the app on the App Store or TestFlight?
 
-As of 22 December 2026 there is **no public App Store or TestFlight listing yet**. Any build shared before a listing is a pre-release test. This page will be updated when a store listing exists. The source code and development docs live in the [GitHub repository](https://github.com/skago/personal-ledger).
+As of 23 December 2026 there is **no public App Store or TestFlight listing yet**. Any build shared before a listing is a pre-release test. This page will be updated when a store listing exists. The source code and development docs live in the [GitHub repository](https://github.com/skago/personal-ledger).
 
 ### What are the known limitations?
 
-No cloud sync or account, manual exchange rates, no automatic rate download, and automatic backups are snapshots rather than a sync engine. Legacy CSV/XLSX import code remains for compatibility but has no user-facing entry. The project's [README](https://github.com/skago/personal-ledger/blob/main/README.md) has the fuller list.
+No cloud sync or account; exchange rates are manual and never downloaded; automatic backups are snapshots rather than a sync engine. **Me → Data management supports exporting all bills as CSV and importing CSV bills.** CSV is for reading, organizing and moving bills between tools; it is **not a full app backup** and does not include every setting or preset. Use JSON / `.plbackup` for full backup and restore. The same import picker also accepts TSV and legacy XLSX spreadsheets for migration (first worksheet only); XLSX has no separate user-facing entry. The project's [README](https://github.com/skago/personal-ledger/blob/main/README.md) has the fuller list.

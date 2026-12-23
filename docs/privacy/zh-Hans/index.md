@@ -7,9 +7,9 @@ lang: zh-Hans
 
 # 隐私政策
 
-**生效日期：2026-12-22 · 适用于 账页 / Ledger 1.8.8 (Build 21) 及本网站**
+**生效日期：2026-12-23 · 适用于 账页 / Ledger 1.8.8 (Build 21) 及本网站**
 
-<p class="small"><a href="{{ '/privacy/' | relative_url }}" lang="en">English</a> · <a href="{{ '/support/zh-Hans/' | relative_url }}">支持</a></p>
+<p class="small"><a href="{{ '/privacy/' | relative_url }}" lang="en">English</a> · <a href="{{ '/privacy/zh-Hant/' | relative_url }}" lang="zh-Hant">繁體中文</a> · <a href="{{ '/support/zh-Hans/' | relative_url }}">支持</a></p>
 
 账页 / Ledger 是由 **skago（个人开发者）** 开发的 iPhone 个人记账 App。本政策说明 App 如何处理数据。它很短，因为数据事实很简单：**我们不收集你的数据。**
 

@@ -7,7 +7,7 @@ lang: zh-Hant
 
 # 隱私政策
 
-**生效日期：2026-12-22 · 適用於 帳頁 / Ledger 1.8.8 (Build 21) 及本網站**
+**生效日期：2026-12-23 · 適用於 帳頁 / Ledger 1.8.8 (Build 21) 及本網站**
 
 <p class="small"><a href="{{ '/privacy/zh-Hans/' | relative_url }}" lang="zh-Hans">簡體中文</a> · <a href="{{ '/privacy/' | relative_url }}" lang="en">English</a> · <a href="{{ '/support/zh-Hant/' | relative_url }}">支援</a></p>
 

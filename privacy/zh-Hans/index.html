@@ -1,0 +1,235 @@
+
+
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 · 一粒记账</title>
+  <meta name="description" content="一粒记账 隐私政策：本地优先的 iPhone 个人账本。">
+  <link rel="icon" href="/personal-ledger/assets/yili.png">
+  
+    
+      <link rel="alternate" hreflang="zh-Hans" href="https://skago.github.io/personal-ledger/privacy/zh-Hans/">
+    
+      <link rel="alternate" hreflang="zh-Hant" href="https://skago.github.io/personal-ledger/privacy/zh-Hant/">
+    
+      <link rel="alternate" hreflang="en" href="https://skago.github.io/personal-ledger/privacy/">
+    
+  
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fbfaf6;
+      --foreground: #1d1d1b;
+      --muted: #64645f;
+      --accent: #1f5d4c;
+      --border: #dedcd4;
+      --surface: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151614;
+        --foreground: #f2f0e9;
+        --muted: #aaa9a0;
+        --accent: #8dc8b3;
+        --border: #363832;
+        --surface: #1d1f1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--background); }
+    body {
+      margin: 0;
+      color: var(--foreground);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    .site-header, main, .site-footer {
+      width: min(100% - 2.5rem, 46rem);
+      margin-inline: auto;
+    }
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      color: var(--foreground);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.92rem; }
+    main { padding-block: 1.2rem 3.5rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.55rem); line-height: 1.2; letter-spacing: -0.02em; margin: 1.2rem 0 0.7rem; }
+    h2 { font-size: 1.3rem; line-height: 1.35; margin-top: 2.6rem; }
+    h3 { font-size: 1.05rem; line-height: 1.45; margin-top: 1.7rem; }
+    p, li { overflow-wrap: anywhere; }
+    li { margin-block: 0.35rem; }
+    hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.1rem; }
+    blockquote { margin: 1.3rem 0; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+    code { padding: 0.1em 0.35em; border-radius: 0.3em; background: var(--surface); border: 1px solid var(--border); font-size: 0.9em; overflow-wrap: anywhere; }
+    .lead { font-size: 1.15rem; color: var(--muted); }
+    .brand, .site-nav a, .languages a {
+      display: inline-flex; align-items: center; min-height: 44px; gap: .55rem;
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 23%; }
+    .languages {
+      display: inline-flex; flex-wrap: wrap; padding: 3px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+    }
+    .languages a {
+      font-size: .875rem; font-weight: 500; padding: 0 .75rem;
+      border-radius: .8rem; text-decoration: none;
+    }
+    .languages [aria-current] { color: var(--background); background: var(--accent); }
+    .languages a:hover, .site-nav a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .site-nav a { text-decoration: none; }
+    .home h1 { text-wrap: balance; margin-top: 2rem; }
+    .home h2 { margin-top: 1.8rem; }
+    .home h2 + p { margin-top: .55rem; }
+    @media (max-width: 46rem) {
+      .site-header { padding-block: .75rem; gap: .4rem; }
+      .languages { flex-basis: 100%; justify-content: center; }
+      .languages a { flex: 1 0 auto; justify-content: center; }
+      .languages a { padding-inline: clamp(.4rem, 3vw, 1rem); }
+      .site-nav { gap: .75rem; }
+      .home h1 { margin-top: .75rem; }
+    }
+    .button { margin: .25rem .25rem .25rem 0; display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; font-weight: 600; text-decoration: none; }
+    .button.primary { color: var(--background); background: var(--accent); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); padding-block: 1.4rem 2.4rem; color: var(--muted); font-size: 0.9rem; }
+    .site-footer p { margin-block: 0.25rem; }
+    @media (prefers-reduced-motion: no-preference) { a { transition: color 120ms ease; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/personal-ledger/">
+      <img src="/personal-ledger/assets/yili.png" alt="" width="36" height="36">一粒记账
+    </a>
+    <nav class="site-nav" aria-label="网站导航">
+      <a href="/personal-ledger/support/zh-Hans/">使用帮助</a>
+      <a href="/personal-ledger/privacy/zh-Hans/">隐私政策</a>
+    </nav>
+    
+    <nav class="languages" aria-label="切换语言">
+      
+        <a lang="zh-Hans" hreflang="zh-Hans" href="/personal-ledger/privacy/zh-Hans/"
+           aria-current="page">简体中文</a>
+      
+        <a lang="zh-Hant" hreflang="zh-Hant" href="/personal-ledger/privacy/zh-Hant/"
+           >繁體中文</a>
+      
+        <a lang="en" hreflang="en" href="/personal-ledger/privacy/"
+           >English</a>
+      
+    </nav>
+    
+  </header>
+  <main class="privacy">
+    <h1 id="隐私政策">隐私政策</h1>
+
+<p><strong>生效日期：2026-12-26 · 适用于 一粒记账 1.8.8 (Build 34) 及本网站</strong></p>
+
+<p>一粒记账 是由 <strong>skago（个人开发者）</strong> 开发的 iPhone 个人记账 App。本政策说明 App 如何处理数据。它很短，因为数据事实很简单：<strong>我们不收集你的数据。</strong></p>
+
+<h2 id="简要说明">简要说明</h2>
+
+<ul>
+  <li>没有账号，也不需要登录。</li>
+  <li>没有广告、分析、归因或追踪 SDK。</li>
+  <li>没有开发者服务器、CloudKit 容器，也没有业务网络请求。</li>
+  <li>账本数据留在这台设备的 App 沙盒里；除非<strong>你</strong>主动导出，或开启写入所选文件夹的备份。</li>
+  <li>我们不出售、不出租、不共享个人数据；我们没有这些数据可以出售。</li>
+</ul>
+
+<h2 id="1-保存在你设备上的数据">1. 保存在你设备上的数据</h2>
+
+<p>App 在本地保存你的账本和设置：账单、分类、标签、常用商户、备注、金额与汇率快照、汇率设置、偏好，以及你选择的自定义分类图标。</p>
+
+<p>它们位于 App 沙盒中，包括 <code class="language-plaintext highlighter-rouge">Library/Application Support/PersonalLedger/</code> 下的本地 SQLite 数据库（<code class="language-plaintext highlighter-rouge">ledger.sqlite</code>）。App 依赖 iOS 的 App 沙盒与设备数据保护。<strong>App 没有另外实现数据库加密。</strong></p>
+
+<p>如果你从“照片”选择自定义分类图标，系统照片选择器只把选中的那张图片交给 App。图片会复制到 App 本地的分类图标存储中，不会被上传。</p>
+
+<p>一粒记账 Pro 模块的显示开关也保存在本机偏好中（<code class="language-plaintext highlighter-rouge">ledger.pro.disabledFeatures.v1</code>），不包含在任何备份中。</p>
+
+<h2 id="2-我们不收集什么">2. 我们不收集什么</h2>
+
+<p>我们不收集账号、姓名、电子邮箱、电话号码、通讯录、位置、设备标识符、广告标识符、使用分析、诊断信息或崩溃日志。App 不含第三方分析、广告、归因或崩溃上报 SDK。</p>
+
+<p>没有开发者服务器接收数据。日常记账不需要联网，App 也没有业务网络请求。唯一涉及网络的是 StoreKit：App 在启动时检查可选的一粒记账 Pro 权益，并只在你打开「一粒记账 Pro」时读取商品信息。一粒记账 Pro 为一次性买断（非订阅）；购买与恢复由 Apple 处理。</p>
+
+<h2 id="3-只在你主动选择时备份或导出">3. 只在你主动选择时备份或导出</h2>
+
+<p>在<strong>我的 → 数据管理</strong>，你可以导出完整 JSON 备份、按所选交易导出自定义备份，以及从备份恢复。你还可以选择开启<strong>自动备份</strong>。开启后，App 会把压缩的完整快照（<code class="language-plaintext highlighter-rouge">.plbackup</code>）写入：</p>
+
+<ul>
+  <li>本机 App 的“文稿”目录；或</li>
+  <li>你用系统“文件”选择器选定的文件夹，例如 iCloud Drive 或其他云盘里的文件夹。</li>
+</ul>
+
+<p>这是<strong>数据的备份，不是云同步</strong>：快照不会在不同设备之间合并，也没有账号或同步服务。备份写入 iCloud Drive 或其他云盘时，传输与存储由 iOS 和该服务商依据你的账号及服务条款处理；开发者无法访问这些文件。可配置保留最近 5、10 或 20 份快照；App 只会清理自己创建的旧自动备份。</p>
+
+<p><strong>备份是明文数据。</strong> JSON 是可读文本；<code class="language-plaintext highlighter-rouge">.plbackup</code> 是 zlib 压缩的 JSON，压缩不是加密。请把导出文件和备份当作敏感的财务资料保管。</p>
+
+<p>分享回顾卡片时，金额和分类名称默认隐藏。期间、支出笔数和记录天数仍可能可见。请先查看预览。复制会将图片放入系统剪贴板，保存或发送后的副本由你选择的应用或位置管理。</p>
+
+<h2 id="4-可选的一粒记账-prostorekit一次性买断">4. 可选的一粒记账 Pro（StoreKit，一次性买断）</h2>
+
+<p>一粒记账 Pro 为<strong>非消耗型、一次买断</strong>，<strong>不是订阅</strong>。当前包含的扩展功能为「财务回顾」（月、季、年）、「多维趋势查询」、「分类智能整理」和「账单批量整理」，均可在「一粒记账 Pro」内按需开关显示（该选择保存在本机，不进入备份）。日常记账、基础统计、CSV 与全部备份功能继续免费。</p>
+
+<p><strong>付款由 Apple 通过 App Store 处理</strong>。我们不会收到你的姓名、Apple 账户凭据或支付卡信息；Apple 可能向开发者提供不含个人身份的汇总销售信息。App 从 StoreKit 读取 Pro 权益；没有账号、收据服务器或个人购买记录副本。Apple 对 App Store 交易的处理受 Apple 隐私政策约束。</p>
+
+<h2 id="5-面容-id触控-id-与设备密码">5. 面容 ID、触控 ID 与设备密码</h2>
+
+<p>启用<strong>应用锁</strong>后，iOS 的 LocalAuthentication 会请求面容 ID、触控 ID 或设备密码。认证发生在操作系统中；App 只收到结果。App 不保存任何生物识别数据，也不上传它。应用锁是本机的界面门禁，不是账本数据库加密。</p>
+
+<h2 id="6-导出恢复和删除你的数据">6. 导出、恢复和删除你的数据</h2>
+
+<ul>
+  <li><strong>导出：</strong> 我的 → 数据管理 → 导出完整 JSON 备份。保存位置由你在系统中选择。</li>
+  <li><strong>恢复：</strong> 我的 → 数据管理 → 从备份文件恢复。完整备份可以完整替换当前账本；范围备份可以用选择性合并恢复。请在确认页核对后再继续。</li>
+  <li><strong>删除部分记录：</strong> 你可以在 App 内删除账单、未被引用的分类、标签和常用商户。</li>
+  <li><strong>删除这台设备上的全部 App 数据：</strong> 从 iPhone 上删除 App。这会删除它的沙盒，包括本地账本数据库、偏好、Documents 中的本机自动备份，以及本地保存的分类图标。</li>
+  <li><strong>App 沙盒之外的文件仍会保留</strong>，直到你自行删除：包括完整 JSON 导出，以及你选定在 iCloud Drive 或其他文件夹中的自动备份。请在“文件”App 或相应云盘服务中删除。删除 App 不会删除它们。</li>
+</ul>
+
+<p>我们没有开发者一侧的账号或账本副本，因此服务器上也没有需要我们删除的数据。</p>
+
+<h2 id="7-网站">7. 网站</h2>
+
+<p>本网站由 GitHub Pages 发布。我们没有向它添加 Cookie、分析或广告。GitHub 可能按 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub 隐私声明</a> 处理标准技术信息（例如请求日志）以运营和保护 GitHub Pages。</p>
+
+<h2 id="8-儿童">8. 儿童</h2>
+
+<p>本 App 是通用记账工具，不面向儿童，也不收集任何人的个人信息。</p>
+
+<h2 id="9-变更">9. 变更</h2>
+
+<p>如果本政策有变，我们会更新顶部的生效日期，并在项目更新日志中说明变化。重大变化会在受影响的版本发布前重新审核。最新版本始终位于此 URL。</p>
+
+<h2 id="10-联系方式">10. 联系方式</h2>
+
+<p>关于隐私或本政策的问题，可以通过 <a href="https://github.com/skago/personal-ledger/discussions">GitHub Discussions</a> 提出，或在<a href="https://github.com/skago/personal-ledger/issues">仓库</a>中开 Issue。安全漏洞请使用<a href="https://github.com/skago/personal-ledger/security/advisories/new">私有安全公告流程</a>。请不要在公开报告中附上真实账本内容、导出文件、Apple 账户信息或设备标识。这是一个利用业余时间维护的项目，回复不保证时限。</p>
+
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 skago · <a href="https://github.com/skago/personal-ledger/blob/main/LICENSE">MIT 许可</a> · <a href="https://github.com/skago/personal-ledger">源代码</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,217 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support · Yili Ledger</title>
+  <meta name="description" content="Support for Yili Ledger, a local-first personal ledger for iPhone.">
+  <link rel="icon" href="/personal-ledger/assets/yili.png">
+  
+    
+      <link rel="alternate" hreflang="zh-Hans" href="https://skago.github.io/personal-ledger/support/zh-Hans/">
+    
+      <link rel="alternate" hreflang="zh-Hant" href="https://skago.github.io/personal-ledger/support/zh-Hant/">
+    
+      <link rel="alternate" hreflang="en" href="https://skago.github.io/personal-ledger/support/">
+    
+  
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fbfaf6;
+      --foreground: #1d1d1b;
+      --muted: #64645f;
+      --accent: #1f5d4c;
+      --border: #dedcd4;
+      --surface: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151614;
+        --foreground: #f2f0e9;
+        --muted: #aaa9a0;
+        --accent: #8dc8b3;
+        --border: #363832;
+        --surface: #1d1f1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--background); }
+    body {
+      margin: 0;
+      color: var(--foreground);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    .site-header, main, .site-footer {
+      width: min(100% - 2.5rem, 46rem);
+      margin-inline: auto;
+    }
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      color: var(--foreground);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.92rem; }
+    main { padding-block: 1.2rem 3.5rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.55rem); line-height: 1.2; letter-spacing: -0.02em; margin: 1.2rem 0 0.7rem; }
+    h2 { font-size: 1.3rem; line-height: 1.35; margin-top: 2.6rem; }
+    h3 { font-size: 1.05rem; line-height: 1.45; margin-top: 1.7rem; }
+    p, li { overflow-wrap: anywhere; }
+    li { margin-block: 0.35rem; }
+    hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.1rem; }
+    blockquote { margin: 1.3rem 0; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+    code { padding: 0.1em 0.35em; border-radius: 0.3em; background: var(--surface); border: 1px solid var(--border); font-size: 0.9em; overflow-wrap: anywhere; }
+    .lead { font-size: 1.15rem; color: var(--muted); }
+    .brand, .site-nav a, .languages a {
+      display: inline-flex; align-items: center; min-height: 44px; gap: .55rem;
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 23%; }
+    .languages {
+      display: inline-flex; flex-wrap: wrap; padding: 3px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+    }
+    .languages a {
+      font-size: .875rem; font-weight: 500; padding: 0 .75rem;
+      border-radius: .8rem; text-decoration: none;
+    }
+    .languages [aria-current] { color: var(--background); background: var(--accent); }
+    .languages a:hover, .site-nav a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .site-nav a { text-decoration: none; }
+    .home h1 { text-wrap: balance; margin-top: 2rem; }
+    .home h2 { margin-top: 1.8rem; }
+    .home h2 + p { margin-top: .55rem; }
+    @media (max-width: 46rem) {
+      .site-header { padding-block: .75rem; gap: .4rem; }
+      .languages { flex-basis: 100%; justify-content: center; }
+      .languages a { flex: 1 0 auto; justify-content: center; }
+      .languages a { padding-inline: clamp(.4rem, 3vw, 1rem); }
+      .site-nav { gap: .75rem; }
+      .home h1 { margin-top: .75rem; }
+    }
+    .button { margin: .25rem .25rem .25rem 0; display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; font-weight: 600; text-decoration: none; }
+    .button.primary { color: var(--background); background: var(--accent); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); padding-block: 1.4rem 2.4rem; color: var(--muted); font-size: 0.9rem; }
+    .site-footer p { margin-block: 0.25rem; }
+    @media (prefers-reduced-motion: no-preference) { a { transition: color 120ms ease; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/personal-ledger/en/">
+      <img src="/personal-ledger/assets/yili.png" alt="" width="36" height="36">Yili Ledger
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/personal-ledger/support/">Support</a>
+      <a href="/personal-ledger/privacy/">Privacy</a>
+    </nav>
+    
+    <nav class="languages" aria-label="Change language">
+      
+        <a lang="zh-Hans" hreflang="zh-Hans" href="/personal-ledger/support/zh-Hans/"
+           >简体中文</a>
+      
+        <a lang="zh-Hant" hreflang="zh-Hant" href="/personal-ledger/support/zh-Hant/"
+           >繁體中文</a>
+      
+        <a lang="en" hreflang="en" href="/personal-ledger/support/"
+           aria-current="page">English</a>
+      
+    </nav>
+    
+  </header>
+  <main class="support">
+    <h1 id="support">Support</h1>
+
+<p>Yili Ledger is a spare-time project developed by one person. Chinese and English reports are welcome. This page covers the fastest ways to get an answer and the questions people ask most.</p>
+
+<p>Current version: <strong>Yili Ledger 1.8.8 (Build 34)</strong> · Last updated <strong>29 December 2026</strong>.</p>
+
+<h2 id="contact">Contact</h2>
+
+<ul>
+  <li><strong>Bug or feature request:</strong> <a href="https://github.com/skago/personal-ledger/issues/new/choose">open an issue</a>. The templates ask for the app version and reproduction steps.</li>
+  <li><strong>General question or idea:</strong> <a href="https://github.com/skago/personal-ledger/discussions">GitHub Discussions</a>.</li>
+  <li><strong>Security issue:</strong> use the <a href="https://github.com/skago/personal-ledger/security/advisories/new">private security advisory flow</a>, not a public issue.</li>
+</ul>
+
+<p>Please include the app version (Me → About), iOS version, the steps you took, what you expected and what happened. Please do <strong>not</strong> post a real ledger, backup, export, Apple Account details, device identifiers or signing credentials. A small synthetic example is enough. Replies are best effort; there is no guaranteed response time.</p>
+
+<h2 id="frequently-asked-questions">Frequently asked questions</h2>
+
+<h3 id="is-there-an-account-or-a-login">Is there an account or a login?</h3>
+
+<p>No. The app opens directly to a local ledger and asks for no account. There is no developer server or cloud account to sign in to.</p>
+
+<h3 id="does-the-app-sync-my-data-between-devices">Does the app sync my data between devices?</h3>
+
+<p>No. There is <strong>no cloud sync</strong>. You can optionally have automatic backups written to a folder in iCloud Drive or another provider through the Files picker, but those are file snapshots: there is no account-based merge, conflict resolution or live sync between devices. Copying or restoring a backup is a manual action.</p>
+
+<h3 id="how-do-i-back-up-and-restore">How do I back up and restore?</h3>
+
+<p>Me → Data management:</p>
+
+<ul>
+  <li><strong>Export full JSON backup</strong> writes a readable full backup through the system file exporter. This is free.</li>
+  <li><strong>Restore from backup</strong> accepts JSON and <code class="language-plaintext highlighter-rouge">.plbackup</code>; full replacement from a full backup is free.</li>
+  <li><strong>Custom export</strong> (scoped by date, type or category), <strong>selective merge</strong> and <strong>Automatic Backup</strong> are also free.</li>
+  <li><strong>Automatic Backup</strong> writes compressed <code class="language-plaintext highlighter-rouge">.plbackup</code> snapshots to this device or a folder you choose after you enable it, keeping the most recent 5, 10 or 20 snapshots as configured.</li>
+</ul>
+
+<p>Backups are plaintext (compressed backups are not encrypted). Keep them somewhere safe.</p>
+
+<h3 id="how-do-i-delete-all-of-my-data">How do I delete all of my data?</h3>
+
+<p>To remove everything stored inside the app on this iPhone, delete the app. That removes the local ledger database, settings, local automatic backups and stored category icons. JSON exports and backups in iCloud Drive, on your Mac or in another folder remain until you delete them yourself in the Files app or that provider. The <a href="/personal-ledger/privacy/">privacy policy</a> explains the boundaries.</p>
+
+<h3 id="is-the-ledger-encrypted-by-the-app">Is the ledger encrypted by the app?</h3>
+
+<p>The app relies on the iOS app sandbox and device data protection. It does not add separate database encryption. <strong>App Lock is a local UI gate, not database encryption.</strong> Backups are not encrypted either. See the <a href="https://github.com/skago/personal-ledger/blob/main/SECURITY.md">security policy</a> and the privacy policy.</p>
+
+<h3 id="how-do-currencies-work">How do currencies work?</h3>
+
+<p>The base currency is chosen in Me → Currency &amp; rates. Exchange rates are <strong>maintained manually</strong>; the app never fetches rates. Transaction-currency input is off by default and can be enabled in Me → Currency &amp; rates → Show transaction currency when recording. Existing foreign-currency transactions are kept when the switch is off.</p>
+
+<h3 id="how-does-app-lock-work">How does App Lock work?</h3>
+
+<p>Me → App Lock lets you require Face ID, Touch ID or the device passcode after the app is reopened. It uses iOS LocalAuthentication. It is a visual gate only and does not encrypt the database.</p>
+
+<h3 id="is-the-app-free-what-is-yili-ledger-pro">Is the app free? What is Yili Ledger Pro?</h3>
+
+<p>The app is free to download. <strong>Everyday bookkeeping, search, income/expense and category charts, manual multi-currency, CSV import/export, full JSON backup and restore, scoped backup and selective merge, automatic backup (including 5/10/20 retention), custom category icons and headline metrics, App Lock, language and appearance remain free.</strong> <strong>Yili Ledger Pro</strong> is a one-time, non-subscription purchase. It currently includes <strong>Financial Review</strong> (month, quarter and year), <strong>Multi-Dimensional Trends</strong>, <strong>Smart Category Organizer</strong> and <strong>Batch Categorization</strong>, each of which can be shown or hidden inside Yili Ledger Pro; the switches are stored on your device. Apple processes purchases and restores; see <a href="https://reportaproblem.apple.com/">Apple’s report a problem page</a>.</p>
+
+<h3 id="is-the-app-on-the-app-store-or-testflight">Is the app on the App Store or TestFlight?</h3>
+
+<p>As of 29 December 2026 there is <strong>no public App Store or TestFlight listing yet</strong>. Any build shared before a listing is a pre-release test. This page will be updated when a store listing exists. The source code and development docs live in the <a href="https://github.com/skago/personal-ledger">GitHub repository</a>.</p>
+
+<h3 id="what-are-the-known-limitations">What are the known limitations?</h3>
+
+<p>No cloud sync or account; exchange rates are manual and never downloaded; automatic backups are snapshots rather than a sync engine. <strong>Me → Data management supports exporting all bills as CSV and importing CSV bills.</strong> CSV is for reading, organizing and moving bills between tools; it is <strong>not a full app backup</strong> and does not include every setting or preset. Use JSON / <code class="language-plaintext highlighter-rouge">.plbackup</code> for full backup and restore. The same import picker also accepts TSV and legacy XLSX spreadsheets for migration (first worksheet only); XLSX has no separate user-facing entry. The project’s <a href="https://github.com/skago/personal-ledger/blob/main/README.md">README</a> has the fuller list.</p>
+
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 skago · <a href="https://github.com/skago/personal-ledger/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/skago/personal-ledger">Source code</a></p>
+  </footer>
+</body>
+</html>

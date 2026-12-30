@@ -1,0 +1,171 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yili Ledger</title>
+  <meta name="description" content="Track expenses offline on your iPhone, explore spending trends and keep control of your backups.">
+  <link rel="icon" href="/personal-ledger/assets/yili.png">
+  
+    
+      <link rel="alternate" hreflang="zh-Hans" href="https://skago.github.io/personal-ledger/">
+    
+      <link rel="alternate" hreflang="zh-Hant" href="https://skago.github.io/personal-ledger/zh-Hant/">
+    
+      <link rel="alternate" hreflang="en" href="https://skago.github.io/personal-ledger/en/">
+    
+  
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fbfaf6;
+      --foreground: #1d1d1b;
+      --muted: #64645f;
+      --accent: #1f5d4c;
+      --border: #dedcd4;
+      --surface: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151614;
+        --foreground: #f2f0e9;
+        --muted: #aaa9a0;
+        --accent: #8dc8b3;
+        --border: #363832;
+        --surface: #1d1f1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--background); }
+    body {
+      margin: 0;
+      color: var(--foreground);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    .site-header, main, .site-footer {
+      width: min(100% - 2.5rem, 46rem);
+      margin-inline: auto;
+    }
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      color: var(--foreground);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.92rem; }
+    main { padding-block: 1.2rem 3.5rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.55rem); line-height: 1.2; letter-spacing: -0.02em; margin: 1.2rem 0 0.7rem; }
+    h2 { font-size: 1.3rem; line-height: 1.35; margin-top: 2.6rem; }
+    h3 { font-size: 1.05rem; line-height: 1.45; margin-top: 1.7rem; }
+    p, li { overflow-wrap: anywhere; }
+    li { margin-block: 0.35rem; }
+    hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.1rem; }
+    blockquote { margin: 1.3rem 0; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+    code { padding: 0.1em 0.35em; border-radius: 0.3em; background: var(--surface); border: 1px solid var(--border); font-size: 0.9em; overflow-wrap: anywhere; }
+    .lead { font-size: 1.15rem; color: var(--muted); }
+    .brand, .site-nav a, .languages a {
+      display: inline-flex; align-items: center; min-height: 44px; gap: .55rem;
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 23%; }
+    .languages {
+      display: inline-flex; flex-wrap: wrap; padding: 3px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+    }
+    .languages a {
+      font-size: .875rem; font-weight: 500; padding: 0 .75rem;
+      border-radius: .8rem; text-decoration: none;
+    }
+    .languages [aria-current] { color: var(--background); background: var(--accent); }
+    .languages a:hover, .site-nav a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .site-nav a { text-decoration: none; }
+    .home h1 { text-wrap: balance; margin-top: 2rem; }
+    .home h2 { margin-top: 1.8rem; }
+    .home h2 + p { margin-top: .55rem; }
+    @media (max-width: 46rem) {
+      .site-header { padding-block: .75rem; gap: .4rem; }
+      .languages { flex-basis: 100%; justify-content: center; }
+      .languages a { flex: 1 0 auto; justify-content: center; }
+      .languages a { padding-inline: clamp(.4rem, 3vw, 1rem); }
+      .site-nav { gap: .75rem; }
+      .home h1 { margin-top: .75rem; }
+    }
+    .button { margin: .25rem .25rem .25rem 0; display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; font-weight: 600; text-decoration: none; }
+    .button.primary { color: var(--background); background: var(--accent); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); padding-block: 1.4rem 2.4rem; color: var(--muted); font-size: 0.9rem; }
+    .site-footer p { margin-block: 0.25rem; }
+    @media (prefers-reduced-motion: no-preference) { a { transition: color 120ms ease; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/personal-ledger/en/">
+      <img src="/personal-ledger/assets/yili.png" alt="" width="36" height="36">Yili Ledger
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/personal-ledger/support/">Support</a>
+      <a href="/personal-ledger/privacy/">Privacy</a>
+    </nav>
+    
+    <nav class="languages" aria-label="Change language">
+      
+        <a lang="zh-Hans" hreflang="zh-Hans" href="/personal-ledger/"
+           >简体中文</a>
+      
+        <a lang="zh-Hant" hreflang="zh-Hant" href="/personal-ledger/zh-Hant/"
+           >繁體中文</a>
+      
+        <a lang="en" hreflang="en" href="/personal-ledger/en/"
+           aria-current="page">English</a>
+      
+    </nav>
+    
+  </header>
+  <main class="home">
+    <h1 id="track-your-spending-keep-your-data-on-your-iphone">Track your spending. Keep your data on your iPhone.</h1>
+
+<p class="lead">An offline ledger with no sign-up, ads or tracking.</p>
+
+<h2 id="from-todays-coffee-to-a-month-of-spending">From today’s coffee to a month of spending</h2>
+
+<p>Enter an amount and tap a favorite category to log an expense. Search by merchant or tap a day on the chart to see income, expenses and a breakdown by category.</p>
+
+<h2 id="take-your-ledger-with-you">Take your ledger with you</h2>
+
+<p>Import a CSV to move from another app. When switching phones, export a full JSON backup and restore it on your new iPhone. Everyday tracking, basic charts, imports, exports and all backup features are free.</p>
+
+<h2 id="yili-ledger-pro">Yili Ledger Pro</h2>
+
+<p>One purchase unlocks Financial Review, Multi-Dimensional Trends, Smart Category Organizer and Batch Categorization. Turn on just the tools you need. No subscription.</p>
+
+<p><a href="/personal-ledger/support/" class="button primary">Get help</a>
+<a href="/personal-ledger/privacy/" class="button">How your data is stored</a></p>
+
+<p class="small">Yili Ledger is in internal testing and is not yet available on the App Store.</p>
+
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 skago · <a href="https://github.com/skago/personal-ledger/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/skago/personal-ledger">Source code</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,171 @@
+
+
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一粒記帳</title>
+  <meta name="description" content="在 iPhone 上離線記帳，查看收支趨勢，自己掌握帳本和備份。">
+  <link rel="icon" href="/personal-ledger/assets/yili.png">
+  
+    
+      <link rel="alternate" hreflang="zh-Hans" href="https://skago.github.io/personal-ledger/">
+    
+      <link rel="alternate" hreflang="zh-Hant" href="https://skago.github.io/personal-ledger/zh-Hant/">
+    
+      <link rel="alternate" hreflang="en" href="https://skago.github.io/personal-ledger/en/">
+    
+  
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #fbfaf6;
+      --foreground: #1d1d1b;
+      --muted: #64645f;
+      --accent: #1f5d4c;
+      --border: #dedcd4;
+      --surface: #ffffff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #151614;
+        --foreground: #f2f0e9;
+        --muted: #aaa9a0;
+        --accent: #8dc8b3;
+        --border: #363832;
+        --surface: #1d1f1c;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--background); }
+    body {
+      margin: 0;
+      color: var(--foreground);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--accent); text-underline-offset: 0.18em; }
+    a:hover { text-decoration-thickness: 2px; }
+    .site-header, main, .site-footer {
+      width: min(100% - 2.5rem, 46rem);
+      margin-inline: auto;
+    }
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      color: var(--foreground);
+      font-weight: 700;
+      font-size: 1.15rem;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+    .site-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.92rem; }
+    main { padding-block: 1.2rem 3.5rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.55rem); line-height: 1.2; letter-spacing: -0.02em; margin: 1.2rem 0 0.7rem; }
+    h2 { font-size: 1.3rem; line-height: 1.35; margin-top: 2.6rem; }
+    h3 { font-size: 1.05rem; line-height: 1.45; margin-top: 1.7rem; }
+    p, li { overflow-wrap: anywhere; }
+    li { margin-block: 0.35rem; }
+    hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.1rem; }
+    blockquote { margin: 1.3rem 0; padding: 0.2rem 1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+    code { padding: 0.1em 0.35em; border-radius: 0.3em; background: var(--surface); border: 1px solid var(--border); font-size: 0.9em; overflow-wrap: anywhere; }
+    .lead { font-size: 1.15rem; color: var(--muted); }
+    .brand, .site-nav a, .languages a {
+      display: inline-flex; align-items: center; min-height: 44px; gap: .55rem;
+    }
+    .brand img { width: 36px; height: 36px; border-radius: 23%; }
+    .languages {
+      display: inline-flex; flex-wrap: wrap; padding: 3px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 1rem;
+    }
+    .languages a {
+      font-size: .875rem; font-weight: 500; padding: 0 .75rem;
+      border-radius: .8rem; text-decoration: none;
+    }
+    .languages [aria-current] { color: var(--background); background: var(--accent); }
+    .languages a:hover, .site-nav a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .site-nav a { text-decoration: none; }
+    .home h1 { text-wrap: balance; margin-top: 2rem; }
+    .home h2 { margin-top: 1.8rem; }
+    .home h2 + p { margin-top: .55rem; }
+    @media (max-width: 46rem) {
+      .site-header { padding-block: .75rem; gap: .4rem; }
+      .languages { flex-basis: 100%; justify-content: center; }
+      .languages a { flex: 1 0 auto; justify-content: center; }
+      .languages a { padding-inline: clamp(.4rem, 3vw, 1rem); }
+      .site-nav { gap: .75rem; }
+      .home h1 { margin-top: .75rem; }
+    }
+    .button { margin: .25rem .25rem .25rem 0; display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid var(--accent); border-radius: 0.55rem; font-weight: 600; text-decoration: none; }
+    .button.primary { color: var(--background); background: var(--accent); }
+    .small { font-size: 0.9rem; color: var(--muted); }
+    .site-footer { border-top: 1px solid var(--border); padding-block: 1.4rem 2.4rem; color: var(--muted); font-size: 0.9rem; }
+    .site-footer p { margin-block: 0.25rem; }
+    @media (prefers-reduced-motion: no-preference) { a { transition: color 120ms ease; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/personal-ledger/zh-Hant/">
+      <img src="/personal-ledger/assets/yili.png" alt="" width="36" height="36">一粒記帳
+    </a>
+    <nav class="site-nav" aria-label="網站導覽">
+      <a href="/personal-ledger/support/zh-Hant/">使用說明</a>
+      <a href="/personal-ledger/privacy/zh-Hant/">隱私權政策</a>
+    </nav>
+    
+    <nav class="languages" aria-label="切換語言">
+      
+        <a lang="zh-Hans" hreflang="zh-Hans" href="/personal-ledger/"
+           >简体中文</a>
+      
+        <a lang="zh-Hant" hreflang="zh-Hant" href="/personal-ledger/zh-Hant/"
+           aria-current="page">繁體中文</a>
+      
+        <a lang="en" hreflang="en" href="/personal-ledger/en/"
+           >English</a>
+      
+    </nav>
+    
+  </header>
+  <main class="home">
+    <h1 id="隨手記一筆帳本留在自己手裡">隨手記一筆，帳本留在自己手裡。</h1>
+
+<p class="lead">為 iPhone 設計的離線帳本。無需註冊，沒有廣告，也不追蹤你的使用行為。</p>
+
+<h2 id="從今天的開銷到這個月的收支">從今天的開銷，到這個月的收支</h2>
+
+<p>輸入金額，點選常用分類，就能記下一筆。想知道錢花在哪裡，可以依商家搜尋，或在圖表上點選某一天，查看當日收支和分類占比。</p>
+
+<h2 id="換手機帳本也能帶走">換手機，帳本也能帶走</h2>
+
+<p>從其他帳本移轉資料時，可以匯入 CSV。換機前，匯出一份完整的 JSON 備份，再到新手機上還原。日常記帳、基本統計、匯入匯出和所有備份功能都免費。</p>
+
+<h2 id="一粒記帳-pro">一粒記帳 Pro</h2>
+
+<p>一次買斷，無需訂閱。依需求開啟財務回顧、多維趨勢查詢、分類智慧整理和帳單批次整理。</p>
+
+<p><a href="/personal-ledger/support/zh-Hant/" class="button primary">查看使用說明</a>
+<a href="/personal-ledger/privacy/zh-Hant/" class="button">瞭解資料如何儲存</a></p>
+
+<p class="small">目前正在進行內部測試，尚未在 App Store 公開上架。</p>
+
+  </main>
+  <footer class="site-footer">
+    <p>© 2026 skago · <a href="https://github.com/skago/personal-ledger/blob/main/LICENSE">MIT 授權</a> · <a href="https://github.com/skago/personal-ledger">原始碼</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+name: PersonalLedger
+
+options:
+  bundleIdPrefix: org.example.ledger
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  xcodeVersion: "27.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: true
+    SWIFT_EMIT_LOC_STRINGS: true
+    LOCALIZATION_PREFERS_STRING_CATALOGS: true
+
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift.git
+    exactVersion: 7.12.1
+  ZIPFoundation:
+    url: https://github.com/weichsel/ZIPFoundation.git
+    exactVersion: 0.9.21
+
+targets:
+  PersonalLedger:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PersonalLedger
+    dependencies:
+      - package: GRDB
+        product: GRDB
+      - package: ZIPFoundation
+        product: ZIPFoundation
+    info:
+      path: PersonalLedger/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: 社区记账
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations:
+          - zh-Hans
+          - zh-Hant
+          - en
+        LSApplicationCategoryType: public.app-category.finance
+        ITSAppUsesNonExemptEncryption: false
+        LSRequiresIPhoneOS: true
+        UIRequiresFullScreen: true
+        UILaunchScreen:
+          UIColorName: LaunchCanvas
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSupportsIndirectInputEvents: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - org.example.ledger.community.autobackup.refresh
+        NSFaceIDUsageDescription: "用于解锁社区记账（Community Ledger）。Face ID / Touch ID 仅用于本机解锁。"
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.personalledger.backup
+            UTTypeDescription: Community Ledger compressed backup
+            UTTypeConformsTo:
+              - public.data
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - plbackup
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.ledger.community
+        PRODUCT_NAME: PersonalLedger
+        MARKETING_VERSION: 1.8.8
+        CURRENT_PROJECT_VERSION: 34
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: PersonalLedger/Resources/Info.plist
+
+  PersonalLedgerTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PersonalLedgerTests
+    dependencies:
+      - target: PersonalLedger
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.ledger.community.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  PersonalLedgerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: PersonalLedgerUITests
+    dependencies:
+      - target: PersonalLedger
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.ledger.community.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  PersonalLedger:
+    build:
+      targets:
+        PersonalLedger: all
+        PersonalLedgerTests: [test]
+        PersonalLedgerUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      targets:
+        - PersonalLedgerTests
+        - PersonalLedgerUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

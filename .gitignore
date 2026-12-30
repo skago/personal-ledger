@@ -1,0 +1,11 @@
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+.asc/
+.private-ledger/
+PLAN.md
+AGENTS.md
+*.p8
+*.p12
